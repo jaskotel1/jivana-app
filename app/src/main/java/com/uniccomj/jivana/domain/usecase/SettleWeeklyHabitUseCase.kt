@@ -2,6 +2,7 @@ package com.uniccomj.jivana.domain.usecase
 
 import com.uniccomj.jivana.domain.model.HabitCycleCalendar
 import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitWeekId
 import com.uniccomj.jivana.domain.model.SettledHabitWeek
 import com.uniccomj.jivana.domain.model.WeeklyHabitProgress
@@ -18,7 +19,8 @@ class SettleWeeklyHabitUseCase @Inject constructor(private val clock: Clock) {
         cycle: HabitCycleCalendar,
         schedule: HabitSchedule.WeeklyTarget,
         completedDates: Collection<LocalDate>,
-        throughDate: LocalDate = LocalDate.now(clock)
+        throughDate: LocalDate = LocalDate.now(clock),
+        skips: Collection<HabitSkip> = emptyList()
     ): WeeklyHabitSettlement {
         val completed = completedDates.toSet()
         val settledWeeks = mutableListOf<SettledHabitWeek>()
@@ -35,7 +37,12 @@ class SettleWeeklyHabitUseCase @Inject constructor(private val clock: Clock) {
                 periodEnd = periodEnd,
                 activeDays = activeDates.size,
                 completedDays = activeDates.count { it <= throughDate && it in completed },
-                effectiveTarget = effectiveTarget(schedule.completionsPerWeek, activeDates.size)
+                effectiveTarget = effectiveTarget(schedule.completionsPerWeek, activeDates.size),
+                skipCount = skips.filter {
+                    it.periodId.cycleId == cycle.cycleId && it.periodId.startDate == monday
+                }.distinct().size.coerceAtMost(
+                    effectiveTarget(schedule.completionsPerWeek, activeDates.size)
+                )
             )
 
             val closeDate = periodEnd.plusDays(1)

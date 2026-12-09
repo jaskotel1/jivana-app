@@ -9,16 +9,25 @@ data class WeeklyHabitProgress(
     val periodEnd: LocalDate,
     val activeDays: Int,
     val completedDays: Int,
-    val effectiveTarget: Int
+    val effectiveTarget: Int,
+    val skipCount: Int = 0
 ) {
     val targetReached: Boolean get() = completedDays >= effectiveTarget
+    val requiredAfterSkip: Int get() = (effectiveTarget - skipCount).coerceAtLeast(0)
 }
 
-enum class HabitWeekOutcome { SUCCESS, FAILURE }
+enum class HabitWeekOutcome { SUCCESS, CONDITIONAL_SUCCESS, FAILURE }
 
 data class SettledHabitWeek(val progress: WeeklyHabitProgress, val settledOn: LocalDate) {
     val outcome: HabitWeekOutcome
-        get() = if (progress.targetReached) HabitWeekOutcome.SUCCESS else HabitWeekOutcome.FAILURE
+        get() = when {
+            progress.targetReached -> HabitWeekOutcome.SUCCESS
+
+            progress.completedDays >= progress.requiredAfterSkip ->
+                HabitWeekOutcome.CONDITIONAL_SUCCESS
+
+            else -> HabitWeekOutcome.FAILURE
+        }
 }
 
 data class WeeklyHabitSettlement(

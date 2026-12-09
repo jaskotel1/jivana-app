@@ -1,5 +1,6 @@
 package com.uniccomj.jivana.data.repository
 
+import androidx.room.withTransaction
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
 import com.uniccomj.jivana.data.mapper.toDomain
@@ -74,7 +75,16 @@ class RoomHabitHistoryRepository @Inject constructor(
         if (date > LocalDate.now(clock)) {
             throw HabitOperationException.CompletionRejected(HabitCompletionRejection.FUTURE_DATE)
         }
-        if (dao.setHabitCompleted(habitId, date.toEpochDay(), completed)) {
+        val newlyCompleted = database.withTransaction {
+            val now = LocalDate.now(clock)
+            val periods = HabitPeriodPersistence(database)
+            periods.refresh(habitId, now)
+            val before = date.toEpochDay() in database.habitPeriodDao().completedDates(habitId)
+            val inserted = dao.setHabitCompleted(habitId, date.toEpochDay(), completed)
+            if (before != completed) periods.refresh(habitId, now, correctedDate = date)
+            inserted
+        }
+        if (newlyCompleted) {
             // The transaction has committed; ignored duplicate inserts never celebrate.
             completionEvents.notifyCompletion()
         }

@@ -17,6 +17,10 @@ data class HabitCycleWithPauses(
 
 @Dao
 interface HabitCycleDao {
+    @Transaction
+    @Query("SELECT * FROM habit_cycles WHERE id = :id")
+    suspend fun getById(id: String): HabitCycleWithPauses?
+
     @Insert
     suspend fun insert(cycle: HabitCycleEntity)
 

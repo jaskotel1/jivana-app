@@ -5,12 +5,16 @@ import androidx.room.RoomDatabase
 import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
+import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
 import com.uniccomj.jivana.data.local.entity.HabitCompletionEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleEntity
+import com.uniccomj.jivana.data.local.entity.HabitCycleObservationEntity
 import com.uniccomj.jivana.data.local.entity.HabitCyclePauseEntity
 import com.uniccomj.jivana.data.local.entity.HabitDayInteractionEntity
 import com.uniccomj.jivana.data.local.entity.HabitEntity
+import com.uniccomj.jivana.data.local.entity.HabitPeriodEntity
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
+import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
 
 @Database(
     entities = [
@@ -19,13 +23,17 @@ import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
         HabitDayInteractionEntity::class,
         HabitEntity::class,
         HabitCycleEntity::class,
-        HabitCyclePauseEntity::class
+        HabitCyclePauseEntity::class,
+        HabitSkipChangeEntity::class,
+        HabitPeriodEntity::class,
+        HabitCycleObservationEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {
     abstract fun habitDao(): HabitDao
     abstract fun habitHistoryDao(): HabitHistoryDao
     abstract fun habitCycleDao(): HabitCycleDao
+    abstract fun habitPeriodDao(): HabitPeriodDao
 }

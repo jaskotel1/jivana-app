@@ -25,6 +25,7 @@ import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCycleLengthDays
 import com.uniccomj.jivana.domain.model.HabitCycleProgress
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
+import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.repository.HabitPauseRejection
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -38,7 +39,8 @@ internal fun HabitManagementPanel(
     onResolveConflict: (String, Set<String>) -> Unit,
     onStartCycle: (String) -> Unit,
     onPause: (String) -> Unit,
-    onResume: (String, LocalDate) -> Unit
+    onResume: (String, LocalDate) -> Unit,
+    onSetSkip: (HabitSkip, Boolean) -> Unit = { _, _ -> }
 ) {
     var confirmation by remember { mutableStateOf<HabitConfirmation?>(null) }
     Column(
@@ -65,21 +67,14 @@ internal fun HabitManagementPanel(
                 confirmation = HabitConfirmation(habit, habits.map { it.id }.toSet())
             }
         }
+        state.skips?.let { HabitSkipPanel(it, state.working, state.skipError, onSetSkip) }
         if (state.failed) {
             Text(
                 stringResource(R.string.habit_management_error),
                 color = MaterialTheme.colorScheme.error
             )
         }
-        state.pauseError?.let {
-            val error = when (it) {
-                HabitPauseRejection.INACTIVE_CYCLE -> R.string.habit_pause_inactive
-                HabitPauseRejection.COMPLETION_EXISTS -> R.string.habit_pause_completion_exists
-                HabitPauseRejection.DATE_CONFLICT -> R.string.habit_pause_date_conflict
-                HabitPauseRejection.LIMIT_REACHED -> R.string.habit_pause_limit_reached
-            }
-            Text(stringResource(error), color = MaterialTheme.colorScheme.error)
-        }
+        state.pauseError?.let { PauseErrorText(it) }
     }
     confirmation?.let { choice ->
         HabitConfirmationDialog(
@@ -96,6 +91,18 @@ internal fun HabitManagementPanel(
             }
         )
     }
+}
+
+@Composable
+private fun PauseErrorText(reason: HabitPauseRejection) {
+    val error = when (reason) {
+        HabitPauseRejection.INACTIVE_CYCLE -> R.string.habit_pause_inactive
+        HabitPauseRejection.COMPLETION_EXISTS -> R.string.habit_pause_completion_exists
+        HabitPauseRejection.DATE_CONFLICT -> R.string.habit_pause_date_conflict
+        HabitPauseRejection.LIMIT_REACHED -> R.string.habit_pause_limit_reached
+        HabitPauseRejection.SKIP_CONFLICT -> R.string.habit_pause_skip_conflict
+    }
+    Text(stringResource(error), color = MaterialTheme.colorScheme.error)
 }
 
 @Composable

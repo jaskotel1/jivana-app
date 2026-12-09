@@ -97,6 +97,7 @@ class CreateHabitNavigationTest {
             "habit_cycle_progress"
         ).assertTextContains(text(R.string.habit_cycle_day, 1, 60))
         verifyPauseSurvivesActivityRecreation()
+        verifySkipSurvivesActivityRecreation()
 
         compose.mainClock.advanceTimeBy(700)
         click("habit_archive_open")
@@ -130,6 +131,25 @@ class CreateHabitNavigationTest {
             .assertTextContains(text(R.string.habit_cycle_day, 1, 60))
     }
 
+    private fun verifySkipSurvivesActivityRecreation() {
+        click("habit_skip_open")
+        compose.mainClock.advanceTimeBy(500)
+        compose.activityRule.scenario.recreate()
+        compose.mainClock.advanceTimeBy(700)
+        waitForTag("habit_skip_confirm")
+        click("habit_skip_confirm")
+        waitForTag("habit_skip_used")
+        compose.activityRule.scenario.recreate()
+        compose.mainClock.advanceTimeBy(700)
+        waitForTag("habit_skip_used")
+        compose.onNodeWithText(text(R.string.habit_skip_undo))
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.waitUntil(10_000) {
+            compose.mainClock.advanceTimeBy(32)
+            compose.onAllNodes(hasTestTag("habit_skip_used")).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
     // Navigation uses a paused clock to control Jive's continuous Home animation.
     private fun click(tag: String) {
         compose.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick) { it() }
@@ -153,7 +173,8 @@ class CreateHabitNavigationTest {
             JivanaMigrations.Migration1To2,
             JivanaMigrations.Migration2To3,
             JivanaMigrations.Migration3To4,
-            JivanaMigrations.Migration4To5
+            JivanaMigrations.Migration4To5,
+            JivanaMigrations.Migration5To6
         ).build()
         try {
             database.openHelper.readableDatabase.query(

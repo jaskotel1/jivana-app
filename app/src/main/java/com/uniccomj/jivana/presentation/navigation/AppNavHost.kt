@@ -66,7 +66,8 @@ fun AppNavHost(
                             onResolveConflict = habitManagement::resolveConflict,
                             onStartCycle = habitManagement::startCycle,
                             onPause = habitManagement::pause,
-                            onResume = habitManagement::resume
+                            onResume = habitManagement::resume,
+                            onSetSkip = habitManagement::setSkip
                         )
                     }
                 }

@@ -1,4 +1,20 @@
 <resources>
+    <string name="habit_skip_remaining">Pozostałe neutralne Skip %1$d</string>
+    <string name="habit_skip_progress">Wykonania %1$d · pierwotny cel %2$d · cel po Skip %3$d</string>
+    <string name="habit_skip_use">Wykorzystaj Skip</string>
+    <string name="habit_skip_undo">Cofnij Skip</string>
+    <string name="habit_skip_used">Zapisano Skip na okres od %1$s · jednostka %2$d</string>
+    <string name="habit_skip_confirmation">Wykorzystać jeden neutralny Skip w tym okresie? Obniży wymagany cel o jeden. Zachowasz rzeczywiste wykonania i daty cyklu.</string>
+    <string name="habit_skip_exhausted">Wykorzystano wszystkie trzy neutralne Skip. Cofnij Skip, aby zwolnić limit.</string>
+    <string name="habit_skip_inactive">Skip można zmieniać tylko w aktywnym lub wstrzymanym cyklu.</string>
+    <string name="habit_skip_ineligible">Ten obowiązek obecnie nie kwalifikuje się do Skip. Odśwież stan i spróbuj ponownie.</string>
+    <string name="habit_skip_last_result">Ostatni rozliczony wynik %1$s</string>
+    <string name="habit_period_full">Pełny sukces</string>
+    <string name="habit_period_conditional">Sukces warunkowy dzięki Skip</string>
+    <string name="habit_period_failure">Porażka</string>
+    <string name="habit_period_pending">Okres w toku</string>
+    <string name="habit_period_not_applicable">Brak aktywnego obowiązku</string>
+    <string name="habit_pause_skip_conflict">Pauza kolidowałaby z zapisanym Skip. Cofnij odpowiedni Skip przed wstrzymaniem.</string>
     <string name="home_title">Strona główna</string>
     <string name="habits_title">Nawyki</string>
     <string name="avatar_title">Avatar</string>

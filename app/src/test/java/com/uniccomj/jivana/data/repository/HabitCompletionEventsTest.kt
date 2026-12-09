@@ -1,12 +1,17 @@
 package com.uniccomj.jivana.data.repository
 
+import androidx.room.withTransaction
+import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
+import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
@@ -15,16 +20,32 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HabitCompletionEventsTest {
+    @AfterEach
+    fun releaseTransactionMock() {
+        unmockkStatic("androidx.room.RoomDatabaseKt")
+    }
+
     @Test
     fun `only successful new completions notify listeners`() = runTest {
         val dao = mockk<HabitHistoryDao>()
         val database = mockk<JivanaDatabase>()
         every { database.habitHistoryDao() } returns dao
+        val cycles = mockk<HabitCycleDao>()
+        val periods = mockk<HabitPeriodDao>()
+        every { database.habitCycleDao() } returns cycles
+        every { database.habitPeriodDao() } returns periods
+        coEvery { cycles.getCycle(any()) } returns null
+        coEvery { periods.completedDates(any()) } returns emptyList()
+        mockkStatic("androidx.room.RoomDatabaseKt")
+        coEvery { database.withTransaction(any<suspend () -> Boolean>()) } coAnswers {
+            secondArg<suspend () -> Boolean>().invoke()
+        }
         val events = HabitCompletionEvents()
         val date = LocalDate.of(2026, 11, 5)
         val clock = Clock.fixed(date.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)

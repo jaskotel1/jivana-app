@@ -3,9 +3,11 @@ package com.uniccomj.jivana.di
 import com.uniccomj.jivana.data.repository.RoomHabitCycleRepository
 import com.uniccomj.jivana.data.repository.RoomHabitHistoryRepository
 import com.uniccomj.jivana.data.repository.RoomHabitRepository
+import com.uniccomj.jivana.data.repository.RoomHabitSkipRepository
 import com.uniccomj.jivana.domain.repository.HabitCycleRepository
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitRepository
+import com.uniccomj.jivana.domain.repository.HabitSkipRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -15,6 +17,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds
+    abstract fun bindHabitSkipRepository(repository: RoomHabitSkipRepository): HabitSkipRepository
+
     @Binds
     @Singleton
     abstract fun bindHabitRepository(repository: RoomHabitRepository): HabitRepository
