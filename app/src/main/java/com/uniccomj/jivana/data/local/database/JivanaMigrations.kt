@@ -4,6 +4,63 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object JivanaMigrations {
+    val Migration6To7 = object : Migration(6, 7) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE cycle_points_events (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    id TEXT NOT NULL,
+                    cycleId TEXT NOT NULL REFERENCES habit_cycles(id),
+                    operation TEXT NOT NULL,
+                    delta INTEGER NOT NULL,
+                    createdAtEpochMillis INTEGER NOT NULL,
+                    epoch INTEGER NOT NULL,
+                    periodEpochDay INTEGER,
+                    sourceRevision INTEGER,
+                    sourceOutcome TEXT
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE INDEX index_cycle_points_events_cycleId ON cycle_points_events(cycleId)"
+            )
+            db.execSQL(
+                "CREATE UNIQUE INDEX index_cycle_points_events_id ON cycle_points_events(id)"
+            )
+            db.execSQL(
+                """
+                CREATE UNIQUE INDEX index_cycle_points_events_cycleId_periodEpochDay_sourceRevision
+                ON cycle_points_events(cycleId, periodEpochDay, sourceRevision)
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE cycle_points_periods (
+                    cycleId TEXT NOT NULL,
+                    periodEpochDay INTEGER NOT NULL,
+                    sourceRevision INTEGER NOT NULL,
+                    fullReward INTEGER NOT NULL,
+                    creditedPoints INTEGER NOT NULL,
+                    epoch INTEGER NOT NULL,
+                    PRIMARY KEY(cycleId, periodEpochDay),
+                    FOREIGN KEY(cycleId, periodEpochDay)
+                        REFERENCES habit_periods(cycleId, startEpochDay)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE cycle_points_epochs (
+                    cycleId TEXT NOT NULL PRIMARY KEY REFERENCES habit_cycles(id),
+                    epoch INTEGER NOT NULL,
+                    resetThroughEpochDay INTEGER
+                )
+                """.trimIndent()
+            )
+        }
+    }
+
     val Migration5To6 = object : Migration(5, 6) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL(

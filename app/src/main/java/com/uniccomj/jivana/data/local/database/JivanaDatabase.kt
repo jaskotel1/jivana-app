@@ -2,10 +2,14 @@ package com.uniccomj.jivana.data.local.database
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.uniccomj.jivana.data.local.dao.CyclePointsDao
 import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
 import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
+import com.uniccomj.jivana.data.local.entity.CyclePointsEpochEntity
+import com.uniccomj.jivana.data.local.entity.CyclePointsEventEntity
+import com.uniccomj.jivana.data.local.entity.CyclePointsPeriodEntity
 import com.uniccomj.jivana.data.local.entity.HabitCompletionEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleObservationEntity
@@ -26,9 +30,12 @@ import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
         HabitCyclePauseEntity::class,
         HabitSkipChangeEntity::class,
         HabitPeriodEntity::class,
-        HabitCycleObservationEntity::class
+        HabitCycleObservationEntity::class,
+        CyclePointsEventEntity::class,
+        CyclePointsPeriodEntity::class,
+        CyclePointsEpochEntity::class
     ],
-    version = 6,
+    version = 7,
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {
@@ -36,4 +43,5 @@ abstract class JivanaDatabase : RoomDatabase() {
     abstract fun habitHistoryDao(): HabitHistoryDao
     abstract fun habitCycleDao(): HabitCycleDao
     abstract fun habitPeriodDao(): HabitPeriodDao
+    abstract fun cyclePointsDao(): CyclePointsDao
 }

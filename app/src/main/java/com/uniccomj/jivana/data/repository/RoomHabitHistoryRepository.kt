@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
 import com.uniccomj.jivana.data.mapper.toDomain
+import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.DailyHabitPerformance
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
@@ -25,7 +26,8 @@ class RoomHabitHistoryRepository @Inject constructor(
     private val database: JivanaDatabase,
     private val scoringConfig: JiveScoringConfig,
     private val completionEvents: HabitCompletionEvents,
-    private val clock: Clock
+    private val clock: Clock,
+    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
 ) : HabitHistoryRepository {
     private val dao get() = database.habitHistoryDao()
 
@@ -77,7 +79,7 @@ class RoomHabitHistoryRepository @Inject constructor(
         }
         val newlyCompleted = database.withTransaction {
             val now = LocalDate.now(clock)
-            val periods = HabitPeriodPersistence(database)
+            val periods = HabitPeriodPersistence(database, pointsPolicy, clock.instant())
             periods.refresh(habitId, now)
             val before = date.toEpochDay() in database.habitPeriodDao().completedDates(habitId)
             val inserted = dao.setHabitCompleted(habitId, date.toEpochDay(), completed)

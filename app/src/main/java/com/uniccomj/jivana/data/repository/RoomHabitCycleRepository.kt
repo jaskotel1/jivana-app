@@ -6,6 +6,7 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.HabitCycleEntity
 import com.uniccomj.jivana.data.local.entity.HabitCyclePauseEntity
 import com.uniccomj.jivana.data.mapper.toDomain
+import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCyclePause
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
@@ -24,7 +25,8 @@ import kotlinx.coroutines.flow.map
 
 class RoomHabitCycleRepository @Inject constructor(
     private val database: JivanaDatabase,
-    private val pausePolicy: HabitPausePolicy = HabitPausePolicy.Default
+    private val pausePolicy: HabitPausePolicy = HabitPausePolicy.Default,
+    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
 ) : HabitCycleRepository {
     private val cycles get() = database.habitCycleDao()
     private val habits get() = database.habitDao()
@@ -88,7 +90,8 @@ class RoomHabitCycleRepository @Inject constructor(
         }
 
     private suspend fun validateSkipCompatibility(cycle: HabitCycle, onDate: LocalDate) {
-        val state = HabitPeriodPersistence(database).refresh(cycle.habitId, onDate) ?: return
+        val state = HabitPeriodPersistence(database, pointsPolicy)
+            .refresh(cycle.habitId, onDate) ?: return
         val latest = state.history.groupBy {
             it.skip
         }.values.map { it.last() }.filter { it.enabled }

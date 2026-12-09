@@ -26,6 +26,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HabitMigrationTest {
@@ -46,7 +47,7 @@ class HabitMigrationTest {
         val database = openMigratedDatabase(databaseName)
         try {
             // Opening runs the production migration and Room's generated schema validation.
-            assertEquals(6, database.openHelper.writableDatabase.version)
+            assertEquals(7, database.openHelper.writableDatabase.version)
             database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM habits").use {
                 it.moveToFirst()
                 assertEquals(0, it.getInt(0))
@@ -127,7 +128,7 @@ class HabitMigrationTest {
         }
         val migrated = openMigratedDatabase(name)
         try {
-            assertEquals(6, migrated.openHelper.writableDatabase.version)
+            assertEquals(7, migrated.openHelper.writableDatabase.version)
         } finally {
             migrated.close()
         }
@@ -200,7 +201,7 @@ class HabitMigrationTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = openMigratedDatabase(name)
         try {
-            assertEquals(6, database.openHelper.writableDatabase.version)
+            assertEquals(7, database.openHelper.writableDatabase.version)
             val history = RoomHabitHistoryRepository(
                 database,
                 JiveScoringConfig(),
@@ -252,7 +253,7 @@ class HabitMigrationTest {
                         clockOn(optInDate)
                     )
                 val repository = RoomHabitCycleRepository(db)
-                assertEquals(6, db.openHelper.writableDatabase.version)
+                assertEquals(7, db.openHelper.writableDatabase.version)
                 assertNull(repository.observeCycle("weekly").first())
                 val starts = List(3) {
                     async { repository.startFirstCycle("weekly", optInDate) }
@@ -307,7 +308,7 @@ class HabitMigrationTest {
         }
         try {
             withMigratedDatabase(name) { db ->
-                assertEquals(6, db.openHelper.writableDatabase.version)
+                assertEquals(7, db.openHelper.writableDatabase.version)
                 val cycle = checkNotNull(db.habitCycleDao().getCycle("daily"))
                 assertEquals("cycle", cycle.cycle.id)
                 assertEquals(epochDay, cycle.cycle.startEpochDay)
@@ -353,6 +354,76 @@ class HabitMigrationTest {
         }
     }
 
+    @Test
+    fun versionSixKeepsSkipAndPeriodRevisionsAndReconstructsPointsOnlyOnExplicitRead() = runTest {
+        val name = "habit-migration-v6-points"
+        val date = LocalDate.of(2026, 11, 2)
+        val day = date.toEpochDay()
+        createLegacyDatabase(name, sourceVersion = 6).use { fixture ->
+            fixture.execSQL(
+                "INSERT INTO habits VALUES ('daily', 'Read', NULL, 127, ?, NULL, ?, 'DAILY', NULL)",
+                arrayOf(day, day)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_cycles VALUES ('cycle', 'daily', ?, NULL)",
+                arrayOf(day)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_cycle_pauses VALUES ('cycle', ?, ?)",
+                arrayOf(
+                    day + 1,
+                    day + 3
+                )
+            )
+            fixture.execSQL("INSERT INTO habit_schedules VALUES ('daily', ?)", arrayOf(day))
+            fixture.execSQL("INSERT INTO habit_completions VALUES ('daily', ?)", arrayOf(day))
+            fixture.execSQL("INSERT INTO habit_day_interactions VALUES (?)", arrayOf(day))
+            fixture.execSQL(
+                """
+                INSERT INTO habit_skip_changes
+                (requestId, cycleId, periodEpochDay, unit, dateEpochDay, enabled)
+                VALUES ('skip', 'cycle', ?, 1, ?, 1)
+                """.trimIndent(),
+                arrayOf(day + 3, day + 3)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_periods VALUES ('cycle', ?, ?, 1, 1, 1, 0, ?, 2)",
+                arrayOf(day, day, day + 1)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_periods VALUES ('cycle', ?, ?, 1, 0, 1, 1, ?, 0)",
+                arrayOf(day + 3, day + 3, day + 4)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_cycle_observations VALUES ('cycle', ?)",
+                arrayOf(day + 4)
+            )
+        }
+        try {
+            val saved = withMigratedDatabase(name) { db ->
+                assertEquals(7, db.openHelper.writableDatabase.version)
+                assertTrue(db.cyclePointsDao().history("cycle").isEmpty())
+                assertEquals(0L, db.cyclePointsDao().balance("cycle"))
+                assertEquals(listOf(2, 0), db.habitPeriodDao().periods("cycle").map { it.revision })
+                assertEquals(1, db.habitPeriodDao().changes("cycle").size)
+                assertEquals(1, db.habitCycleDao().getCycle("daily")?.pauses?.size)
+                assertEquals(listOf(day), db.habitPeriodDao().completedDates("daily"))
+                val points = RoomCyclePointsRepository(db, clockOn(date.plusDays(4)))
+                    .observe("cycle", date.plusDays(4)).first()
+                assertEquals(10L, points.balance)
+                assertEquals(2, points.history.size)
+                points
+            }
+            withMigratedDatabase(name) { db ->
+                val reopened = RoomCyclePointsRepository(db, clockOn(date.plusDays(4)))
+                    .observe("cycle", date.plusDays(4)).first()
+                assertEquals(saved, reopened)
+            }
+        } finally {
+            ApplicationProvider.getApplicationContext<Context>().deleteDatabase(name)
+        }
+    }
+
     private fun openMigratedDatabase(name: String): JivanaDatabase = Room.databaseBuilder(
         ApplicationProvider.getApplicationContext(),
         JivanaDatabase::class.java,
@@ -362,7 +433,8 @@ class HabitMigrationTest {
         JivanaMigrations.Migration2To3,
         JivanaMigrations.Migration3To4,
         JivanaMigrations.Migration4To5,
-        JivanaMigrations.Migration5To6
+        JivanaMigrations.Migration5To6,
+        JivanaMigrations.Migration6To7
     ).build()
 
     private fun clockOn(date: LocalDate): Clock =
