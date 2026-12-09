@@ -1,5 +1,6 @@
 package com.uniccomj.jivana.di
 
+import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.HabitPausePolicy
 import com.uniccomj.jivana.domain.model.HabitSkipPolicy
 import com.uniccomj.jivana.domain.repository.HabitRepository
@@ -14,6 +15,9 @@ import java.time.Clock
 @Module
 @InstallIn(SingletonComponent::class)
 object HabitModule {
+    @Provides
+    fun provideCyclePointsPolicy(): CyclePointsPolicy = CyclePointsPolicy()
+
     @Provides
     fun provideHabitSkipPolicy(): HabitSkipPolicy = HabitSkipPolicy()
 

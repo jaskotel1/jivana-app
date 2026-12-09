@@ -4,6 +4,7 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.HabitCycleObservationEntity
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.data.mapper.toEntity
+import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitSchedule
@@ -11,11 +12,16 @@ import com.uniccomj.jivana.domain.model.HabitSkipPolicy
 import com.uniccomj.jivana.domain.model.HabitSkipState
 import com.uniccomj.jivana.domain.usecase.SettleHabitPeriodsUseCase
 import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
 /** Call inside the same Room transaction as the source read or explicit correction. */
-internal class HabitPeriodPersistence(private val database: JivanaDatabase) {
+internal class HabitPeriodPersistence(
+    private val database: JivanaDatabase,
+    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy(),
+    private val createdAt: Instant = Instant.now()
+) {
     private val dao get() = database.habitPeriodDao()
 
     suspend fun refresh(
@@ -63,6 +69,7 @@ internal class HabitPeriodPersistence(private val database: JivanaDatabase) {
         val current = periods.firstOrNull {
             onDate >= it.id.startDate && onDate <= it.endDate
         }?.takeIf { onDate in cycle.calendar.activeDates }
+        CyclePointsPersistence(database, pointsPolicy).synchronize(cycle.id, createdAt)
         return HabitSkipState(
             cycle.id,
             (policy.neutralLimit - active.size).coerceAtLeast(0),
