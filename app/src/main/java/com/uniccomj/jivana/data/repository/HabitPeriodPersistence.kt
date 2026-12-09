@@ -70,6 +70,7 @@ internal class HabitPeriodPersistence(
             onDate >= it.id.startDate && onDate <= it.endDate
         }?.takeIf { onDate in cycle.calendar.activeDates }
         CyclePointsPersistence(database, pointsPolicy).synchronize(cycle.id, createdAt)
+        FailureRecoveryPersistence(database).synchronize(cycle.id, createdAt)
         return HabitSkipState(
             cycle.id,
             (policy.neutralLimit - active.size).coerceAtLeast(0),

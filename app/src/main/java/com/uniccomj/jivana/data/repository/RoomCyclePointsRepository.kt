@@ -3,9 +3,7 @@ package com.uniccomj.jivana.data.repository
 import androidx.room.withTransaction
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.CyclePointsEpochEntity
-import com.uniccomj.jivana.data.local.entity.CyclePointsEventEntity
 import com.uniccomj.jivana.data.mapper.toDomain
-import com.uniccomj.jivana.domain.model.CyclePointsOperation
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.CyclePointsSnapshot
 import com.uniccomj.jivana.domain.repository.CyclePointsException
@@ -52,20 +50,11 @@ class RoomCyclePointsRepository @Inject constructor(
                 return@withTransaction
             }
             refresh(cycleId, throughDate)
-            val previous = dao.epoch(cycleId) ?: CyclePointsEpochEntity(cycleId)
             val boundary = checkNotNull(database.habitPeriodDao().observedThrough(cycleId))
-            val epoch = previous.copy(epoch = previous.epoch + 1, resetThroughEpochDay = boundary)
-            dao.insertEvent(
-                CyclePointsEventEntity(
-                    id = id,
-                    cycleId = cycleId,
-                    operation = CyclePointsOperation.RESET,
-                    delta = -dao.balance(cycleId),
-                    createdAtEpochMillis = clock.instant().toEpochMilli(),
-                    epoch = epoch.epoch
-                )
-            )
-            dao.saveEpoch(epoch)
+            CyclePointsPersistence(
+                database,
+                policy
+            ).reset(cycleId, requestId, boundary, clock.instant())
         }
 
     private suspend fun refresh(cycleId: String, throughDate: LocalDate) {

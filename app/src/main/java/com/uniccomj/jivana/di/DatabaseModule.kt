@@ -27,6 +27,7 @@ object DatabaseModule {
             JivanaMigrations.Migration3To4,
             JivanaMigrations.Migration4To5,
             JivanaMigrations.Migration5To6,
-            JivanaMigrations.Migration6To7
+            JivanaMigrations.Migration6To7,
+            JivanaMigrations.Migration7To8
         ).build()
 }

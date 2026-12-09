@@ -47,7 +47,7 @@ class HabitMigrationTest {
         val database = openMigratedDatabase(databaseName)
         try {
             // Opening runs the production migration and Room's generated schema validation.
-            assertEquals(7, database.openHelper.writableDatabase.version)
+            assertEquals(8, database.openHelper.writableDatabase.version)
             database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM habits").use {
                 it.moveToFirst()
                 assertEquals(0, it.getInt(0))
@@ -128,7 +128,7 @@ class HabitMigrationTest {
         }
         val migrated = openMigratedDatabase(name)
         try {
-            assertEquals(7, migrated.openHelper.writableDatabase.version)
+            assertEquals(8, migrated.openHelper.writableDatabase.version)
         } finally {
             migrated.close()
         }
@@ -201,7 +201,7 @@ class HabitMigrationTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = openMigratedDatabase(name)
         try {
-            assertEquals(7, database.openHelper.writableDatabase.version)
+            assertEquals(8, database.openHelper.writableDatabase.version)
             val history = RoomHabitHistoryRepository(
                 database,
                 JiveScoringConfig(),
@@ -253,7 +253,7 @@ class HabitMigrationTest {
                         clockOn(optInDate)
                     )
                 val repository = RoomHabitCycleRepository(db)
-                assertEquals(7, db.openHelper.writableDatabase.version)
+                assertEquals(8, db.openHelper.writableDatabase.version)
                 assertNull(repository.observeCycle("weekly").first())
                 val starts = List(3) {
                     async { repository.startFirstCycle("weekly", optInDate) }
@@ -308,7 +308,7 @@ class HabitMigrationTest {
         }
         try {
             withMigratedDatabase(name) { db ->
-                assertEquals(7, db.openHelper.writableDatabase.version)
+                assertEquals(8, db.openHelper.writableDatabase.version)
                 val cycle = checkNotNull(db.habitCycleDao().getCycle("daily"))
                 assertEquals("cycle", cycle.cycle.id)
                 assertEquals(epochDay, cycle.cycle.startEpochDay)
@@ -401,7 +401,7 @@ class HabitMigrationTest {
         }
         try {
             val saved = withMigratedDatabase(name) { db ->
-                assertEquals(7, db.openHelper.writableDatabase.version)
+                assertEquals(8, db.openHelper.writableDatabase.version)
                 assertTrue(db.cyclePointsDao().history("cycle").isEmpty())
                 assertEquals(0L, db.cyclePointsDao().balance("cycle"))
                 assertEquals(listOf(2, 0), db.habitPeriodDao().periods("cycle").map { it.revision })
@@ -434,8 +434,82 @@ class HabitMigrationTest {
         JivanaMigrations.Migration3To4,
         JivanaMigrations.Migration4To5,
         JivanaMigrations.Migration5To6,
-        JivanaMigrations.Migration6To7
+        JivanaMigrations.Migration6To7,
+        JivanaMigrations.Migration7To8
     ).build()
+
+    @Test
+    fun versionSevenPreservesPointsAndSourceHistoryWhileAddingEmptyFailureAudit() = runTest {
+        val name = "habit-migration-v7-failure-recovery"
+        val date = LocalDate.of(2026, 11, 2)
+        val day = date.toEpochDay()
+        createLegacyDatabase(name, sourceVersion = 7).use { fixture ->
+            fixture.execSQL(
+                "INSERT INTO habits VALUES ('daily', 'Read', NULL, 127, ?, NULL, ?, 'DAILY', NULL)",
+                arrayOf(day, day)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_cycles VALUES ('cycle', 'daily', ?, NULL)",
+                arrayOf(day)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_cycle_pauses VALUES ('cycle', ?, ?)",
+                arrayOf(
+                    day + 1,
+                    day + 3
+                )
+            )
+            fixture.execSQL("INSERT INTO habit_schedules VALUES ('daily', ?)", arrayOf(day))
+            fixture.execSQL("INSERT INTO habit_completions VALUES ('daily', ?)", arrayOf(day))
+            fixture.execSQL("INSERT INTO habit_day_interactions VALUES (?)", arrayOf(day))
+            fixture.execSQL(
+                """
+                INSERT INTO habit_skip_changes
+                (requestId, cycleId, periodEpochDay, unit, dateEpochDay, enabled)
+                VALUES ('skip', 'cycle', ?, 1, ?, 1)
+                """.trimIndent(),
+                arrayOf(day + 4, day + 4)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_periods VALUES ('cycle', ?, ?, 1, 1, 1, 0, ?, 0)",
+                arrayOf(day, day, day + 1)
+            )
+            fixture.execSQL(
+                "INSERT INTO habit_cycle_observations VALUES ('cycle', ?)",
+                arrayOf(day + 5)
+            )
+            fixture.execSQL("INSERT INTO cycle_points_epochs VALUES ('cycle', 0, NULL)")
+            fixture.execSQL(
+                "INSERT INTO cycle_points_periods VALUES ('cycle', ?, 0, 10, 10, 0)",
+                arrayOf(day)
+            )
+            fixture.execSQL(
+                """
+                INSERT INTO cycle_points_events
+                (id, cycleId, operation, delta, createdAtEpochMillis, epoch,
+                 periodEpochDay, sourceRevision, sourceOutcome)
+                VALUES ('saved-award', 'cycle', 'AWARD', 10, 12345, 0, ?, 0, 'FULL_SUCCESS')
+                """.trimIndent(),
+                arrayOf(day)
+            )
+        }
+        try {
+            withMigratedDatabase(name) { db ->
+                assertEquals(8, db.openHelper.writableDatabase.version)
+                assertEquals(10L, db.cyclePointsDao().balance("cycle"))
+                assertEquals("saved-award", db.cyclePointsDao().history("cycle").single().id)
+                assertEquals(10L, db.cyclePointsDao().period("cycle", day)?.creditedPoints)
+                assertEquals(0L, db.cyclePointsDao().epoch("cycle")?.epoch)
+                assertEquals(listOf(day), db.habitPeriodDao().completedDates("daily"))
+                assertEquals(1, db.habitPeriodDao().changes("cycle").size)
+                assertEquals(1, db.habitCycleDao().getCycle("daily")?.pauses?.size)
+                assertTrue(db.failureRecoveryDao().effects("cycle").isEmpty())
+                assertTrue(db.failureRecoveryDao().reconciliations("cycle").isEmpty())
+            }
+        } finally {
+            ApplicationProvider.getApplicationContext<Context>().deleteDatabase(name)
+        }
+    }
 
     private fun clockOn(date: LocalDate): Clock =
         Clock.fixed(date.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)

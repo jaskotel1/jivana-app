@@ -8,6 +8,8 @@ import com.uniccomj.jivana.data.local.entity.HabitPeriodEntity
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.domain.model.CyclePointsOperation
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
+import com.uniccomj.jivana.domain.repository.CyclePointsException
+import com.uniccomj.jivana.domain.repository.CyclePointsRejection
 import java.time.Instant
 
 internal enum class PointsRevisionResult { APPLIED, DUPLICATE, STALE }
@@ -26,6 +28,32 @@ internal class CyclePointsPersistence(
         for (period in database.habitPeriodDao().periods(cycleId)) {
             apply(period, reward, createdAt)
         }
+    }
+
+    suspend fun reset(cycleId: String, requestId: String, boundary: Long, createdAt: Instant) {
+        val id = "reset/$requestId"
+        val existing = dao.event(id)
+        if (existing != null) {
+            if (existing.cycleId != cycleId) {
+                throw CyclePointsException(CyclePointsRejection.RESET_REQUEST_CONFLICT)
+            }
+            return
+        }
+        val previous = dao.epoch(cycleId) ?: CyclePointsEpochEntity(cycleId)
+        val cutoff = maxOf(boundary, previous.resetThroughEpochDay ?: Long.MIN_VALUE)
+        val epoch = previous.copy(epoch = previous.epoch + 1, resetThroughEpochDay = cutoff)
+        dao.insertEvent(
+            CyclePointsEventEntity(
+                id = id,
+                cycleId = cycleId,
+                operation = CyclePointsOperation.RESET,
+                delta = -dao.resettableBalance(cycleId, previous.epoch, cutoff),
+                createdAtEpochMillis = createdAt.toEpochMilli(),
+                epoch = epoch.epoch
+            )
+        )
+        dao.advanceEpoch(cycleId, previous.epoch, epoch.epoch, cutoff)
+        dao.saveEpoch(epoch)
     }
 
     suspend fun apply(
