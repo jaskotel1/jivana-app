@@ -4,6 +4,58 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object JivanaMigrations {
+    val Migration7To8 = object : Migration(7, 8) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE failure_effects (
+                    id TEXT NOT NULL PRIMARY KEY,
+                    cycleId TEXT NOT NULL REFERENCES habit_cycles(id),
+                    kind TEXT NOT NULL,
+                    triggerEpochDay INTEGER NOT NULL,
+                    sourceRevision INTEGER NOT NULL,
+                    createdAtEpochMillis INTEGER NOT NULL,
+                    firstFailureEpochDay INTEGER NOT NULL,
+                    lastFailureEpochDay INTEGER NOT NULL,
+                    FOREIGN KEY(cycleId, triggerEpochDay) REFERENCES habit_periods(cycleId, startEpochDay)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE UNIQUE INDEX index_failure_effects_cycleId_kind_triggerEpochDay
+                ON failure_effects(cycleId, kind, triggerEpochDay)
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE INDEX index_failure_effects_cycleId_triggerEpochDay
+                ON failure_effects(cycleId, triggerEpochDay)
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE failure_reconciliations (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    cycleId TEXT NOT NULL REFERENCES habit_cycles(id),
+                    signature TEXT NOT NULL,
+                    sourceHistory TEXT NOT NULL,
+                    createdAtEpochMillis INTEGER NOT NULL,
+                    consecutiveFailures INTEGER NOT NULL,
+                    hidden INTEGER NOT NULL,
+                    activeEffectIds TEXT NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE UNIQUE INDEX index_failure_reconciliations_cycleId_signature
+                ON failure_reconciliations(cycleId, signature)
+                """.trimIndent()
+            )
+        }
+    }
+
     val Migration6To7 = object : Migration(6, 7) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL(

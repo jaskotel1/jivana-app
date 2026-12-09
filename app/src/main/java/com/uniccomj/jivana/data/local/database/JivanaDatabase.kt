@@ -3,6 +3,7 @@ package com.uniccomj.jivana.data.local.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.uniccomj.jivana.data.local.dao.CyclePointsDao
+import com.uniccomj.jivana.data.local.dao.FailureRecoveryDao
 import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
@@ -10,6 +11,8 @@ import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
 import com.uniccomj.jivana.data.local.entity.CyclePointsEpochEntity
 import com.uniccomj.jivana.data.local.entity.CyclePointsEventEntity
 import com.uniccomj.jivana.data.local.entity.CyclePointsPeriodEntity
+import com.uniccomj.jivana.data.local.entity.FailureEffectEntity
+import com.uniccomj.jivana.data.local.entity.FailureReconciliationEntity
 import com.uniccomj.jivana.data.local.entity.HabitCompletionEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleObservationEntity
@@ -33,9 +36,11 @@ import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
         HabitCycleObservationEntity::class,
         CyclePointsEventEntity::class,
         CyclePointsPeriodEntity::class,
-        CyclePointsEpochEntity::class
+        CyclePointsEpochEntity::class,
+        FailureEffectEntity::class,
+        FailureReconciliationEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {
@@ -44,4 +49,5 @@ abstract class JivanaDatabase : RoomDatabase() {
     abstract fun habitCycleDao(): HabitCycleDao
     abstract fun habitPeriodDao(): HabitPeriodDao
     abstract fun cyclePointsDao(): CyclePointsDao
+    abstract fun failureRecoveryDao(): FailureRecoveryDao
 }

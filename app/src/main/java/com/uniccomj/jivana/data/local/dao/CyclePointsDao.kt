@@ -10,6 +10,37 @@ import com.uniccomj.jivana.data.local.entity.CyclePointsPeriodEntity
 
 @Dao
 interface CyclePointsDao {
+    @Query(
+        """
+        SELECT COALESCE(SUM(cursor.creditedPoints), 0)
+        FROM cycle_points_periods AS cursor
+        JOIN habit_periods AS period
+          ON period.cycleId = cursor.cycleId AND period.startEpochDay = cursor.periodEpochDay
+        WHERE cursor.cycleId = :cycleId AND cursor.epoch = :epoch
+          AND period.settledEpochDay <= :throughEpochDay
+        """
+    )
+    suspend fun resettableBalance(cycleId: String, epoch: Long, throughEpochDay: Long): Long
+
+    @Query(
+        """
+        UPDATE cycle_points_periods
+        SET creditedPoints = CASE
+            WHEN epoch != :previousEpoch OR periodEpochDay IN (
+                SELECT startEpochDay FROM habit_periods
+                WHERE cycleId = :cycleId AND settledEpochDay <= :throughEpochDay
+            ) THEN 0 ELSE creditedPoints END,
+            epoch = :nextEpoch
+        WHERE cycleId = :cycleId
+        """
+    )
+    suspend fun advanceEpoch(
+        cycleId: String,
+        previousEpoch: Long,
+        nextEpoch: Long,
+        throughEpochDay: Long
+    )
+
     @Query("SELECT * FROM cycle_points_events WHERE cycleId = :cycleId ORDER BY sequence")
     suspend fun history(cycleId: String): List<CyclePointsEventEntity>
 

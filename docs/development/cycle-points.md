@@ -51,6 +51,11 @@ was still pending when reset occurred.
 Reset updates the points ledger and epoch. Source completions, Skip changes,
 pauses, period outcomes, and revisions retain their history.
 
+JIV-78 also uses this reset operation for F3, with the triggering settlement date
+as cutoff. Later awards survive historical catch-up. The shared helper advances
+cursors into the new epoch while preserving contributions after that cutoff.
+See [failure recovery](failure-recovery.md) for receipt and reconciliation rules.
+
 ## Existing cycles and presentation
 
 The migration creates empty ledger tables. First source refresh or an explicit
