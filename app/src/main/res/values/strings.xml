@@ -1,4 +1,20 @@
 <resources>
+    <string name="habit_skip_remaining">Neutral Skips remaining %1$d</string>
+    <string name="habit_skip_progress">Actual completions %1$d · original target %2$d · target after Skip %3$d</string>
+    <string name="habit_skip_use">Use Skip</string>
+    <string name="habit_skip_undo">Undo Skip</string>
+    <string name="habit_skip_used">Skip saved for period starting %1$s · unit %2$d</string>
+    <string name="habit_skip_confirmation">Use one neutral Skip for this period? It reduces the required target by one. Actual completions and cycle dates are preserved.</string>
+    <string name="habit_skip_exhausted">You have used all three neutral Skips. Undo a Skip to free an allowance.</string>
+    <string name="habit_skip_inactive">Skips can be changed only while this cycle is active or paused.</string>
+    <string name="habit_skip_ineligible">This obligation is currently ineligible for Skip. Refresh and try again.</string>
+    <string name="habit_skip_last_result">Last settled result %1$s</string>
+    <string name="habit_period_full">Full success</string>
+    <string name="habit_period_conditional">Conditional success with Skip</string>
+    <string name="habit_period_failure">Failure</string>
+    <string name="habit_period_pending">Period pending</string>
+    <string name="habit_period_not_applicable">No active obligation</string>
+    <string name="habit_pause_skip_conflict">This pause would overlap a saved Skip. Undo the affected Skip before pausing.</string>
     <string name="app_name" translatable="false">Jivana</string>
     <string name="home_title">Home</string>
     <string name="habits_title">Habits</string>

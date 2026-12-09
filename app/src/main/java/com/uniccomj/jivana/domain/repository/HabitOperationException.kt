@@ -28,5 +28,6 @@ enum class HabitPauseRejection {
     INACTIVE_CYCLE,
     COMPLETION_EXISTS,
     DATE_CONFLICT,
-    LIMIT_REACHED
+    LIMIT_REACHED,
+    SKIP_CONFLICT
 }

@@ -4,6 +4,53 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object JivanaMigrations {
+    val Migration5To6 = object : Migration(5, 6) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                CREATE TABLE habit_skip_changes (
+                    sequence INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                    requestId TEXT NOT NULL,
+                    cycleId TEXT NOT NULL REFERENCES habit_cycles(id),
+                    periodEpochDay INTEGER NOT NULL,
+                    unit INTEGER NOT NULL,
+                    dateEpochDay INTEGER NOT NULL,
+                    enabled INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                "CREATE INDEX index_habit_skip_changes_cycleId ON habit_skip_changes(cycleId)"
+            )
+            db.execSQL(
+                "CREATE UNIQUE INDEX index_habit_skip_changes_requestId ON habit_skip_changes(requestId)"
+            )
+            db.execSQL(
+                """
+                CREATE TABLE habit_periods (
+                    cycleId TEXT NOT NULL REFERENCES habit_cycles(id),
+                    startEpochDay INTEGER NOT NULL,
+                    endEpochDay INTEGER NOT NULL,
+                    activeDays INTEGER NOT NULL,
+                    completedDays INTEGER NOT NULL,
+                    effectiveTarget INTEGER NOT NULL,
+                    skipCount INTEGER NOT NULL,
+                    settledEpochDay INTEGER NOT NULL,
+                    revision INTEGER NOT NULL,
+                    PRIMARY KEY(cycleId, startEpochDay)
+                )
+                """.trimIndent()
+            )
+            db.execSQL(
+                """
+                CREATE TABLE habit_cycle_observations (
+                    cycleId TEXT NOT NULL PRIMARY KEY REFERENCES habit_cycles(id),
+                    throughEpochDay INTEGER NOT NULL
+                )
+                """.trimIndent()
+            )
+        }
+    }
     val Migration1To2 = object : Migration(1, 2) {
         override fun migrate(db: SupportSQLiteDatabase) {
             // No foreign keys to legacy history and no fabricated definitions or weekly rules.

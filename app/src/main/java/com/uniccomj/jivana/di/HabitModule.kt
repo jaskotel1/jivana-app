@@ -1,6 +1,7 @@
 package com.uniccomj.jivana.di
 
 import com.uniccomj.jivana.domain.model.HabitPausePolicy
+import com.uniccomj.jivana.domain.model.HabitSkipPolicy
 import com.uniccomj.jivana.domain.repository.HabitRepository
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
@@ -13,6 +14,9 @@ import java.time.Clock
 @Module
 @InstallIn(SingletonComponent::class)
 object HabitModule {
+    @Provides
+    fun provideHabitSkipPolicy(): HabitSkipPolicy = HabitSkipPolicy()
+
     @Provides
     fun provideHabitPausePolicy(): HabitPausePolicy = HabitPausePolicy.Default
 

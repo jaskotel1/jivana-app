@@ -5,20 +5,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCycleProgress
+import com.uniccomj.jivana.domain.model.HabitSkip
+import com.uniccomj.jivana.domain.model.HabitSkipState
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.repository.HabitPauseRejection
+import com.uniccomj.jivana.domain.repository.HabitSkipException
+import com.uniccomj.jivana.domain.repository.HabitSkipRejection
 import com.uniccomj.jivana.domain.usecase.ManageActiveHabitsUseCase
+import com.uniccomj.jivana.domain.usecase.ManageHabitSkipsUseCase
 import com.uniccomj.jivana.domain.usecase.TrackHabitCycleUseCase
 import com.uniccomj.jivana.presentation.localDateChanges
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
+import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
@@ -32,7 +39,9 @@ data class HabitManagementState(
     val working: Boolean = false,
     val failed: Boolean = false,
     val cycleProgress: HabitCycleProgress? = null,
-    val pauseError: HabitPauseRejection? = null
+    val pauseError: HabitPauseRejection? = null,
+    val skips: HabitSkipState? = null,
+    val skipError: HabitSkipRejection? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,7 +49,8 @@ data class HabitManagementState(
 class HabitManagementViewModel @Inject constructor(
     private val manage: ManageActiveHabitsUseCase,
     private val track: TrackHabitCycleUseCase,
-    private val clock: Clock
+    private val clock: Clock,
+    private val manageSkips: ManageHabitSkipsUseCase
 ) : ViewModel() {
     private val currentDate = MutableStateFlow(LocalDate.now(clock))
     private val mutableState = MutableStateFlow(HabitManagementState())
@@ -51,14 +61,22 @@ class HabitManagementViewModel @Inject constructor(
             .flatMapLatest { habits ->
                 val habit = habits.singleOrNull()
                 val progress = if (habit == null) {
-                    flowOf(null)
+                    flowOf(null to null)
                 } else {
-                    track.observeProgress(habit.id, currentDate)
+                    track.observeProgress(habit.id, currentDate).combine(
+                        manageSkips.observe(habit.id, currentDate)
+                    ) { cycle, skips -> cycle to skips }
                 }
                 progress.map { habits to it }
             }
             .onEach { (habits, progress) ->
-                mutableState.update { it.copy(activeHabits = habits, cycleProgress = progress) }
+                mutableState.update {
+                    it.copy(
+                        activeHabits = habits,
+                        cycleProgress = progress.first,
+                        skips = progress.second
+                    )
+                }
             }
             .catch { error ->
                 if (error !is IOException && error !is SQLiteException) throw error
@@ -75,6 +93,10 @@ class HabitManagementViewModel @Inject constructor(
 
     fun resume(id: String, pauseStart: LocalDate) = modify { track.resume(id, pauseStart) }
 
+    fun setSkip(skip: HabitSkip, enabled: Boolean) = modify {
+        manageSkips.setSkip(skip, enabled, UUID.randomUUID().toString())
+    }
+
     suspend fun refreshWhileResumed() {
         localDateChanges(clock).collect { date ->
             if (date != currentDate.value) mutableState.update { it.copy(pauseError = null) }
@@ -87,7 +109,9 @@ class HabitManagementViewModel @Inject constructor(
 
     private fun modify(action: suspend () -> Unit) {
         if (state.value.working) return
-        mutableState.update { it.copy(working = true, failed = false, pauseError = null) }
+        mutableState.update {
+            it.copy(working = true, failed = false, pauseError = null, skipError = null)
+        }
         viewModelScope.launch {
             try {
                 action()
@@ -95,6 +119,8 @@ class HabitManagementViewModel @Inject constructor(
                 mutableState.update { it.copy(failed = true) }
             } catch (error: HabitOperationException.PauseChangeRejected) {
                 mutableState.update { it.copy(pauseError = error.reason) }
+            } catch (error: HabitSkipException) {
+                mutableState.update { it.copy(skipError = error.reason) }
             } catch (_: IOException) {
                 mutableState.update { it.copy(failed = true) }
             } catch (_: SQLiteException) {

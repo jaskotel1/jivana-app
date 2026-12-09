@@ -24,6 +24,27 @@ private const val IsPausedDate = """
     )
 """
 
+private const val IsNeutralSkippedDate = """
+    EXISTS (
+        SELECT 1 FROM habit_cycles AS skipCycle
+        JOIN habit_skip_changes AS change ON change.cycleId = skipCycle.id
+        JOIN habits AS skipHabit ON skipHabit.id = skipCycle.habitId
+        WHERE skipCycle.habitId = schedule.habitId
+          AND skipHabit.scheduleType != 'WEEKLY_TARGET'
+          AND change.periodEpochDay = schedule.dateEpochDay
+          AND change.enabled = 1
+          AND NOT EXISTS (
+              SELECT 1 FROM habit_skip_changes AS newer
+              WHERE newer.cycleId = change.cycleId AND newer.periodEpochDay = change.periodEpochDay
+                AND newer.unit = change.unit AND newer.sequence > change.sequence
+          )
+          AND NOT EXISTS (
+              SELECT 1 FROM habit_completions AS actual
+              WHERE actual.habitId = schedule.habitId AND actual.dateEpochDay = schedule.dateEpochDay
+          )
+    )
+"""
+
 @Dao
 abstract class HabitHistoryDao {
     @Query(
@@ -43,6 +64,7 @@ abstract class HabitHistoryDao {
             LEFT JOIN habit_day_interactions AS interaction
                 ON interaction.dateEpochDay = schedule.dateEpochDay
             WHERE schedule.dateEpochDay <= :throughEpochDay AND NOT $IsPausedDate
+              AND NOT $IsNeutralSkippedDate
             GROUP BY schedule.dateEpochDay
         ),
         energy_boundary AS (
@@ -156,6 +178,7 @@ abstract class HabitHistoryDao {
             ON interaction.dateEpochDay = schedule.dateEpochDay
         WHERE schedule.dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
           AND NOT $IsPausedDate
+          AND NOT $IsNeutralSkippedDate
         GROUP BY schedule.dateEpochDay
         ORDER BY schedule.dateEpochDay ASC
         """
