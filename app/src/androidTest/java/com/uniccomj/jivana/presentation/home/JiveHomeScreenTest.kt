@@ -103,6 +103,25 @@ class JiveHomeScreenTest {
         assertFalse(paused.sameAs(characterBitmap()))
     }
 
+    @Test
+    fun hiddenJiveHasNoCharacterAndReturningUsesTheExistingRenderer() {
+        compose.mainClock.autoAdvance = false
+        val condition = mutableStateOf(JiveCondition(hidden = true))
+        compose.setContent { JivanaTheme { HomeScreen(condition = condition.value) } }
+        compose.onNodeWithTag("home_jive").assertDoesNotExist()
+        compose.onNodeWithTag("home_jive_hidden").assertIsDisplayed()
+        compose.onNodeWithTag("habit_create_open").assertIsDisplayed()
+        compose.runOnIdle {
+            condition.value = JiveCondition(mood = JiveMood.VERY_SAD, hidden = false)
+        }
+        compose.mainClock.advanceTimeBy(900)
+        compose.onNodeWithTag("home_jive_hidden").assertDoesNotExist()
+        compose.onNodeWithTag("home_jive").assertIsDisplayed()
+        compose.runOnIdle { condition.value = condition.value.copy(hidden = true) }
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("home_jive").assertDoesNotExist()
+    }
+
     private fun ownerAt(state: Lifecycle.State): HomeLifecycleOwner {
         lateinit var owner: HomeLifecycleOwner
         compose.runOnUiThread {

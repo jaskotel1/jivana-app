@@ -45,11 +45,26 @@ private const val IsNeutralSkippedDate = """
     )
 """
 
+// Weekly goals have no assigned weekdays. Only actual completions contribute activity;
+// settling a week, Skip, and Resume never synthesize an execution or a daily obligation.
+private const val ScoringDates = """
+    scoring_dates AS (
+        SELECT schedule.habitId, schedule.dateEpochDay FROM habit_schedules AS schedule
+        LEFT JOIN habits AS habit ON habit.id = schedule.habitId
+        WHERE NOT :includeWeeklyActivity
+            OR habit.scheduleType IS NULL OR habit.scheduleType != 'WEEKLY_TARGET'
+        UNION ALL
+        SELECT completion.habitId, completion.dateEpochDay FROM habit_completions AS completion
+        JOIN habits AS habit ON habit.id = completion.habitId
+        WHERE :includeWeeklyActivity AND habit.scheduleType = 'WEEKLY_TARGET'
+    )
+"""
+
 @Dao
 abstract class HabitHistoryDao {
     @Query(
         """
-        WITH daily AS (
+        WITH $ScoringDates, daily AS (
             SELECT
                 schedule.dateEpochDay AS dateEpochDay,
                 COUNT(*) AS plannedHabitCount,
@@ -57,7 +72,7 @@ abstract class HabitHistoryDao {
                     AS completedHabitCount,
                 MAX(CASE WHEN interaction.dateEpochDay IS NULL THEN 0 ELSE 1 END)
                     AS activityRecorded
-            FROM habit_schedules AS schedule
+            FROM scoring_dates AS schedule
             LEFT JOIN habit_completions AS completion
                 ON completion.habitId = schedule.habitId
                 AND completion.dateEpochDay = schedule.dateEpochDay
@@ -160,17 +175,19 @@ abstract class HabitHistoryDao {
         energyFullRecoveryDays: Int,
         sleepinessRecoveryThreshold: Double,
         sleepingAfterInactiveDays: Int,
-        sleepinessFullRecoveryDays: Int
+        sleepinessFullRecoveryDays: Int,
+        includeWeeklyActivity: Boolean = false
     ): Flow<Long?>
 
     @Query(
         """
+        WITH $ScoringDates
         SELECT
             schedule.dateEpochDay AS dateEpochDay,
             COUNT(*) AS plannedHabitCount,
             SUM(CASE WHEN completion.habitId IS NULL THEN 0 ELSE 1 END) AS completedHabitCount,
             MAX(CASE WHEN interaction.dateEpochDay IS NULL THEN 0 ELSE 1 END) AS activityRecorded
-        FROM habit_schedules AS schedule
+        FROM scoring_dates AS schedule
         LEFT JOIN habit_completions AS completion
             ON completion.habitId = schedule.habitId
             AND completion.dateEpochDay = schedule.dateEpochDay
@@ -185,7 +202,8 @@ abstract class HabitHistoryDao {
     )
     abstract fun observeDailyPerformance(
         fromEpochDay: Long,
-        throughEpochDay: Long
+        throughEpochDay: Long,
+        includeWeeklyActivity: Boolean = false
     ): Flow<List<DailyHabitPerformanceRow>>
 
     @Query(

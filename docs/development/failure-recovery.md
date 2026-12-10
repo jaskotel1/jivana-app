@@ -65,6 +65,8 @@ The existing condition scorer still consumes its existing inputs. JIV-79 must
 combine these directives with that scorer and render domain visibility, retaining
 gradual recovery rather than assigning maximum mood after one full success.
 JIV-78 introduces no mood metric, energy/sleepiness scoring, or presentation change.
+JIV-79 implements that integration as documented in
+[period condition scoring](jive-period-condition.md).
 
 The project has no persisted achievement or unlocked-inventory model yet. These
 rules modify neither source habit history nor unrelated state and do not invent

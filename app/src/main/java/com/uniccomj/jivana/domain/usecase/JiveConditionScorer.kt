@@ -18,17 +18,17 @@ class JiveConditionScorer(private val config: JiveScoringConfig = JiveScoringCon
         if (scoredDays.isEmpty()) return JiveCondition()
 
         return JiveCondition(
-            mood = scoreMood(scoredDays),
+            mood = scoreMood(scoredDays.mapNotNull(DailyHabitPerformance::completionRate)),
             energy = scoreEnergy(scoredDays),
             sleepiness = scoreSleepiness(scoredDays),
             reaction = JiveReaction.NONE
         )
     }
 
-    private fun scoreMood(history: List<DailyHabitPerformance>): JiveMood {
-        val averageCompletion = history
+    internal fun scoreMood(completionRates: List<Double>): JiveMood {
+        if (completionRates.isEmpty()) return JiveMood.NEUTRAL
+        val averageCompletion = completionRates
             .takeLast(config.moodRollingWindowDays)
-            .mapNotNull(DailyHabitPerformance::completionRate)
             .average()
 
         return when {

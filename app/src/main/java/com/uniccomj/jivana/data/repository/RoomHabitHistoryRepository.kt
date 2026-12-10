@@ -7,9 +7,12 @@ import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.DailyHabitPerformance
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.JiveCycleCondition
+import com.uniccomj.jivana.domain.model.JiveScoringSnapshot
 import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
+import com.uniccomj.jivana.domain.usecase.CalculateFailureRecoveryUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import java.time.Clock
 import java.time.LocalDate
@@ -18,6 +21,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
@@ -31,8 +35,34 @@ class RoomHabitHistoryRepository @Inject constructor(
 ) : HabitHistoryRepository {
     private val dao get() = database.habitHistoryDao()
 
+    override fun observeJiveScoringSnapshot(throughDate: LocalDate): Flow<JiveScoringSnapshot> =
+        database.invalidationTracker.createFlow(
+            "habits", "habit_cycles", "habit_cycle_pauses", "habit_schedules",
+            "habit_completions", "habit_day_interactions", "habit_skip_changes",
+            "habit_periods", "habit_cycle_observations"
+        ).map {
+            database.withTransaction {
+                val projections = database.habitDao().getActiveIds().mapNotNull { habitId ->
+                    val cycle = database.habitCycleDao().getCycle(habitId)?.toDomain()
+                        ?: return@mapNotNull null
+                    val state = HabitPeriodPersistence(database, pointsPolicy, clock.instant())
+                        .refresh(habitId, throughDate) ?: return@mapNotNull null
+                    JiveCycleCondition(cycle, CalculateFailureRecoveryUseCase()(state.periods))
+                }
+                // Both the optimized boundary and its rows belong to this transaction.
+                val activity = dailyPerformance(throughDate, includeWeeklyActivity = true).first()
+                JiveScoringSnapshot(activity, projections)
+            }
+        }.distinctUntilChanged()
+
     override fun observeDailyPerformance(
         throughDate: LocalDate
+    ): Flow<List<DailyHabitPerformance>> =
+        dailyPerformance(throughDate, includeWeeklyActivity = false)
+
+    private fun dailyPerformance(
+        throughDate: LocalDate,
+        includeWeeklyActivity: Boolean
     ): Flow<List<DailyHabitPerformance>> {
         val throughEpochDay = throughDate.toEpochDay()
         return dao.observeJiveHistoryStartEpochDay(
@@ -44,14 +74,16 @@ class RoomHabitHistoryRepository @Inject constructor(
             energyFullRecoveryDays = scoringConfig.energyFullRecoveryDays,
             sleepinessRecoveryThreshold = scoringConfig.sleepinessRecoveryThreshold,
             sleepingAfterInactiveDays = scoringConfig.sleepingAfterInactiveDays,
-            sleepinessFullRecoveryDays = scoringConfig.sleepinessFullRecoveryDays
+            sleepinessFullRecoveryDays = scoringConfig.sleepinessFullRecoveryDays,
+            includeWeeklyActivity = includeWeeklyActivity
         ).combine(database.invalidationTracker.createFlow("habits")) { startEpochDay, _ ->
             // A new habit can commit without any planned day to invalidate the history tables.
             startEpochDay
         }.flatMapLatest { startEpochDay ->
             dao.observeDailyPerformance(
                 fromEpochDay = startEpochDay ?: Long.MIN_VALUE,
-                throughEpochDay = throughEpochDay
+                throughEpochDay = throughEpochDay,
+                includeWeeklyActivity = includeWeeklyActivity
             )
         }.map { rows -> rows.map { row -> row.toDomain() } }
     }
