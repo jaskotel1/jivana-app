@@ -1,6 +1,6 @@
 # Proponowana roadmapa — Product Experience, UI/UX & MVP Completion
 
-Status: **materiał do przeglądu i akceptacji, bez rozpoczętej implementacji**. Audyt: develop `db67da7`, 2026-12-10. Rzeczywiste identyfikatory, priorytety, milestone'y i blokady są w [linear-backlog-mapping.md](linear-backlog-mapping.md).
+Status: **materiał do przeglądu i akceptacji, bez rozpoczętej implementacji nowych stories**. Audyt: początkowo develop `db67da7`, końcowo `a1d5b42` po scaleniu JIV-79 w trakcie pracy, 2026-12-10. Rzeczywiste identyfikatory, priorytety, milestone'y i blokady są w [linear-backlog-mapping.md](linear-backlog-mapping.md).
 
 ## Kierunek produktu
 
@@ -41,7 +41,7 @@ Nienaruszalne reguły: jeden aktywny nawyk; DAILY i WEEKLY_TARGET 1–7; 60 akty
 | 2 — tożsamość i komponenty | Art direction → specyfikacja Design System → zatwierdzona implementacja | Akceptacja projektu poprzedza implementację; istniejący Jive jest stałym wejściem |
 | 3 — Home i pętla działania | Zatwierdzony Home i potrzebne materiały → istniejący JIV-85 | Zapis/korekta, tygodnie, cykl, punkty, pauza/Skip/archiwum dostępne w UI; zachować istniejące blokady JIV-83 |
 | 4 — domknięcie i historia | Projekt cyklu → JIV-80; projekt Progress → JIV-82 | Zachowane identyfikatory, jawne mianowniki i obsłużony następny cykl. JIV-82 obecnie zależy od JIV-80 |
-| 5 — pierwsze użycie i Jive | Onboarding, zatwierdzone informacje o kondycji/ukryciu/powrocie, JIV-81/JIV-83 | Nie dublować niescalonego JIV-79; tylko nowe brakujące doświadczenia |
+| 5 — pierwsze użycie i Jive | Onboarding, zatwierdzone informacje o kondycji/ukryciu/powrocie, JIV-81/JIV-83 | Nie dublować już scalonego JIV-79; tylko nowe brakujące doświadczenia |
 | 6 — ustawienia i nagrody | Profile/Settings, zatwierdzone osiągnięcia, istniejące JIV-84 i zakres JIV-51/JIV-53 | Akceptacja reguł przed implementacją, brak nowej waluty i fikcyjnego konta |
 | 7 — odbiór i wydanie | Macierz QA, dostępność/PL/EN/layouty, benchmarki → istniejący JIV-87 → materiały Play | Każdy warunek ma dowód; blokery są widoczne; brak automatycznej publikacji |
 | Post-MVP | JIV-89/JIV-92, garderoba, alternatywne otoczenia i pozostałe JIV-88/90/91/93/94 | Osobne decyzje o zakresie, własności i ekonomii; nie blokują domknięcia jednej podstawowej pętli |

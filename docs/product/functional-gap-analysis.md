@@ -1,6 +1,6 @@
 # Macierz kompletności funkcjonalnej
 
-Baza: develop `db67da7`, 2026-12-10. Status opisuje podany, ograniczony zakres funkcji — nie sam fakt istnienia zadania Done. Dowody UI są w [inwentarzu ekranów](screen-inventory.md), źródła w `app/src/main` i `app/src/dev`. Wyniki testów rozróżniono od inspekcji ich kodu w raporcie głównym.
+Baza końcowa: develop `a1d5b42`, 2026-12-10, po scaleniu JIV-79 w trakcie audytu. Zrzuty 01–47 opisują wcześniejszy `db67da7`; aktualizacja jest jawna w [raporcie głównym](current-state-audit.md). Status opisuje podany, ograniczony zakres funkcji — nie sam fakt istnienia zadania Done. Dowody UI są w [inwentarzu ekranów](screen-inventory.md), źródła w `app/src/main` i `app/src/dev`.
 
 ## Definicje
 
@@ -33,10 +33,10 @@ Baza: develop `db67da7`, 2026-12-10. Status opisuje podany, ograniczony zakres f
 | Archiwizacja | COMPLETE | Potwierdzenie, usunięcie z aktywnego Home, ponowne tworzenie | Odczyt archiwum nadal DOMAIN_ONLY; JIV-52/JIV-82 |
 | Zakończenie cyklu jako doświadczenie | PARTIAL | Model COMPLETED i tekst stanu | Brak podsumowania, oceny i decyzji co dalej; JIV-80 |
 | Rozpoczęcie następnego cyklu | MISSING | `startFirstCycle` nie tworzy drugiego cyklu istniejącego nawyku | Unikalność `habitId` w cyklach wymaga świadomego rozszerzenia w JIV-80, bez kasowania historii |
-| Nastrój Jive'a | PARTIAL | Stary scoring, 7 stanów i mapowanie Canvas | Pułapy i odbudowa JIV-78 dopiero w niescalonym JIV-79 |
-| Energia | PARTIAL | 4 stany starego scoringu i renderera, odrębna regeneracja | Integracja sygnałów WEEKLY_TARGET / okresów w JIV-79; nie zmieniać progów |
-| Senność | PARTIAL | 4 stany, niezależne reguły i mapowanie oczu/ruchu | Ta sama granica integracji JIV-79; pauza nie może udawać bezczynnych obowiązków |
-| Ukrycie i powrót | DOMAIN_ONLY | JIV-78 wylicza widoczność i przejścia, zachowuje audyt | Bieżący Home nie odczytuje flagi ukrycia; PR #43 nie jest częścią developa |
+| Nastrój Jive'a | PARTIAL — integracja gotowa, UX niepełny | Scalony JIV-79: 7 stanów, pułapy F1–F3, najgorszy cykl, deterministyczna stopniowa odbudowa po zamkniętym FULL_SUCCESS | Brak użytkowych wyjaśnień i akcji wykonania/korekty; nie tworzyć ponownie adaptera |
+| Energia | COMPLETE — scoring/renderer | 4 stany, zachowane reguły regeneracji; atomowy snapshot uwzględnia rzeczywistą aktywność WEEKLY_TARGET | Czytelne wyjaśnienia w planowanym Jive; brak zgody na zmianę progów |
+| Senność | COMPLETE — scoring/renderer | 4 stany, niezależne reguły, oczy/ruch; aktualny snapshot pomija obowiązki pauzy i nie tworzy aktywności z wyniku tygodnia | Pełny odbiór doświadczenia nadal wymaga użytkowych akcji i QA |
+| Ukrycie i powrót | PARTIAL — integracja UI gotowa | JIV-78/79 wyliczają flagę; Home usuwa Canvas i pokazuje komunikat PL/EN; testy obejmują powrót i korekty | Brak dopracowanego otoczenia/objaśnienia; FULL_SUCCESS nie da się wpisać w bieżącym UI. UI wykonania nadal JIV-85 |
 | Animacje i reakcje renderera | COMPLETE | Idle, Happy, Walking, Sad; przejścia; sygnał po nowym zapisie; lifecycle/reduced motion | Reakcja konsumencka jest niedostępna bez UI wykonania. Nie oznacza to ukończenia pętli nawyku |
 | Motywacja i komunikaty | MISSING | Brak katalogu wiadomości oraz oceny ryzyka | Istnieją JIV-81/JIV-83; nie tworzyć kopii |
 | Garderoba | PLACEHOLDER | DEV Playground: Default, Hoodie, Sport | Brak ekwipunku, zapisu i użytkowej garderoby; zakres Post-MVP, wymaga decyzji |

@@ -1,6 +1,6 @@
 # Rzeczywisty backlog Linear i kolejność prac
 
-Data: 2026-12-10. Audyt: develop `db67da7472f0204a62cbd4ed80f68e84ff148330`. Repozytorium: [jaskotel1/jivana-app](https://github.com/jaskotel1/jivana-app). Projekt: [istniejąca Jivana](https://linear.app/jivana/project/jivana-33fb697c218a).
+Data: 2026-12-10. Audyt początkowy: develop `db67da7472f0204a62cbd4ed80f68e84ff148330`; końcowa aktualizacja: **`a1d5b423f8b3f9a9522a98461c1c0fe6db70a5b8`**, po scaleniu PR #43 w trakcie pracy. Repozytorium: [jaskotel1/jivana-app](https://github.com/jaskotel1/jivana-app). Projekt: [istniejąca Jivana](https://linear.app/jivana/project/jivana-33fb697c218a).
 
 ## LINEAR BACKLOG CREATED
 
@@ -23,7 +23,7 @@ Odczytano pełne opisy, kryteria, statusy, priorytety, relacje i załączniki **
 | Walidacja zależności | 79 węzłów, graf acykliczny; brak usunięcia wcześniejszych blokad |
 | Ograniczenia | Brak implementacji nowych stories, nowych grafik i zmian istniejących animacji, Room, scoringu lub reguł MVP |
 
-Pełne odczytane opisy wszystkich 36 nowych issues zawierają 11 wymaganych sekcji. Potwierdzone metadane, parents, priorytety i relacje są w [linear-created-issues.json](evidence/linear-created-issues.json). P0/P1/P2/P3 odpowiadają rzeczywistym wartościom Linear **1 Urgent / 2 High / 3 Medium / 4 Low**, nie przesuniętej interpretacji skali.
+Pełne odczytane opisy wszystkich 36 nowych issues zawierają 11 wymaganych sekcji. Końcowe potwierdzone metadane, parents, priorytety i relacje są w [linear-final-issues.json](evidence/linear-final-issues.json). [linear-created-issues.json](evidence/linear-created-issues.json) zachowuje wcześniejszy odczyt, przed końcową aktualizacją JIV-79/statusów audytu. P0/P1/P2/P3 odpowiadają rzeczywistym wartościom Linear **1 Urgent / 2 High / 3 Medium / 4 Low**, nie przesuniętej interpretacji skali.
 
 ## Wszystkie nowe stories — identyfikatory, linki, priorytety i rzeczywiste blokady
 
@@ -85,8 +85,8 @@ Status jest stanem Linear **przed organizacją audytu**. Ocena kodu/UI jest niez
 | [JIV-12](https://linear.app/jivana/issue/JIV-12/configure-github-actions-ci) — Configure GitHub Actions CI | Done / P1 | COMPLETE — fundament | Workflow Android CI istnieje; nie tworzyć kolejnej kopii CI. | — | [#7](https://github.com/jaskotel1/jivana-app/pull/7) |
 | [JIV-13](https://linear.app/jivana/issue/JIV-13/configure-branch-workflow) — Configure branch workflow | Done / P2 | COMPLETE — fundament | develop i feature branches są używane; zasady PR w AGENTS.md. | — | [#8](https://github.com/jaskotel1/jivana-app/pull/8) |
 | [JIV-14](https://linear.app/jivana/issue/JIV-14/create-project-documentation-structure) — Create project documentation structure | Done / P2 | COMPLETE — fundament | Dokumentacja istnieje; historyczne opisy Playground wymagają czytania z datą/kodem. | — | [#9](https://github.com/jaskotel1/jivana-app/pull/9) |
-| [JIV-15](https://linear.app/jivana/issue/JIV-15/configure-unit-testing-foundation) — Configure unit testing foundation | Done / P1 | COMPLETE — fundament | JUnit działa: w audycie po 407 testów DEV/PROD. | — | [#10](https://github.com/jaskotel1/jivana-app/pull/10) |
-| [JIV-16](https://linear.app/jivana/issue/JIV-16/configure-compose-ui-testing-foundation) — Configure Compose UI testing foundation | Done / P2 | COMPLETE — fundament | Compose/Room instrumentation działa; końcowo 111 testów DEV, pierwszy timeout jawnie opisany. | — | [#11](https://github.com/jaskotel1/jivana-app/pull/11) |
+| [JIV-15](https://linear.app/jivana/issue/JIV-15/configure-unit-testing-foundation) — Configure unit testing foundation | Done / P1 | COMPLETE — fundament | JUnit działa: końcowo po 430 testów DEV/PROD. | — | [#10](https://github.com/jaskotel1/jivana-app/pull/10) |
+| [JIV-16](https://linear.app/jivana/issue/JIV-16/configure-compose-ui-testing-foundation) — Configure Compose UI testing foundation | Done / P2 | COMPLETE — fundament | Compose/Room instrumentation działa; końcowo 123 testy DEV; timeout z początkowej bazy jawnie opisany. | — | [#11](https://github.com/jaskotel1/jivana-app/pull/11) |
 | [JIV-17](https://linear.app/jivana/issue/JIV-17/configure-app-localization-foundation) — Configure app localization foundation | Done / P2 | PARTIAL — produkt / COMPLETE — fundament | PL/EN zasoby istnieją; brak selektora języka i pełnej akceptacji treści/layoutów. | — | [#12](https://github.com/jaskotel1/jivana-app/pull/12) |
 | [JIV-18](https://linear.app/jivana/issue/JIV-18/create-base-material-3-theme) — Create base Material 3 theme | Done / P2 | PARTIAL — produkt / COMPLETE — fundament | Jasna paleta, typografia i kształty istnieją; brak zatwierdzonego produktowego DS/dark. | — | [#13](https://github.com/jaskotel1/jivana-app/pull/13) |
 | [JIV-19](https://linear.app/jivana/issue/JIV-19/configure-firebase-analytics) — Configure Firebase Analytics | Done / P3 | CONFIGURED — nie dowód wydania | Zależność i konfiguracja Firebase Analytics istnieją; nie zweryfikowano dashboardu, zgód ani działania kolekcji w PROD. | — | [#14](https://github.com/jaskotel1/jivana-app/pull/14) |
@@ -104,7 +104,7 @@ Status jest stanem Linear **przed organizacją audytu**. Ocena kodu/UI jest niez
 | [JIV-59](https://linear.app/jivana/issue/JIV-59/pause-and-resume-a-habit-without-rewriting-history) — Pause and Resume a Habit Without Rewriting History | Done / P1 | COMPLETE — domena / PARTIAL — UX | Pause/Resume, dwa starty i zamrożenie aktywnych dni działają; stan/copy wymagają projektu. | [JIV-57](https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods) | [#38](https://github.com/jaskotel1/jivana-app/pull/38) |
 | [JIV-76](https://linear.app/jivana/issue/JIV-76/add-an-isolated-cycle-points-ledger) — Add an Isolated Cycle Points Ledger | Done / P0 | DOMAIN_ONLY | Rejestr nagród/rewizji/resetów istnieje; brak salda i historii w produktowym UI. | [JIV-57](https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods) | [#41](https://github.com/jaskotel1/jivana-app/pull/41) |
 | [JIV-78](https://linear.app/jivana/issue/JIV-78/apply-consecutive-failure-and-recovery-rules) — Apply Consecutive Failure and Recovery Rules | Done / P0 | DOMAIN_ONLY | F1–F4, reset i projekcja ukrycia w domenie; bieżący Home nie konsumuje pełnej integracji JIV-79. | [JIV-76](https://linear.app/jivana/issue/JIV-76/add-an-isolated-cycle-points-ledger), [JIV-58](https://linear.app/jivana/issue/JIV-58/apply-cycle-skip-allowance-to-period-outcomes), [JIV-59](https://linear.app/jivana/issue/JIV-59/pause-and-resume-a-habit-without-rewriting-history) | [#42](https://github.com/jaskotel1/jivana-app/pull/42) |
-| [JIV-79](https://linear.app/jivana/issue/JIV-79/integrate-period-outcomes-with-jive-condition-scoring) — Integrate Period Outcomes With Jive Condition Scoring | In Progress / P0 | IN PROGRESS — poza baseline | PR #43 otwarty i niescalony podczas audytu. Nie zaliczono zmian do develop; zachowano status. | [JIV-78](https://linear.app/jivana/issue/JIV-78/apply-consecutive-failure-and-recovery-rules) | [#43](https://github.com/jaskotel1/jivana-app/pull/43) |
+| [JIV-79](https://linear.app/jivana/issue/JIV-79/integrate-period-outcomes-with-jive-condition-scoring) — Integrate Period Outcomes With Jive Condition Scoring | In Progress / P0 | IN PROGRESS — poza baseline | Snapshot wejściowy: PR #43 otwarty, poza db67da7. Końcowo scalony do a1d5b42 / Done; aktualizacja opisana poniżej. | [JIV-78](https://linear.app/jivana/issue/JIV-78/apply-consecutive-failure-and-recovery-rules) | [#43](https://github.com/jaskotel1/jivana-app/pull/43) |
 | [JIV-80](https://linear.app/jivana/issue/JIV-80/summarize-and-continue-a-completed-habit-cycle) — Summarize and Continue a Completed Habit Cycle | Backlog / P1 | MISSING — oczekuje | Podsumowanie i następny cykl nie istnieją. Unikalność habitId w cyklach wymaga decyzji/migracji w tym istniejącym zadaniu. | [JIV-78](https://linear.app/jivana/issue/JIV-78/apply-consecutive-failure-and-recovery-rules) | brak linku |
 | [JIV-81](https://linear.app/jivana/issue/JIV-81/select-motivation-intensity-from-habit-risk) — Select Motivation Intensity From Habit Risk | Backlog / P1 | MISSING — oczekuje | Ryzyko/intensywność motywacji nie są kompletną funkcją; ponownie użyte po JIV-79/57. | [JIV-79](https://linear.app/jivana/issue/JIV-79/integrate-period-outcomes-with-jive-condition-scoring), [JIV-57](https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods) | brak linku |
 | [JIV-82](https://linear.app/jivana/issue/JIV-82/show-habit-calendar-and-statistics) — Show Habit Calendar and Statistics | Backlog / P1 | MISSING — oczekuje | Brak Progress, kalendarza, statystyk, archiwalnej historii i historii punktów; jedno istniejące zadanie właścicielskie. | [JIV-80](https://linear.app/jivana/issue/JIV-80/summarize-and-continue-a-completed-habit-cycle), [JIV-76](https://linear.app/jivana/issue/JIV-76/add-an-isolated-cycle-points-ledger) | brak linku |
@@ -125,7 +125,7 @@ Status jest stanem Linear **przed organizacją audytu**. Ocena kodu/UI jest niez
 - JIV-48, JIV-49 i JIV-86 występują w starszych opisach/referencjach, ale bezpośredni lookup każdego z tych numerów nie zwrócił dostępnego issue w bieżącym połączeniu. To dowód niedostępnego odniesienia, nie dowód usunięcia. Historyczne merge PR #30/#31 pozostają w Git.
 - W JIV-87 zastąpiono niedostępne tekstowe odniesienie JIV-86 rzeczywistymi JIV-79 i JIV-111, dodając realne blokady. Zachowano pozostały opis i wcześniejsze blokady.
 - JIV-54 pozostaje Done: dowód braków akceptacji zamieniono na wąski child JIV-105. Nie zamknięto ani automatycznie nie otwarto ponownie oryginalnego issue.
-- JIV-79 pozostaje In Progress w oryginalnym milestone. [PR #43](https://github.com/jaskotel1/jivana-app/pull/43) był OPEN i niescalony do audytowanego develop. Nie udawano obecności jego ukrycia/agregacji w produkcie.
+- JIV-79 początkowo był In Progress, lecz podczas audytu [PR #43](https://github.com/jaskotel1/jivana-app/pull/43) scalono do develop (10:47:26 UTC); końcowy odczyt Linear potwierdził Done. To zewnętrzna zmiana w trakcie pracy, nie automatyczne zamknięcie przez audyt. Powyższa tabela zachowuje snapshot wejściowy. Końcowy raport uwzględnia już atomowy snapshot, pułapy nastroju, agregację i komunikat ukrycia na Home. JIV-110 zaktualizowano, aby projektował tylko brakujące doświadczenie, bez powielenia gotowej integracji. Istniejąca blokada JIV-79 jest teraz spełnionym poprzednikiem.
 - Zakresy 13 ponownie użytych właścicieli, zamiast ich duplikacji: katalog (54), scoring/ukrycie (79), koniec/następny cykl (80), ryzyko (81), Progress/historia/punkty (82), komunikaty (83), reminders (84), Home/wykonania/korekty/zarządzanie (85), E2E/migracje (87), Premium (51), ads (53), sklep/waluta (89), personalizacja pokoju (92).
 - Domena JIV-55/57/76/78 i jej konsumencka prezentacja JIV-85/82/111 to kolejne warstwy, nie pary zadań do scalenia. DEV stroje nie oznaczają ukończenia garderoby. Nie usunięto żadnego issue ani relacji wcześniejszej.
 
@@ -151,7 +151,7 @@ Pierwotne zależności zachowano. Dlatego np. JIV-85 nadal czeka na komunikaty J
 
 ## Rekomendowana kolejność
 
-1. Przegląd materiałów **JIV-95** i otwartego PR audytu; osobny przegląd niescalonego JIV-79.
+1. Przegląd materiałów **JIV-95** i otwartego PR audytu; JIV-79 jest już scalonym fundamentem, nie nową pracą do powtórzenia.
 2. **JIV-99** — pierwsze rekomendowane nowe zadanie. Zatwierdzić podróż, nawigację, granice MVP i znaczenie stanów. Decyzja o czterech sekcjach nadal jest otwarta.
 3. **JIV-100 → JIV-101 → JIV-102 → JIV-130** — art direction, specyfikacja i wdrożenie DS, następnie wspólny shell. W tym czasie projekty Home/katalogu/Progress/cyklu/onboardingu/Jive/Settings mogą być opracowywane zgodnie z blokadami.
 4. **JIV-103 + JIV-117**, a także istniejące **JIV-79 → JIV-81 → JIV-83**, następnie **JIV-85**. To domyka najważniejszą lukę: wykonanie/korektę i jasny postęp użytkownika. Nie zaczynać od sklepu.
@@ -184,15 +184,17 @@ Design/decision issues pozostają Backlog i blokują downstream przez rzeczywist
 ## Weryfikacja i dostarczenie
 
 - Buildy DEV/PROD debug: PASS.
-- qualityCheck: PASS; jednostkowe **407 DEV + 407 PROD**, 0 failures/errors/skipped.
-- Android DEV API 37: początkowo 110/111 z jednym timeoutem pustego Home, ponownie **111/111 PASS** bez zmian kodu. Kontekst i ograniczenia: [verification-results.json](evidence/verification-results.json).
-- **47 oryginalnych zrzutów**: [screen inventory](screen-inventory.md) i [manifest SHA-256](evidence/screenshot-manifest.json).
+- qualityCheck na końcowym a1d5b42: PASS; jednostkowe **430 DEV + 430 PROD**, 0 failures/errors/skipped.
+- Android DEV API 37 na końcowym a1d5b42: **123/123 PASS**. Na początkowym db67da7: 110/111 z jednym timeoutem pustego Home, potem 111/111 PASS bez zmian kodu. Oba etapy zachowano: [wynik końcowy](evidence/verification-results.json) i [wyniki początkowe](evidence/initial-verification-results.json).
+- **56 oryginalnych zrzutów**: [screen inventory](screen-inventory.md) i [manifest SHA-256](evidence/screenshot-manifest.json). 01–47 pochodzą z db67da7, 48–56 z a1d5b42. Symulacja dat na osobnym AVD jest jawnie oznaczona; nie zastępuje testu fizycznych 60 dni.
 - 14 istniejących grafik i 10 źródeł renderera: skróty zgodne z inwentaryzacją; żadnej modyfikacji.
 - Wszystkie 36 nowych opisów: 11 sekcji; potwierdzony projekt/milestone/priorytet/parent/blockedBy; 79-węzłowy graf bez cykli. Nie kasowano ani nie zamykano niezwiązanych istniejących issues.
 - Zmiany repozytorium ograniczone do `docs/product/`; helpery/raporty build pozostają ignorowane.
+
+Po potwierdzeniu rzeczywistego PR #44 ukończone i zweryfikowane podzadania audytu JIV-96/97/98 oznaczono Done; nadrzędny JIV-95 jest In Review. Pozostałe nowe stories pozostają Backlog; żaden projekt ani funkcja nie jest zatwierdzony przez samo utworzenie issue. JIV-79 przeszedł do Done niezależnie, przez scalenie #43 w trakcie audytu. Nie zamknięto żadnego niezwiązanego issue.
 
 Dokumenty: [stan obecny](current-state-audit.md), [ekrany i zrzuty](screen-inventory.md), [macierz funkcjonalna](functional-gap-analysis.md), [assety](asset-inventory.md), [roadmapa](proposed-mvp-roadmap.md), niniejsze mapowanie.
 
 ## GitHub Pull Request Status
 
-Gałąź audytu: `docs/product-ui-ux-audit`; target: `develop`. Status potwierdzonego PR zostanie zapisany po utworzeniu w GitHub. Nie jest to jeszcze deklaracja PR CREATED. Nie mergować automatycznie.
+**PR CREATED — [#44](https://github.com/jaskotel1/jivana-app/pull/44), OPEN.** Repozytorium `jaskotel1/jivana-app`; gałąź `docs/product-ui-ux-audit`; target `develop`. GitHub potwierdził utworzenie. Bez automatycznego merge. PR zawiera wyłącznie dokumentację i dowody audytu względem bieżącego develop; aktualizacja o JIV-79 pochodzi z merge istniejącego develop, a nie implementacji wykonanej w audycie.

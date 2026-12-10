@@ -1,6 +1,6 @@
 # Jivana — audyt aktualnego produktu
 
-Data: 2026-12-10. Baza audytu: `develop`, commit `db67da7472f0204a62cbd4ed80f68e84ff148330` (PR #42, JIV-78). Gałąź dokumentacji: `docs/product-ui-ux-audit`.
+Data: 2026-12-10. Początek audytu: `develop` `db67da7472f0204a62cbd4ed80f68e84ff148330` (PR #42, JIV-78). Końcowa aktualizacja: `develop` **`a1d5b423f8b3f9a9522a98461c1c0fe6db70a5b8`** po PR #43, scalonym w trakcie audytu. Gałąź dokumentacji: `docs/product-ui-ux-audit`.
 
 ## Zakres i wiarygodność
 
@@ -8,7 +8,7 @@ Audyt obejmuje kod, istniejącą dokumentację, pełne opisy 43 zadań projektu 
 
 Oznaczenia dowodów: **KOD** — potwierdzone w źródłach; **UI** — zaobserwowane na emulatorze; **TEST** — uruchomiony test, z wynikiem podanym w sekcji weryfikacji; **REKOMENDACJA** — kierunek wymagający decyzji. Brak dostępnego widoku jest wynikiem audytu, a nie powodem do dorabiania ekranu lub fikcyjnego zrzutu.
 
-Ważna granica: [PR #43 — JIV-79](https://github.com/jaskotel1/jivana-app/pull/43) istnieje osobno i nie był scalony do audytowanego `develop`. Jego adapter nastroju oraz ukrycie na Home nie są dostępne w tym buildzie. Opis implementacji JIV-79 nie jest dowodem dostępności w obecnej aplikacji. Statusy Linear pozostawiono jako dane wejściowe; nie zamieniono automatycznie „Done” w „COMPLETE”.
+**Zmiana bazy w trakcie pracy:** [PR #43 — JIV-79](https://github.com/jaskotel1/jivana-app/pull/43) był otwarty przy rozpoczęciu audytu, a został scalony 2026-12-10 o 10:47:26 UTC. Końcowy odczyt GitHub i Linear potwierdził MERGED / Done. Zaktualizowano gałąź dokumentacji, przeczytano zmienione źródła i ponowiono kontrole. Zrzuty 01–47 oraz początkowy snapshot Linear pozostają historycznym dowodem db67da7; nie przypisuje się im nowej implementacji. Końcowa ocena poniżej uwzględnia już adapter nastroju, atomowy snapshot i ukrycie na Home. Pozostałe statusy Done nie są automatycznie uznawane za kompletny produkt.
 
 ## Ocena produktu
 
@@ -40,8 +40,8 @@ Pełna [macierz funkcjonalna](functional-gap-analysis.md), [inwentarz ekranów](
 | Okresy i Skip | `SettleHabitPeriodsUseCase`, `HabitPeriodPersistence`, `ManageHabitSkipsUseCase`; zamknięte wyniki, rewizje, trzy neutralne jednostki |
 | Punkty | `CyclePointsPersistence`; +10 DAILY/legacy, +50 WEEKLY_TARGET, korekty i idempotentne RESET |
 | F1–F4 | `CalculateFailureRecoveryUseCase`, `FailureRecoveryPersistence`; trwałe potwierdzenia skutków i rekonsyliacja |
-| Kondycja na audytowanym develop | `ObserveJiveConditionUseCase → JiveConditionScorer → JiveConditionController → JiveVisualStateResolver`; dotychczasowe sygnały dzienne |
-| JIV-79 | Osobny PR #43: spójny snapshot, pułapy nastroju i widoczność. Wymaga scalania/przeglądu poza tym audytem |
+| Kondycja na końcowym develop | `observeJiveScoringSnapshot → JiveConditionScorer → JivePeriodConditionAdapter → JiveConditionController → Home / JiveVisualStateResolver`; atomowe okresy i rzeczywista aktywność tygodniowa |
+| JIV-79 — scalony podczas audytu | F1→SAD, F2→VERY_SAD, F3+→DEVASTATED jako pułapy; FULL_SUCCESS podnosi pułap o jeden poziom, z ograniczeniem bazowym scoringiem okresów. Najgorszy kwalifikujący się cykl ogranicza nastrój; dowolne F4+ ukrywa. Pauza zachowuje stan, zakończone/archiwalne/przyszłe cykle nie uczestniczą. Energia i senność zachowują reguły. Home usuwa Canvas i pokazuje lokalizowany komunikat przy ukryciu. Brak nowego systemu nastroju lub migracji |
 | Personalizacja/nagrody | Stroje są stałymi renderera. Brak trwałego ekwipunku, waluty sklepu i osiągnięć |
 
 ## Design System
@@ -70,10 +70,14 @@ Typografia: Material 3 z `FontFamily.Default`; 15 zdefiniowanych stylów, bez w�
 
 Buildy `assembleDevDebug` i `assembleProdDebug` audytowanego commita zakończyły się sukcesem. Spacer po aplikacji odbywa się na osobnym AVD `Jivana_Product_Audit` (`emulator-5556`), z nowymi danymi audytowymi, bez kasowania danych poprzedniego emulatora. Zrzuty przedstawiają faktyczne ekrany, a opisane stany Playground są demonstracją DEV, nie użytkowym ekranem garderoby.
 
-Kontrole `qualityCheck`, `testDevDebugUnitTest` i `testProdDebugUnitTest` przeszły; po 407 testów na wariant, bez błędów i pominięć. Końcowy przebieg `connectedDevDebugAndroidTest` na audytowym AVD przeszedł 111/111.
+Na początkowym db67da7 kontrole `qualityCheck`, `testDevDebugUnitTest` i `testProdDebugUnitTest` przeszły; po 407 testów na wariant, bez błędów i pominięć. Powtórny przebieg `connectedDevDebugAndroidTest` przeszedł 111/111.
 
-Pierwszy przebieg tych 111 testów miał jeden timeout w `CreateHabitNavigationTest.kt:35`, oczekującym przycisku tworzenia na pustym Home. Przebieg następował po spacerze z aktywnym syntetycznym nawykiem. To prawdopodobne naruszenie warunku danych początkowych, ale nie udowodniona przyczyna. Ponowne uruchomienie przez Gradle przeszło bez zmiany kodu. Próba `pm clear` zwróciła `Failed`, więc audyt nie przypisuje jej skutecznego wyczyszczenia danych. Oba wyniki zachowano w [verification-results.json](evidence/verification-results.json), a izolację danych scenariusza dopisano do JIV-87. Nie wprowadzono poprawki ani testu maskującego problem.
+Pierwszy przebieg tych 111 testów miał jeden timeout w `CreateHabitNavigationTest.kt:35`, oczekującym przycisku tworzenia na pustym Home. Przebieg następował po spacerze z aktywnym syntetycznym nawykiem. To prawdopodobne naruszenie warunku danych początkowych, ale nie udowodniona przyczyna. Ponowne uruchomienie przez Gradle przeszło bez zmiany kodu. Próba `pm clear` zwróciła `Failed`, więc audyt nie przypisuje jej skutecznego wyczyszczenia danych. Oba wyniki zachowano w [initial-verification-results.json](evidence/initial-verification-results.json), a izolację danych scenariusza dopisano do JIV-87. Nie wprowadzono poprawki ani testu maskującego problem.
+
+**Końcowy a1d5b42:** ponownie przeszły `qualityCheck`, oba buildy debug, **430 testów jednostkowych DEV + 430 PROD oraz 123 testy Android DEV**, bez failures/errors/skipped. Wyniki końcowe są w [verification-results.json](evidence/verification-results.json).
+
+Uzupełniono spacer o ukrycie F4 w EN/PL oraz pauzę/wznowienie przy ukryciu. Do zamknięcia czterech dni użyto wyłącznie zegara izolowanego AVD (2026-12-14), bez edycji bazy i kodu. Dalsza symulacja do 2027-02-10 pokazała tekst ukończenia cyklu i ponowne pokazanie Jive'a po wyłączeniu zakończonego cyklu z agregacji. To nie jest powrót po FULL_SUCCESS ani fizyczny test 60 dni. Archiwizacja zachowała możliwość nowego nawyku. Przywrócono aktualny czas, automatyczną synchronizację i EN. Surowe zdjęcia oraz oznaczenie symulacji są w inwentarzu i manifeście.
 
 Nie uruchamiano w tym audycie testów instrumentacyjnych PROD. Starszy raport PROD obecny w katalogu build nie jest dowodem tego audytu. Skróty SHA-256 wszystkich 14 istniejących grafik i 10 źródeł renderera pozostały zgodne z inwentaryzacją.
 
-Pełny rejestr 47 zrzutów i ograniczeń jest w [screen-inventory.md](screen-inventory.md). Wyniki końcowych kontroli oraz status PR są podane w [linear-backlog-mapping.md](linear-backlog-mapping.md).
+Pełny rejestr zrzutów i ograniczeń jest w [screen-inventory.md](screen-inventory.md). Wyniki końcowych kontroli oraz status PR są podane w [linear-backlog-mapping.md](linear-backlog-mapping.md).

@@ -1,6 +1,6 @@
 # Inwentaryzacja grafik i animacji
 
-Baza: develop `db67da7`, 2026-12-10. Zakres: wszystkie śledzone pliki graficzne/fonty/media w `app/src` oraz wspólny proceduralny renderer. Surowe wymiary, bajty i SHA-256 zapisano w [asset-metadata.json](evidence/asset-metadata.json). Zrzuty audytowe są materiałem dowodowym, nie nowymi assetami produktu. Żadnego istniejącego assetu nie zmieniono.
+Baza: develop początkowo `db67da7`, końcowo `a1d5b42` po scaleniu JIV-79, 2026-12-10. Zakres: wszystkie śledzone pliki graficzne/fonty/media w `app/src` oraz wspólny proceduralny renderer. Surowe wymiary, bajty i SHA-256 zapisano w [asset-metadata.json](evidence/asset-metadata.json). JIV-79 nie zmienił tych 14 grafik ani 10 źródeł renderera. Zrzuty audytowe są materiałem dowodowym, nie nowymi assetami produktu. Żadnego istniejącego assetu nie zmieniono w ramach audytu.
 
 ## Pliki graficzne
 
@@ -75,6 +75,6 @@ Gotowość tej bazy: wspólne działające renderowanie i istniejące testy, lec
 
 ## Lokalizacja zasobów
 
-Main: 109 kluczy EN i 108 PL; DEV: 34 EN i 32 PL. Różnice to `app_name` oraz DEV `jive_playground_title`, jawnie `translatable=false`, a nie wykryte brakujące tłumaczenia funkcjonalne. Jest to kontrola kluczy, nie lingwistyczny certyfikat PL/EN. Brak własnych fontów oznacza świadome korzystanie z fontu systemowego, nie brak binarnego zasobu do automatycznego uzupełnienia.
+Main na końcowym baseline: 110 kluczy EN i 109 PL (JIV-79 dodał komunikat ukrycia w obu językach); DEV: 34 EN i 32 PL. Różnice to `app_name` oraz DEV `jive_playground_title`, jawnie `translatable=false`, a nie wykryte brakujące tłumaczenia funkcjonalne. Jest to kontrola kluczy, nie lingwistyczny certyfikat PL/EN. Brak własnych fontów oznacza świadome korzystanie z fontu systemowego, nie brak binarnego zasobu do automatycznego uzupełnienia.
 
 Przed implementacją nowych ekranów należy zatwierdzić briefy, formaty, gęstości, marginesy bezpieczeństwa, licencje i warianty light/dark. Ten audyt nie tworzy ani nie optymalizuje nowych grafik.
