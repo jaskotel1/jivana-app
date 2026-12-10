@@ -2,7 +2,7 @@
 
 Status: **materiał do przeglądu i akceptacji, bez rozpoczętej implementacji nowych stories**. Audyt: początkowo develop `db67da7`, końcowo `a1d5b42` po scaleniu JIV-79 w trakcie pracy, 2026-12-10. Rzeczywiste identyfikatory, priorytety, milestone'y i blokady są w [linear-backlog-mapping.md](linear-backlog-mapping.md).
 
-Materiały następnego etapu: [JIV-99 — podróż MVP i dwa warianty nawigacji](mvp-journey-navigation.md). Zawierają wariant A (trzy sekcje + Settings w menu) i B (cztery sekcje), diagramy, Back i rejestr decyzji. **Rekomendacja A nie jest zatwierdzeniem**; implementacja pozostaje osobno w JIV-130 po JIV-99 i JIV-102. Audytowy PR #44 został scalony; jego snapshoty zachowują historyczne pochodzenie.
+Aktualizacja decyzji 2026-12-10: [JIV-99 — podróż MVP i rejestr decyzji](mvp-journey-navigation.md). **A — APPROVED**: Home / Progress / Jive i Settings w widocznym menu trzech korzeni. **B — REJECTED FOR MVP**, zachowany jako alternatywa. D01–D05 i D08 zaakceptowane; D06, D07 i D09–D12 kierunkowo, ze szczegółami w istniejących stories. Po domknięciu JIV-99 następne jest JIV-100; implementacja nawigacji pozostaje w JIV-130 po JIV-102. Audytowy PR #44 i pierwotny PR #45 zostały scalone; finalizacja decyzji jest wskazana w istniejącym PR #45, a historyczne snapshoty audytu zachowują pochodzenie.
 
 ## Kierunek produktu
 

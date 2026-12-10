@@ -1,12 +1,12 @@
 # JIV-99 — kompletna podróż MVP i wybór nawigacji
 
-**Status: PROPOZYCJA DO DECYZJI WŁAŚCICIELA PRODUKTU. Żaden wariant nie jest zatwierdzony.** Data: 2026-12-10. Dokumentacja projektowa; bez implementacji UI, routingu, assetów i logiki domenowej. JIV-99 pozostaje otwarte do decyzji, a JIV-130 nadal czeka na JIV-99 i JIV-102.
+**Status: APPROVED — wariant A. Wariant B: REJECTED FOR MVP.** Decyzja właściciela produktu: 2026-12-10. Home / Główna, Progress / Postęp i Jive w dolnej nawigacji; Settings / Ustawienia przez widoczne menu na każdym z trzech korzeni. Bez osobnych głównych zakładek Profile i Habits. D01–D05 i D08 zaakceptowane; D06, D07 i D09–D12 zatwierdzone kierunkowo z granicami z sekcji 9. Dokumentacja projektowa; bez implementacji UI, routingu, assetów i logiki domenowej. Zamknięcie JIV-99 wymaga zapisanej akceptacji i wykonania kontroli; JIV-130 nadal czeka na JIV-102.
 
 Materiały do wspólnego przeglądu:
 
-- [Wariant A — Home / Progress / Jive + Settings w menu](mvp-navigation-variant-a.md): mapa ekranów, diagram nawigacji i pełnej podróży, Back, dostęp, stany i ryzyka.
-- [Wariant B — Home / Progress / Jive / Settings w dolnej nawigacji](mvp-navigation-variant-b.md): te same funkcje, osobny diagram nawigacji i podróży oraz różnice zachowania.
-- Niniejszy dokument: wspólny kontrakt podróży i stanów, prezentacja postępu, porównanie, rekomendacja, decyzje i powiązania Linear. Warianty należy czytać razem z tym kontraktem; nie są dwiema różnymi wersjami mechaniki nawyków.
+- [Wariant A — APPROVED](mvp-navigation-variant-a.md): obowiązująca mapa ekranów, diagram nawigacji i pełnej podróży, Back, dostęp, stany i ryzyka.
+- [Wariant B — REJECTED FOR MVP](mvp-navigation-variant-b.md): zachowana alternatywa z osobnymi diagramami i różnicami zachowania; nie jest kontraktem implementacji MVP.
+- Niniejszy dokument: wspólny kontrakt podróży i stanów, prezentacja postępu, porównanie, formalna decyzja i powiązania Linear. Oba warianty zachowują te same mechaniki nawyków; do realizacji wybrano A.
 
 ## 1. Zweryfikowana baza i granica projektu
 
@@ -63,11 +63,11 @@ Wyjaśnienia warunkowe są częścią planowania granic, nie automatycznym dodan
 
 ## 4. Pełny kontrakt ścieżki użytkownika — wspólny dla A i B
 
-Diagramy pełnej podróży znajdują się osobno w obu wariantach. Poniższe kroki są ich rozwinięciem, także dla ścieżek nieidealnych. Każdy punkt jest propozycją interakcji do decyzji, nie implementacją.
+Diagramy pełnej podróży znajdują się osobno w obu wariantach; obowiązuje A. Poniższe kroki rozwijają kontrakt, także dla ścieżek nieidealnych. Zakres zaakceptowany i szczegóły pozostawione stories rozróżnia rejestr D01–D12; żaden krok nie oznacza gotowej implementacji.
 
 | Scenariusz | Przebieg i wynik | Anulowanie / sytuacja brzegowa |
 | --- | --- | --- |
-| F01 Pierwsze uruchomienie | S0 → krótkie S1 → S3 → S4 → zapis → Home. Propozycja: można pominąć wprowadzenie i trafić na pusty Home; brak zgody na powiadomienia i brak konta nie blokują | Rozdzielić „wprowadzenie obejrzane/pominięte” od „utworzono nawyk”. Back cofa krok, a z pierwszego kroku świeżego uruchomienia deleguje wyjście do systemu. Ponowne czytanie z informacji kończy się powrotem do źródłowych Settings i nie uruchamia kreatora; nie zmienia ukończenia pierwotnego flow. Istniejące dane nie wymuszają tworzenia nawyku. D03 |
+| F01 Pierwsze uruchomienie | S0 → krótkie S1 → S3 → S4 → zapis → Home. Zatwierdzone D03: można pominąć wprowadzenie i trafić na pusty Home; brak zgody na powiadomienia i brak konta nie blokują | Rozdzielić „wprowadzenie obejrzane/pominięte” od „utworzono nawyk”. Back cofa krok, a z pierwszego kroku świeżego uruchomienia deleguje wyjście do systemu. Ponowne czytanie z informacji kończy się powrotem do źródłowych Settings i nie uruchamia kreatora; nie zmienia ukończenia pierwotnego flow. Istniejące dane nie wymuszają tworzenia nawyku. D03 |
 | F02 Dodanie nawyku | Katalog lub custom → DAILY / WEEKLY_TARGET 1–7 → start dziś/przyszły → walidacja → jeden commit → Home ACTIVE lub SCHEDULED. Wyczyścić zakończony flow tworzenia ze stosu | Walidacja pozostawia dane i fokus błędu; zapis w toku blokuje duplikat. Jeśli w międzyczasie istnieje aktywny nawyk, odświeżyć Home i pokazać konflikt zamiast drugiego zapisu. Cancel całego flow z edycją wymaga potwierdzenia; sam powrót do katalogu zachowuje draft |
 | F03 Codzienne wykonanie | Home pokazuje lokalną datę i stan → zapis rzeczywistej daty → wynik z Room → jedna istniejąca reakcja po nowym commit. Wykonany dzień ma stan „Wykonano”, a korekta jest osobną akcją | Błąd nie pokazuje sukcesu; po niepewnym wyniku odczytać kanoniczny stan przed ponowieniem. Tydzień otwarty pozostaje PENDING; osiągnięcie celu nie blokuje rejestrowania kolejnych prawdziwych dat, ale nie daje dodatkowych punktów. Maksymalnie jeden wpis na datę |
 | F04 Korekta | Home „Zmień wykonanie” dla dziś albo Progress → kwalifikująca się data → S5 → potwierdzenie cofnięcia/dopisanie → istniejący zapis → rewizje okresu/punktów/kondycji → powrót do źródła | Nie edytować przyszłości, dat sprzed startu, objętych pauzą ani archiwum. Podczas aktualnej pauzy ewentualna korekta wcześniejszej aktywnej daty zależy od istniejącego kontraktu, nie od samego statusu Home. Dokładne okno korekt i korekty zakończonego, niezarchiwizowanego cyklu: D04/JIV-106/107; nie obiecywać nowego prawa edycji |
@@ -122,7 +122,7 @@ Back/Up i anulowanie mają identyczne skutki danych: nie zapisują, nie archiwiz
 
 PL/EN mają pełne etykiety, opis wybranego korzenia, fokus po błędzie/powrocie oraz oznaczenia niewymagające koloru. Warianty muszą zachować dostęp do głównej akcji przy dużym tekście, TalkBack i zmianie motywu. JIV-101/123/124 doprecyzują i zweryfikują układ/kontrast, w tym system bars. To wymagania do weryfikacji, nie deklaracja gotowej zgodności.
 
-## 8. Porównanie i rekomendacja — bez zatwierdzenia
+## 8. Porównanie wariantów — wybrano A
 
 | Kryterium | A: 3 zakładki + Settings w menu | B: 4 zakładki |
 | --- | --- | --- |
@@ -138,40 +138,46 @@ PL/EN mają pełne etykiety, opis wybranego korzenia, fokus po błędzie/powroci
 
 Liczby aktywacji są analizą mapy, nie pomiarem czasu ani wynikiem badania użytkowników. Oba warianty zapewniają ten sam zakres; nie przypisuje się im nieprzeprowadzonych testów użyteczności.
 
-**Rekomendacja: wariant A**, ponieważ jeden aktywny nawyk uzasadnia priorytet Home / Progress / Jive, a ustawienia są pomocnicze. Warunek: Menu ma być dostępne i opisane na każdym z trzech korzeni, a powrót z Settings odtwarza źródło. Świadomą ceną są dodatkowa aktywacja i wyjątek stosu. Jeśli właściciel nadaje zmianie preferencji/reminderów ten sam priorytet co codziennej pętli lub menu okaże się nieodkrywalne, **B jest pełnoprawną alternatywą**. Nie wybierać A tylko dlatego, że ma mniej zakładek; akceptacja wymaga także kontraktu powrotu i stanów.
+**Decyzja właściciela: wariant A — APPROVED**, ponieważ jeden aktywny nawyk uzasadnia priorytet Home / Progress / Jive, a ustawienia są pomocnicze. Menu ma być widoczne i opisane na każdym z trzech korzeni, a powrót z Settings odtwarza źródło. Świadomą ceną są dodatkowa aktywacja i wyjątek stosu. **B — REJECTED FOR MVP**, zachowany jako dokumentacja alternatywy. Ryzyko odkrywalności menu należy zweryfikować w projektach i testach; nie upoważnia ono do samodzielnej zmiany zatwierdzonej architektury.
 
-## 9. Rejestr decyzji do zatwierdzenia
+## 9. Formalna decyzja właściciela i rejestr D01–D12
 
-Każda pozycja ma status **OCZEKUJE**. D01–D05 i D08 definiują kontrakt JIV-99. Pozostałe wymagają wskazania granic i właściciela; szczegółową decyzję można pozostawić istniejącemu następnemu story, co blokuje wyłącznie jego część. Wybór A nie zatwierdza automatycznie wszystkich rekomendacji poniżej.
+**Zatwierdzający: Marek Janczak, właściciel produktu. Data: 2026-12-10 (Europe/Warsaw).** Źródło: jawne polecenia w czacie „JIV-99 — Finalizacja decyzji projektowych” oraz „JIV-99 — Zatwierdzenie architektury nawigacji”. Decyzja dotyczy kontraktu i rekomendacji z dokumentacji PR #45, commit `b0fe328`, z zakresem doprecyzowanym poniżej. Niniejsza finalizacja zapisuje akceptację, bez rozszerzenia mechanik i bez zatwierdzenia nieprzygotowanych projektów graficznych.
 
-| ID | Decyzja / propozycja | Właściciel dalszego doprecyzowania / blokada |
+Formalną decyzję zapisano także w [JIV-99 w Linear](https://linear.app/jivana/issue/JIV-99/define-and-approve-the-complete-mvp-journey-and-navigation), komentarz „Formalna decyzja właściciela produktu — 2026-12-10”, ID `dae36c5a-a188-48df-8ca1-84dbff577a7b`. Wcześniejszy merge PR #45 ani zastany status Done nie były dowodem akceptacji; źródłem jest powyższe jawne polecenie.
+
+**D01–D05 i D08: ZAAKCEPTOWANE. D06, D07 i D09–D12: ZATWIERDZONE KIERUNKOWO.** Akceptacja kierunku ustala granice i przekazanie do istniejących stories; nie zamyka przypisanych im szczegółowych decyzji i bramek implementacji.
+
+| ID | Status i zaakceptowany zakres | Pozostałe szczegóły / istniejący właściciel |
 | --- | --- | --- |
-| D01 | Wybrać A albo B; zaakceptować główne sekcje bez osobnego Habits/Profile | JIV-99; bez decyzji JIV-130 i projekty downstream pozostają zablokowane |
-| D02 | Nazwy EN Home / Progress / Jive / Settings; propozycja krótkich etykiet PL Główna / Postęp / Jive / Ustawienia, pełny tytuł Strona główna | JIV-99, JIV-101/113; finalny copy i dopasowanie PL wymagają przeglądu |
-| D03 | Opcjonalne wprowadzenie, pominięcie do pustego Home, re-entry z informacji; niezależność onboardingu od istnienia nawyku. Draft odtwarzany przy rekreacji, bez nowej trwałej bazy draftów w tym zakresie | JIV-108/109/104. Szczegóły persystencji wymagają projektu przed implementacją |
-| D04 | Dwa wejścia do tej samej korekty: dziś na Home, data w Progress. Okno i potwierdzanie korekt, zwłaszcza zakończonego niearchiwalnego cyklu, doprecyzować bez obchodzenia domeny | JIV-106/107/85/82. Archiwum do odczytu jest istniejącym ograniczeniem, nie nową decyzją |
-| D05 | Odrębne akcje wykonania i zarządzania; Pause/Skip/Archive z objaśnieniem, Resume widoczne w pauzie. Brak automatycznego Undo Skip przy wykonaniu | JIV-103/104/85; zatwierdzenie nie zmienia kalendarza, limitów ani reguł wyników |
-| D06 | Nieblokujące podsumowanie, opcjonalna ocena, jawna kontynuacja / archiwizacja. Szczegóły tożsamości nowego cyklu i skutków korekt muszą zostać zatwierdzone w JIV-107 | JIV-107/80; wymagany zapis nowego cycleId/salda z ochroną historii, bez implementacji teraz |
-| D07 | Podział dat/okresów/salda oraz proponowana definicja procentu pełnych sukcesów z sekcji 6; alternatywnie pozostawić na tym etapie same jawne liczniki | JIV-106/107/82/80. Nie wdrażać niezatwierdzonego mianownika |
-| D08 | Back, retap, stan niezależnych korzeni, powrót do źródła szczegółów/Settings i rewalidacja po odtworzeniu zgodnie z dokumentami A/B | JIV-99/130; nie kopiować obecnego płaskiego stosu jako gotowego kontraktu |
-| D09 | Reminders otwierają bieżący kontekst Home bez auto-wykonania; odmowa zgody nie blokuje lokalnego flow | JIV-84/113/130; uprawnienia i kontrakt wejść dopracować w istniejących zadaniach |
-| D10 | Czy osiągnięcia wchodzą do tego MVP i gdzie wejście S11. Rekomendacja: pod Jive dopiero po JIV-120, bez osobnej głównej zakładki | JIV-120/122. Reguły odblokowań i badge'e nie są zatwierdzone w JIV-99 |
-| D11 | Settings lokalne; dane/Premium tylko po własnych bramkach, brak konta. Sklep/garderoba/otoczenia/multiple habits/cloud/rankingi pozostają Post-MVP | JIV-112/113/51/53/127. Nie usuwać wcześniej ustalonej monetyzacji ani nie promować Post-MVP |
-| D12 | Potwierdzić handoff do projektów wizualnych: bez nowych proporcji/animacji Jive'a; stan ukrycia nie blokuje działań. Przyjąć PL/EN i dostępność jako wymagania obu wariantów | JIV-100/101/103/110/123/124; wybór architektury nie jest zatwierdzeniem wyglądu ekranów |
+| D01 | **ZAAKCEPTOWANE**: A — Home / Progress / Jive; Settings przez widoczne menu na trzech korzeniach. Bez osobnych głównych Habits/Profile. B: **REJECTED FOR MVP**, zachowany jako alternatywa | Decyzja architektury domknięta w JIV-99. Realizacja JIV-130 nadal wymaga JIV-102 |
+| D02 | **ZAAKCEPTOWANE**: EN Home / Progress / Jive / Settings; PL Główna / Postęp / Jive / Ustawienia, pełny tytuł Strona główna | JIV-101/113: finalny copy pozostałych treści, dopasowanie PL/EN i dużego tekstu; nie ponowny wybór nazw korzeni |
+| D03 | **ZAAKCEPTOWANE**: opcjonalne wprowadzenie, pominięcie do pustego Home, re-entry z informacji; niezależność onboardingu od istnienia nawyku. Draft odtwarzany przy rekreacji, bez nowej trwałej bazy draftów | JIV-108/109/104: projekt persystencji stanu i szczegóły odtworzenia przed implementacją |
+| D04 | **ZAAKCEPTOWANE**: dwa wejścia do tej samej korekty — dziś na Home i data w Progress; powrót do źródła, bez obchodzenia domeny. Archiwum pozostaje do odczytu | JIV-106/107 → JIV-85/82: dokładne okno i potwierdzanie korekt, zwłaszcza zakończonego niearchiwalnego cyklu. Brak nowego prawa edycji |
+| D05 | **ZAAKCEPTOWANE**: oddzielne wykonanie i zarządzanie; Pause/Skip/Archive z objaśnieniem, Resume widoczne w pauzie; bez automatycznego Undo Skip przy wykonaniu | JIV-103/104 → JIV-85: projekt interakcji. Kalendarz, limity i wyniki pozostają bez zmian |
+| D06 | **ZATWIERDZONE KIERUNKOWO**: nieblokujące podsumowanie, opcjonalna ocena, jawna kontynuacja lub archiwizacja; bez automatycznego następnego cyklu | **Model kolejnego cyklu nie jest zatwierdzony**. JIV-107 → JIV-80: tożsamość cyklu, nowe cycleId/saldo, zachowanie historii, ocena, skutki korekt i ewentualna migracja |
+| D07 | **ZATWIERDZONE KIERUNKOWO**: rozdzielenie dat, wyników okresów i salda; jawnie podpisane liczniki, bez mieszania jednostek i neutralnych okresów w mianowniku | **Dokładna definicja procentu skuteczności nie jest zatwierdzona**. Propozycja z sekcji 6 pozostaje otwarta w JIV-106/107 → JIV-82/80; do decyzji można pozostać przy licznikach |
+| D08 | **ZAAKCEPTOWANE**: kontrakt A dla Back/Up, retap, niezależnych korzeni, powrotu do źródła szczegółów i globalnych Settings oraz rewalidacji po odtworzeniu | JIV-130 po JIV-102: realizacja i testy kontraktu; obecny płaski stos nie jest wzorcem zatwierdzonego zachowania |
+| D09 | **ZATWIERDZONE KIERUNKOWO**: reminder otwiera bieżący kontekst Home bez auto-wykonania; odmowa zgody nie blokuje lokalnej podróży | JIV-84/113/130: uprawnienia, nieaktualne wejścia i szczegółowy kontrakt nawigacyjny; bez nowych deep linków w JIV-99 |
+| D10 | **ZATWIERDZONE KIERUNKOWO**: osiągnięcia pod Jive, bez osobnej głównej zakładki, dopiero po odrębnej akceptacji zakresu | **Reguły osiągnięć ani ich włączenie do wydania nie są zatwierdzone**. JIV-120 → JIV-121/122: zakres MVP, odblokowania, kolekcja i badge'e; brak pustego wejścia przed decyzją |
+| D11 | **ZATWIERDZONE KIERUNKOWO**: lokalne Settings bez konta; dane/Premium tylko po własnych bramkach. Sklep, garderoba, otoczenia, wiele nawyków, cloud i rankingi pozostają Post-MVP; nie anulowano ustalonej monetyzacji | JIV-112/113: dane i preferencje; JIV-51/53: oferta/restore/Premium/reklamy; JIV-127: personalizacja. Brak akceptacji szczegółowych działań na danych i ekspozycji oferty |
+| D12 | **ZATWIERDZONE KIERUNKOWO**: handoff z zachowaniem renderera, palety, proporcji i animacji Jive'a; ukrycie nie blokuje działań. PL/EN i dostępność pozostają wymaganiami | **Nieprzygotowane projekty graficzne nie są zatwierdzone**. JIV-100/101/103/110: kierunek i projekty; JIV-123/124: macierz i rzeczywista weryfikacja dostępności/wyglądu |
 
-### Zapis decyzji właściciela — do wypełnienia po przeglądzie
+### Zapis decyzji i granice zamknięcia
 
-| Pole | Aktualny stan |
+| Pole | Zapis |
 | --- | --- |
-| Wybrany wariant | **BRAK DECYZJI** |
-| Akceptowane ID decyzji / zastrzeżenia | **BRAK DECYZJI**; dopuszczalne rozdzielenie decyzji między istniejące stories |
-| Osoba i data zatwierdzenia | — |
-| Dowód decyzji / komentarz Linear | — |
-| Wersja materiałów objęta decyzją | Niniejszy PR JIV-99 po wskazaniu konkretnej wersji przez właściciela |
-| JIV-99 | Do przeglądu; **nie Done** |
-| JIV-130 | Nadal zablokowane przez JIV-99 i JIV-102; bez rozpoczętej implementacji |
+| Wybrany wariant | **A — APPROVED** |
+| Odrzucona alternatywa | **B — REJECTED FOR MVP**; dokument pozostaje dla historii decyzji |
+| Akceptowane ID | D01–D05 i D08; D06, D07 i D09–D12 kierunkowo, z otwartymi szczegółami z tabeli |
+| Osoba i data | Marek Janczak, właściciel produktu; 2026-12-10 |
+| Dowód | Polecenia właściciela w tym czacie i formalny komentarz Linear wskazany powyżej |
+| Wersja materiałów | PR #45, commit `b0fe328`, oraz finalizacja decyzji na gałęzi `feature/JIV-99-mvp-journey-navigation` |
+| JIV-99 | Akceptacja odnotowana; Done dopiero po kontrolach, commit/push i aktualizacji istniejącego PR #45. Końcowy wynik zapisuje Linear |
+| JIV-100 | Gotowe do rozpoczęcia po domknięciu JIV-99; bez rozpoczęcia go w tym zadaniu |
+| JIV-130 | Relacje do JIV-99 i JIV-102 zachowane; po Done JIV-99 nadal blokuje je JIV-102. Bez implementacji |
 
-Przegląd lub merge dokumentacyjnego PR potwierdza przyjęcie materiałów, **nie zastępuje jawnej decyzji o wariancie i zakresie**. Po decyzji należy zapisać wybrany wariant, ID zaakceptowanych punktów oraz dowód w JIV-99 i dokumentacji. Dopiero wtedy można zamknąć JIV-99 zgodnie z workflow; JIV-102 i pozostałe blokady nadal obowiązują. Nie utworzono nowych issues i nie zmieniono zależności, aby ominąć tę bramkę.
+[PR #45](https://github.com/jaskotel1/jivana-app/pull/45) był już **MERGED** przed finalizacją (2026-12-10 14:03:57 czasu Warszawy). Zgodnie z poleceniem nie tworzymy drugiego PR i nie wykonujemy merge. Uzupełnienie jest commitowane i wypychane na tę samą gałąź, a istniejący PR otrzymuje aktualny opis i komentarz z odnośnikiem do commita. Ten późniejszy commit **nie wchodzi do zamkniętego diffu PR #45 ani do develop**; wymaga osobnego świadomego włączenia. Dokumentacja na gałęzi i zapis Linear są bieżącym źródłem decyzji.
 
 ## 10. Handoff i kryteria oceny projektu
 
@@ -180,19 +186,32 @@ Przegląd lub merge dokumentacyjnego PR potwierdza przyjęcie materiałów, **ni
 | [JIV-130](https://linear.app/jivana/issue/JIV-130/implement-the-approved-mvp-navigation-shell-and-back-behavior) | Zaakceptowany wariant, screen IDs i konteksty, Back/retap/odtworzenie | JIV-99 Done po decyzji oraz JIV-102; żadnej implementacji treści ekranów w shellu |
 | [JIV-103](https://linear.app/jivana/issue/JIV-103/design-and-approve-home-empty-and-paused-states-and-daily-habit) → [JIV-85](https://linear.app/jivana/issue/JIV-85/show-active-habit-and-cycle-progress-on-home) | F02–F06/F08/F09, macierz stanów, hierarchia celu względem zarządzania | Zatwierdzony projekt Home, DS i wymagane assety/fallback; istniejące blokady JIV-85 |
 | [JIV-104](https://linear.app/jivana/issue/JIV-104/design-and-approve-habit-discovery-and-configuration-ux) → [JIV-105](https://linear.app/jivana/issue/JIV-105/complete-catalog-search-and-missing-starter-template-acceptance) | Katalog, draft, walidacja, data startu i powrót | Projekt katalogu/formularza; nie odtwarzać działającej domeny JIV-54 |
-| [JIV-106](https://linear.app/jivana/issue/JIV-106/design-and-approve-progress-history-and-cycle-points-presentation) → [JIV-82](https://linear.app/jivana/issue/JIV-82/show-habit-calendar-and-statistics) | S5/S7/S8, rozdzielenie dat i okresów, filtry/archiwum/korekty | D04/D07, wizualny projekt i istniejące blokady, w tym JIV-80 |
+| [JIV-106](https://linear.app/jivana/issue/JIV-106/design-and-approve-progress-history-and-cycle-points-presentation) → [JIV-82](https://linear.app/jivana/issue/JIV-82/show-habit-calendar-and-statistics) | S5/S7/S8, rozdzielenie dat i okresów, filtry/archiwum/korekty | Pozostałe szczegóły D04 i D07, wizualny projekt i istniejące blokady, w tym JIV-80 |
 | [JIV-107](https://linear.app/jivana/issue/JIV-107/define-and-approve-cycle-completion-and-next-cycle-experience) → [JIV-80](https://linear.app/jivana/issue/JIV-80/summarize-and-continue-a-completed-habit-cycle) | F09/F10 i granice S9 | Model kontynuacji, ocena, korekty i migracja; brak autostartu cyklu |
 | [JIV-108](https://linear.app/jivana/issue/JIV-108/design-and-approve-the-first-launch-and-first-habit-onboarding-journey) → [JIV-109](https://linear.app/jivana/issue/JIV-109/implement-the-approved-onboarding-and-completion-persistence) | F01/D03 i ponowne wejście | Zatwierdzony onboarding i lokalny zapis stanu; nie tworzyć drugiego kreatora nawyku |
 | [JIV-110](https://linear.app/jivana/issue/JIV-110/design-and-approve-jive-condition-hidden-and-recovery-experiences) → [JIV-111](https://linear.app/jivana/issue/JIV-111/implement-the-approved-jive-section-and-condition-explanations) | F08 i niezależność ukrycia od dostępu do akcji | Projekt wyjaśnień/ukrycia; reuse JIV-79, komunikaty JIV-81/83 |
-| [JIV-113](https://linear.app/jivana/issue/JIV-113/design-and-approve-profile-settings-and-application-information) → [JIV-114](https://linear.app/jivana/issue/JIV-114/implement-approved-profile-and-settings-preferences) | S12–S14, Settings zamiast fikcyjnego profilu, wejście A/B | D09/D11, JIV-112, projekt preferencji; reminders JIV-84 |
+| [JIV-113](https://linear.app/jivana/issue/JIV-113/design-and-approve-profile-settings-and-application-information) → [JIV-114](https://linear.app/jivana/issue/JIV-114/implement-approved-profile-and-settings-preferences) | S12–S14, lokalne Settings z widocznego menu zgodnie z A, powrót do źródła | Szczegóły D09/D11, JIV-112, projekt preferencji; reminders JIV-84 |
 | [JIV-120](https://linear.app/jivana/issue/JIV-120/define-and-approve-mvp-achievements-and-collection-experience) | Warunkowa lokalizacja S11 bez nowej zakładki | Zatwierdzenie zakresu i reguł, potem JIV-121/122 |
 | [JIV-123](https://linear.app/jivana/issue/JIV-123/define-the-mvp-acceptance-accessibility-and-visual-verification-matrix) / JIV-124 / JIV-87 | Scenariusze F01–F11, stany i kontrakt Back do przyszłej macierzy QA | Rzeczywiste testy zaimplementowanego produktu, PL/EN, accessibility i migracji |
 
-Przed decyzją należy przejść na diagramach F01–F11 dla obu wariantów, w tym: Back z niezapisanej konfiguracji, wejście do Settings z Progress, historyczny szczegół po archiwizacji, ukryty Jive podczas pauzy, częściowy tydzień i ponowne otwarcie podsumowania. Diagramy nie dowodzą użyteczności ani gotowej implementacji. Przegląd projektu i walidacja dokumentów nie zastępują przyszłych testów JIV-130/85/82/87.
+Przegląd spójności zatwierdzonego A obejmuje F01–F11 i stany z sekcji 5: Back z niezapisanej konfiguracji, Settings z Progress i powrót do źródła, historyczny szczegół po archiwizacji, ukryty Jive podczas pauzy, częściowy tydzień oraz ponowne otwarcie podsumowania. Do każdego prowadzi opisane wejście, a otwarte szczegóły mają właściciela z rejestru. Diagramy nie dowodzą użyteczności ani gotowej implementacji. Walidacja dokumentów nie zastępuje przyszłych testów JIV-130/85/82/87.
+
+### Weryfikacja zależności JIV-100, JIV-101, JIV-102 i JIV-130
+
+Odczyt istniejących relacji Linear: 2026-12-10, w trakcie finalizacji. Zachowano wszystkie relacje; akceptacja JIV-99 spełnia jego bramkę, nie usuwa pozostałych zależności. Nie rozpoczęto żadnego downstream story.
+
+| Story / status przy weryfikacji | Istniejące blockedBy | Wniosek po domknięciu JIV-99 |
+| --- | --- | --- |
+| JIV-100 / Backlog | JIV-99 | **Gotowe do rozpoczęcia** projektowania i akceptacji identyfikacji wizualnej; obecny Jive i animacje są stałym wejściem, nie zatwierdzono nowych grafik |
+| JIV-101 / Backlog | JIV-99, JIV-100 | Nadal czeka na JIV-100 |
+| JIV-102 / Backlog | JIV-101 | Nadal czeka na zatwierdzony Design System w JIV-101 |
+| JIV-130 / Backlog | JIV-99, JIV-102 | Nadal czeka na JIV-102; bez uruchamiania nawigacji i placeholderów |
+
+Pozostałe projekty JIV-103/104/106/107/108/110/120/123 zachowują bramkę JIV-101; JIV-113 także JIV-112. JIV-112 po JIV-99 może rozstrzygać dane, a JIV-127 nadal czeka na JIV-100 i JIV-110 i nie staje się zakresem MVP. Implementacje JIV-85/82/80/84/51/53 zachowują swoje istniejące blokady projektów, DS, nawigacji, domeny i assetów. JIV-95 jest Done. Brak nowych issues i relacji omijających bramki.
 
 ## 11. Weryfikacja dostarczonych materiałów
 
-- Zweryfikowano scalenie PR #44, aktualny routing i walidacje domenowe oraz opisy/statusy i blokady powiązanych istniejących stories. Brak nowych issues lub zmiany reguł domeny.
-- Parser Mermaid sprawdził **4 diagramy**: po diagramie nawigacji i pełnej podróży A/B. Kontrola **14 lokalnych odnośników** w trzech nowych dokumentach i odnośniku roadmapy przeszła. To kontrola składni/plików, nie test wizualnego projektu aplikacji ani badanie użytkowników.
-- `qualityCheck --max-workers=1 --console=plain`: **PASS**. `git diff --check`: **PASS**. Zmiany dotyczą tylko dokumentacji; nie uruchamiano ponownie testów Android/unit ani nie przypisuje się temu zadaniu wyników historycznego audytu jako nowego wykonania.
+- Przy przygotowaniu wariantów zweryfikowano scalenie PR #44, routing i walidacje domenowe. Przy finalizacji 2026-12-10 ponownie odczytano stan PR #45, odświeżono referencje Git i sprawdzono opisy/statusy oraz blokady istniejących stories, w szczególności JIV-100/101/102/130. Brak nowych issues lub zmiany reguł domeny.
+- Ponowiona przy finalizacji kontrola parserem Mermaid: **4/4 diagramy PASS** (nawigacja i pełna podróż A/B); **14/14 lokalnych odnośników PASS** w trzech dokumentach wariantów/kontraktu i roadmapie. To kontrola składni/plików, nie test wizualnego projektu aplikacji ani badanie użytkowników.
+- Ponowione `qualityCheck --max-workers=1 --console=plain`: **PASS**, z wykorzystaniem aktualnej pamięci podręcznej Gradle. `git diff --check`: **PASS**. Zmiany dotyczą wyłącznie czterech dokumentów Markdown; sekcja 2 z mechanikami MVP i diagramy podróży pozostają bez zmian. Nie uruchamiano ponownie testów Android/unit ani nie przypisuje się temu zadaniu wyników historycznego audytu jako nowego wykonania.
 - Narzędzia walidujące i raporty robocze pozostają w ignorowanym `app/build/`; nie dodano zależności aplikacji, kodu routingu ani nowych assetów produktu.
