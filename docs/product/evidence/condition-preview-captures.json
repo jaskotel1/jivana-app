@@ -1,0 +1,86 @@
+[
+  {
+    "file": "32-mood-happy-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "mood",
+    "selectedLabel": "Happy"
+  },
+  {
+    "file": "33-mood-very-happy-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "mood",
+    "selectedLabel": "Very happy"
+  },
+  {
+    "file": "34-mood-ecstatic-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "mood",
+    "selectedLabel": "Ecstatic"
+  },
+  {
+    "file": "35-mood-sad-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "mood",
+    "selectedLabel": "Sad"
+  },
+  {
+    "file": "36-mood-very-sad-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "mood",
+    "selectedLabel": "Very sad"
+  },
+  {
+    "file": "37-mood-devastated-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "mood",
+    "selectedLabel": "Devastated"
+  },
+  {
+    "file": "38-energy-normal-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "energy",
+    "selectedLabel": "Normal"
+  },
+  {
+    "file": "39-energy-tired-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "energy",
+    "selectedLabel": "Tired"
+  },
+  {
+    "file": "40-energy-very-tired-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "energy",
+    "selectedLabel": "Very tired"
+  },
+  {
+    "file": "41-energy-exhausted-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "energy",
+    "selectedLabel": "Exhausted"
+  },
+  {
+    "file": "42-sleepiness-awake-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "sleepiness",
+    "selectedLabel": "Awake"
+  },
+  {
+    "file": "43-sleepiness-sleepy-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "sleepiness",
+    "selectedLabel": "Sleepy"
+  },
+  {
+    "file": "44-sleepiness-very-sleepy-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "sleepiness",
+    "selectedLabel": "Very sleepy"
+  },
+  {
+    "file": "45-sleepiness-sleeping-dev.png",
+    "mode": "DEV Condition Preview",
+    "selectedDimension": "sleepiness",
+    "selectedLabel": "Sleeping"
+  }
+]

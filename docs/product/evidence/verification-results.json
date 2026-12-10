@@ -1,0 +1,62 @@
+{
+  "capturedOn": "2026-12-10",
+  "baselineCommit": "db67da7472f0204a62cbd4ed80f68e84ff148330",
+  "build": {
+    "command": ":app:assembleDevDebug :app:assembleProdDebug",
+    "result": "PASS"
+  },
+  "qualityAndUnit": {
+    "command": "qualityCheck :app:testDevDebugUnitTest :app:testProdDebugUnitTest --max-workers=1 --console=plain",
+    "result": "PASS",
+    "Dev": {
+      "suites": 25,
+      "tests": 407,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "Prod": {
+      "suites": 25,
+      "tests": 407,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "android": {
+    "command": ":app:connectedDevDebugAndroidTest --max-workers=1 --console=plain",
+    "device": "Jivana_Product_Audit / emulator-5556 / Android 17 API 37",
+    "firstRun": {
+      "tests": 111,
+      "failures": 1,
+      "failedTest": "CreateHabitNavigationTest.homeOpensCatalogRestoresEditedTemplateAfterActivityRecreationAndSavesToRoom",
+      "error": "ComposeTimeoutException at CreateHabitNavigationTest.kt:35, waiting for habit_create_open on Home",
+      "context": "The first suite followed the manual audit with an active synthetic habit. This test assumes an empty Home. This is a plausible data-precondition explanation, not a proven code regression or a proven root cause.",
+      "pmClearAttempt": "pm clear on only the isolated audit DEV package returned Failed; successful clearing is not claimed."
+    },
+    "repeat": {
+      "result": "PASS",
+      "totals": {
+        "suites": 1,
+        "tests": 111,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "codeChangesBetweenRuns": false,
+      "note": "Gradle repeated the test installation/execution; the timeout did not recur. Keep initial failure visible and include isolated/fresh-install preconditions in JIV-87."
+    }
+  },
+  "screenshots": {
+    "count": 47,
+    "totalBytes": 5673328
+  },
+  "existingAssetHashes": {
+    "checked": 24,
+    "changed": []
+  },
+  "limits": [
+    "No PROD instrumentation run is claimed for this audit. An older PROD XML report in build outputs belongs to another run and is not included.",
+    "No physical-device, 60-day wall-clock, billing, notification delivery, full TalkBack, 200% text or large-screen acceptance is claimed."
+  ]
+}

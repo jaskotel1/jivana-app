@@ -1,0 +1,228 @@
+{
+  "capturedOn": "2026-12-10",
+  "assets": [
+    {
+      "path": "app/src/main/res/drawable/ic_launcher_background.xml",
+      "format": "xml",
+      "bytes": 5776,
+      "sha256": "38381d0d0a64770d992c98e5b5e492555690af40e2fc6ee59e5a1c2a7c0fdcde",
+      "frames": 1,
+      "durationMs": 0,
+      "kind": "vector",
+      "width": "108dp",
+      "height": "108dp",
+      "viewportWidth": "108",
+      "viewportHeight": "108"
+    },
+    {
+      "path": "app/src/main/res/drawable/ic_launcher_foreground.xml",
+      "format": "xml",
+      "bytes": 1731,
+      "sha256": "6e3c1bb64d9bec079cf0030d867c58b064d2fb19ca6c5a691543c43134f64a2a",
+      "frames": 1,
+      "durationMs": 0,
+      "kind": "vector",
+      "width": "108dp",
+      "height": "108dp",
+      "viewportWidth": "108",
+      "viewportHeight": "108"
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi/ic_launcher.xml",
+      "format": "xml",
+      "bytes": 348,
+      "sha256": "e7c073fbec1a51a73f678b266a1cb207aa6468e3ea1504d24f43591f31d2b7c5",
+      "frames": 1,
+      "durationMs": 0,
+      "kind": "adaptive-icon",
+      "width": null,
+      "height": null,
+      "viewportWidth": null,
+      "viewportHeight": null
+    },
+    {
+      "path": "app/src/main/res/mipmap-anydpi/ic_launcher_round.xml",
+      "format": "xml",
+      "bytes": 348,
+      "sha256": "e7c073fbec1a51a73f678b266a1cb207aa6468e3ea1504d24f43591f31d2b7c5",
+      "frames": 1,
+      "durationMs": 0,
+      "kind": "adaptive-icon",
+      "width": null,
+      "height": null,
+      "viewportWidth": null,
+      "viewportHeight": null
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher.webp",
+      "format": "webp",
+      "bytes": 1404,
+      "sha256": "dd00996198640ed28fbc09cdcd7a3807cf8707f3eb255b659634da3ca6a6ff01",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "app/src/main/res/mipmap-hdpi/ic_launcher_round.webp",
+      "format": "webp",
+      "bytes": 2898,
+      "sha256": "1ed73f5341a69d3b41c7e02e126803f50cc8c3284adf4bbb737f0c93577aef07",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 72,
+      "height": 72
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher.webp",
+      "format": "webp",
+      "bytes": 982,
+      "sha256": "846219e6f72fe9a6c104ca8919cbee36a101e7d2ff8da9da67b689a5888f060d",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "app/src/main/res/mipmap-mdpi/ic_launcher_round.webp",
+      "format": "webp",
+      "bytes": 1772,
+      "sha256": "4e2c58b91de01130e6479e00cbbaaf6e77cd961dd2c8e303cf13cd077fa92632",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 48,
+      "height": 48
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.webp",
+      "format": "webp",
+      "bytes": 1900,
+      "sha256": "398340dad816fc9a6338cb151a8cf1e45b926f9bfb70628b24c4bd2523cc94d4",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.webp",
+      "format": "webp",
+      "bytes": 3918,
+      "sha256": "91b490aef86574901137f0a252272e1f1add99c1ad709e0696ed68929b88d261",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.webp",
+      "format": "webp",
+      "bytes": 2884,
+      "sha256": "58ae87fa0c5b5d1562d27fd648d2c061553fe20e3ed570bde588162d01ea7a27",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 144,
+      "height": 144
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.webp",
+      "format": "webp",
+      "bytes": 5914,
+      "sha256": "3009fad079f5772f30ecd767f98924367fbe0f81c30048d672d4fda2d5ca7d12",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 144,
+      "height": 144
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+      "format": "webp",
+      "bytes": 3844,
+      "sha256": "f98fef5bc3bfe5b65692c40ad1cbae2bec4faf9f1b249c397626740db71b62d8",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 192,
+      "height": 192
+    },
+    {
+      "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp",
+      "format": "webp",
+      "bytes": 7778,
+      "sha256": "5faf033745c8c882c43bb1b372d4e4a5890caec63d9892a2e756c954108b85dc",
+      "frames": 1,
+      "durationMs": 0,
+      "width": 192,
+      "height": 192
+    }
+  ],
+  "proceduralSources": [
+    {
+      "path": "app/src/dev/java/com/uniccomj/jivana/presentation/jiveplayground/JivePlaygroundScreen.kt",
+      "bytes": 10676,
+      "sha256": "f96ab19d3b38da36954fef486e0ced6039e7a9f551f4884285a1e728d8af3f7b"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/components/JiveHomeCharacter.kt",
+      "bytes": 2640,
+      "sha256": "1051c71d81ded5dfcb9cc612e4c5e0d2c66106e35896978a89c9eee6dac7c59b"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/jiveplayground/JiveAnimationClock.kt",
+      "bytes": 2418,
+      "sha256": "755a5938c68e84d1a2fb9cd5d4d9eef753c341b3f0e293288b70eebcbc3ab679"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/jiveplayground/JiveAnimator.kt",
+      "bytes": 11936,
+      "sha256": "f80c6a92ef0c6ce8cb0aa48ed0ce5e3c75245b98cb06142a3f7596e56625a376"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/jiveplayground/JiveCharacter.kt",
+      "bytes": 10507,
+      "sha256": "ebe0ca46f22b4c86e78478a8e0b702b3f05cb2b8eb4f7eb3079bb252a9b10450"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/jiveplayground/JiveGeometry.kt",
+      "bytes": 4010,
+      "sha256": "083fbe8df517f962195a7c13cbae699c7f147ef5a144a6a1ac0528c471cfca64"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/jiveplayground/JiveOutfit.kt",
+      "bytes": 1869,
+      "sha256": "f049116a9c31b29e38c218f5a33f4f2480d0a1707ffb7071d4662aa2e28b8607"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/jiveplayground/JivePose.kt",
+      "bytes": 2821,
+      "sha256": "e076f537fb2d633a2502c573ce6bfe0eaba8906d49d8abc4d04b949ecf7b35bd"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/jiveplayground/JiveVisualState.kt",
+      "bytes": 623,
+      "sha256": "d13c57858ce935b0da867b774940ac7f02de0baa64069cc34044779dea0a7890"
+    },
+    {
+      "path": "app/src/main/java/com/uniccomj/jivana/presentation/jiveplayground/JiveVisualStateResolver.kt",
+      "bytes": 3573,
+      "sha256": "2cd4a839f9c6a64d9809122855e01608c56306df19987afb1a6969d48ece4704"
+    }
+  ],
+  "strings": {
+    "main": {
+      "enCount": 109,
+      "plCount": 108,
+      "missingPl": [
+        "app_name"
+      ],
+      "extraPl": []
+    },
+    "dev": {
+      "enCount": 34,
+      "plCount": 32,
+      "missingPl": [
+        "app_name",
+        "jive_playground_title"
+      ],
+      "extraPl": []
+    }
+  }
+}
