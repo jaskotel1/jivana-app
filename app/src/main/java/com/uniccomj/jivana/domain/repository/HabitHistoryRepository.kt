@@ -1,11 +1,17 @@
 package com.uniccomj.jivana.domain.repository
 
 import com.uniccomj.jivana.domain.model.DailyHabitPerformance
+import com.uniccomj.jivana.domain.model.JiveScoringSnapshot
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 interface HabitHistoryRepository {
     fun observeDailyPerformance(throughDate: LocalDate): Flow<List<DailyHabitPerformance>>
+
+    /** Implementations with period persistence must read both signals atomically. */
+    fun observeJiveScoringSnapshot(throughDate: LocalDate): Flow<JiveScoringSnapshot> =
+        observeDailyPerformance(throughDate).map { JiveScoringSnapshot(it) }
 
     /** Emits completed dates for one habit in ascending order, including both bounds. */
     fun observeCompletedDates(

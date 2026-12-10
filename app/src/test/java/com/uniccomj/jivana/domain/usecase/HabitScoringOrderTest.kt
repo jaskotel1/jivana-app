@@ -3,6 +3,7 @@ package com.uniccomj.jivana.domain.usecase
 import com.uniccomj.jivana.domain.model.DailyHabitPerformance
 import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveMood
+import com.uniccomj.jivana.domain.model.JiveScoringSnapshot
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import io.mockk.coEvery
 import io.mockk.every
@@ -27,10 +28,10 @@ class HabitScoringOrderTest {
             operations += "schedules committed"
             false
         }
-        every { history.observeDailyPerformance(date) } answers {
+        every { history.observeJiveScoringSnapshot(date) } answers {
             assertEquals(listOf("schedules committed"), operations)
             operations += "observe history"
-            flowOf(emptyList())
+            flowOf(JiveScoringSnapshot(emptyList()))
         }
         assertEquals(
             JiveCondition(),
@@ -48,9 +49,9 @@ class HabitScoringOrderTest {
         val ensure = mockk<EnsureHabitSchedulesUseCase>()
         val date = LocalDate.of(2026, 11, 5)
         coEvery { ensure(date) } returnsMany listOf(false, true)
-        every { history.observeDailyPerformance(date) } returnsMany listOf(
-            flowOf(emptyList()),
-            flowOf(listOf(DailyHabitPerformance(date, 1, 1, true)))
+        every { history.observeJiveScoringSnapshot(date) } returnsMany listOf(
+            flowOf(JiveScoringSnapshot(emptyList())),
+            flowOf(JiveScoringSnapshot(listOf(DailyHabitPerformance(date, 1, 1, true))))
         )
         val condition = ObserveJiveConditionUseCase(
             history,
@@ -70,7 +71,7 @@ class HabitScoringOrderTest {
             ObserveJiveConditionUseCase(history, JiveConditionScorer(), ensure)(date).first()
             error("Expected failure")
         } catch (_: IOException) {
-            verify(exactly = 0) { history.observeDailyPerformance(any()) }
+            verify(exactly = 0) { history.observeJiveScoringSnapshot(any()) }
         }
     }
 }

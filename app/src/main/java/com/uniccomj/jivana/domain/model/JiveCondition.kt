@@ -4,7 +4,8 @@ data class JiveCondition(
     val mood: JiveMood = JiveMood.NEUTRAL,
     val energy: JiveEnergy = JiveEnergy.NORMAL,
     val sleepiness: JiveSleepiness = JiveSleepiness.AWAKE,
-    val reaction: JiveReaction = JiveReaction.NONE
+    val reaction: JiveReaction = JiveReaction.NONE,
+    val hidden: Boolean = false
 )
 
 enum class JiveMood {

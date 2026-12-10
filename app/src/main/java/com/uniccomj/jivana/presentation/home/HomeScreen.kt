@@ -1,8 +1,10 @@
 package com.uniccomj.jivana.presentation.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,13 +47,21 @@ fun HomeScreen(
     ) {
         Text(text = stringResource(R.string.home_title))
         Spacer(modifier = Modifier.height(24.dp))
-        JiveHomeCharacter(
-            visualState = visualState,
-            reactions = reactions,
-            modifier = Modifier
-                .fillMaxWidth(JiveWidthFraction)
-                .widthIn(max = 280.dp)
-        )
+        val characterModifier = Modifier.fillMaxWidth(JiveWidthFraction).widthIn(max = 280.dp)
+        if (condition.hidden) {
+            Box(
+                modifier = characterModifier.aspectRatio(1f).testTag("home_jive_hidden"),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(stringResource(R.string.home_jive_hidden))
+            }
+        } else {
+            JiveHomeCharacter(
+                visualState = visualState,
+                reactions = reactions,
+                modifier = characterModifier
+            )
+        }
         Spacer(modifier = Modifier.height(16.dp))
         habitControls()
     }
