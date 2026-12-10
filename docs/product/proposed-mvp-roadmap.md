@@ -2,6 +2,8 @@
 
 Status: **materiał do przeglądu i akceptacji, bez rozpoczętej implementacji nowych stories**. Audyt: początkowo develop `db67da7`, końcowo `a1d5b42` po scaleniu JIV-79 w trakcie pracy, 2026-12-10. Rzeczywiste identyfikatory, priorytety, milestone'y i blokady są w [linear-backlog-mapping.md](linear-backlog-mapping.md).
 
+Materiały następnego etapu: [JIV-99 — podróż MVP i dwa warianty nawigacji](mvp-journey-navigation.md). Zawierają wariant A (trzy sekcje + Settings w menu) i B (cztery sekcje), diagramy, Back i rejestr decyzji. **Rekomendacja A nie jest zatwierdzeniem**; implementacja pozostaje osobno w JIV-130 po JIV-99 i JIV-102. Audytowy PR #44 został scalony; jego snapshoty zachowują historyczne pochodzenie.
+
 ## Kierunek produktu
 
 Pierwszy cel to domknięcie jednej lokalnej, czytelnej ścieżki nawyku. Działające domenowe wykonania, daty, okresy, punktacja i korekty trzeba udostępnić użytkownikowi. Nie ma uzasadnienia, by zastępować istniejącego Jive'a albo powielać implementacje JIV-55/57/58/59/76/78/79.
