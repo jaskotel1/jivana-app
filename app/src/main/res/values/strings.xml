@@ -108,4 +108,5 @@
     <string name="habit_template_plan_day_description">Write down your priorities for the day.</string>
     <string name="habit_template_journal">Keep a journal</string>
     <string name="habit_template_journal_description">Write a few sentences about your day.</string>
+    <string name="home_jive_hidden">Jive is hidden</string>
 </resources>

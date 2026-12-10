@@ -15,20 +15,27 @@ class ObserveJiveConditionUseCase(
     private val scorer: JiveConditionScorer,
     private val ensureHabitSchedules: EnsureHabitSchedulesUseCase
 ) {
+    private val periodAdapter = JivePeriodConditionAdapter(scorer)
     operator fun invoke(throughDate: LocalDate): Flow<JiveCondition> = flow {
         ensureHabitSchedules(throughDate)
         emitAll(
-            habitHistoryRepository.observeDailyPerformance(throughDate)
+            habitHistoryRepository.observeJiveScoringSnapshot(throughDate)
                 .map { snapshot ->
                     // A creation started before midnight may commit after the day refresh.
                     // If it introduced overdue progress, reload after catching up before scoring.
                     if (ensureHabitSchedules(throughDate)) {
-                        habitHistoryRepository.observeDailyPerformance(throughDate).first()
+                        habitHistoryRepository.observeJiveScoringSnapshot(throughDate).first()
                     } else {
                         snapshot
                     }
                 }
-                .map(scorer::score)
+                .map { snapshot ->
+                    periodAdapter.apply(
+                        scorer.score(snapshot.activity),
+                        snapshot.cycles,
+                        throughDate
+                    )
+                }
                 .distinctUntilChanged()
         )
     }

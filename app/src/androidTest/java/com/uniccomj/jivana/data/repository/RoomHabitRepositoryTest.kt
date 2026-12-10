@@ -24,7 +24,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -290,11 +289,10 @@ class RoomHabitRepositoryTest {
             EnsureHabitSchedulesUseCase(repository, afterMidnight)
         )
         val initialHistoryObserved = CompletableDeferred<Unit>()
-        val updatedCondition = async {
+        val observer = backgroundScope.launch {
             observe(nextDay)
                 .onEach { initialHistoryObserved.complete(Unit) }
-                .drop(1)
-                .first()
+                .collect {}
         }
         initialHistoryObserved.await()
 
@@ -303,13 +301,14 @@ class RoomHabitRepositoryTest {
             "",
             setOf(nextDay.dayOfWeek)
         )
-        updatedCondition.await()
-
         assertEquals(start, habit.startDate)
-        val planned = history.observeDailyPerformance(nextDay).first().single()
+        // A newly planned open period stays NEUTRAL, so condition distinctness may
+        // suppress another emission. Verify committed catch-up rather than a mood change.
+        val planned = history.observeDailyPerformance(nextDay).first { it.isNotEmpty() }.single()
         assertEquals(nextDay, planned.date)
         assertEquals(1, planned.plannedHabitCount)
         assertTrue(repository.getPendingSchedules(nextDay).isEmpty())
+        observer.cancel()
     }
 
     @Test

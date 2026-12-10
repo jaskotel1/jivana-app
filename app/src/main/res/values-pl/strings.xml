@@ -107,4 +107,5 @@
     <string name="habit_template_plan_day_description">Zapisz najważniejsze zadania na dziś.</string>
     <string name="habit_template_journal">Prowadzenie dziennika</string>
     <string name="habit_template_journal_description">Zapisz kilka zdań o swoim dniu.</string>
+    <string name="home_jive_hidden">Jive jest ukryty</string>
 </resources>
