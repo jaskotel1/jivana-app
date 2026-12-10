@@ -2,7 +2,7 @@
 
 **Decyzja właściciela produktu z 10 grudnia 2026 r.** Jivana MVP używa jednego stałego, jasnego motywu Playful Cozy. Decyzja zastępuje wcześniejszy podział na jasny i ciemny motyw w JIV-100. Ustawienie systemowe Androida nie wybiera schematu aplikacji, palety dynamicznej ani grafiki pokoju. Settings nie zawiera wyboru motywu. Pokój Jive’a ma jeden wariant kolorystyczny. [JIV-101 w Linear](https://linear.app/jivana/issue/JIV-101/specify-and-approve-the-jivana-design-system) · [Kierunek i plansza referencyjna](jivana-art-direction.md).
 
-**Status projektu: do akceptacji.** Kierunek i liczba motywów są zatwierdzone. Poniższe wartości, wzorce komponentów i przykłady to specyfikacja do przeglądu JIV-101. Makiety komponentów oraz dowody z aplikacji pozostają do weryfikacji. Wdrożenie w Compose należy do JIV-102 po akceptacji projektu. Obowiązuje [wariant A z JIV-99](mvp-navigation-variant-a.md), istniejąca postać Jive’a, jej proporcje, assety i animacje.
+**Status projektu: do akceptacji.** Kierunek i liczba motywów są zatwierdzone. Przegląd obejmuje poniższe wartości, [17 specyfikacji komponentów](jivana-design-system-components.md) oraz [porównanie i kompozycje czterech ekranów](jivana-design-system-review.md). Wdrożenie w Compose należy do JIV-102 po akceptacji projektu, a weryfikacja aplikacji na urządzeniu do JIV-102 i JIV-124. Obowiązuje [wariant A z JIV-99](mvp-navigation-variant-a.md), istniejąca postać Jive’a, jej proporcje, assety i animacje.
 
 ## Jeden zestaw kolorów Material 3
 
@@ -34,7 +34,22 @@ W tabeli podano jedyny projektowany schemat sRGB. Kontrast obliczono dla podanyc
 | Stan wyłączony | `#61506D` | `#F0E1E5` | 5,77:1 | przygaszona etykieta z jawnym stanem |
 | Paski systemowe, para wzorcowa | `#30243A` | `#FFF8EF` | 13,85:1 | wzorzec ciemnych oznaczeń na jasnym podkładzie |
 
-`background` i `surfaceBright` korzystają z roli `surface`. `onBackground` korzysta z `onSurface`. `surfaceDim` i `surfaceVariant` korzystają z `surfaceContainerHighest`. `outlineVariant` ma wartość `#C9B9C9` i służy wyłącznie do dekoracyjnych separatorów. Gradient przy ilustracji nie zastępuje potrzebnego konturu. Role `surfaceTint` i `scrim` korzystają odpowiednio z `primary` i czerni `#000000`. Jeżeli komponent stosuje tonalne podbicie, alfa musi wejść do ponownego pomiaru kontrastu. Kolory sukcesu i uwagi korzystają z kontenerów `secondary` i `tertiary` z etykietą i ikoną.
+`background` i `surfaceBright` korzystają z roli `surface`. `onBackground` korzysta z `onSurface`. `surfaceDim` i `surfaceVariant` korzystają z `surfaceContainerHighest`. `outlineVariant` ma wartość `#C9B9C9` i służy wyłącznie do dekoracyjnych separatorów. Granice interaktywnych pól korzystają z `outline`. Role `surfaceTint` i `scrim` korzystają odpowiednio z `primary` i czerni `#000000`. Docelowe karty używają jawnych powierzchni. Jeżeli komponent wnosi tonalne podbicie lub alfa, wyrenderowana para wymaga ponownego pomiaru.
+
+Dla ról Material 3 `primaryFixed`, `secondaryFixed` i `tertiaryFixed` używamy odpowiednich kontenerów z tej tabeli, a ich ról `on…Fixed` z odpowiednich `on…Container`. Role `…FixedDim` i `on…FixedVariant` mają w tym pojedynczym schemacie te same wartości co powiązana para Fixed. Dzięki temu komponent korzystający z tych ról dostaje tę samą paletę.
+
+| Stan lub semantyka aplikacji | Tekst, ikona lub kontur | Tło | Kontrast | Użycie |
+| --- | --- | --- | --- | --- |
+| Success / OnSuccess | `#315343` | `#DCECDD` | 6,98:1 | Potwierdzony stan, znak i etykieta |
+| Warning / OnWarning | `#633726` | `#F8E0D3` | 7,88:1 | Uwaga z opisem skutku |
+| Primary Pressed | `#FFFFFF` | `#724B9A` | 6,59:1 | Ekwiwalent pokazany na płaskiej próbce przycisku |
+| Outlined Pressed | `#432562` | `#F0E7F2` | 10,37:1 | Obrys 1 dp zachowany |
+| Destructive Pressed | `#FFFFFF` | `#944154` | 6,68:1 | Potwierdzenie archiwizacji |
+| Selected | `#432562` | `#E9DBF8` | 9,50:1 | Wybór z semantyką, konturem albo ikoną |
+| Focused na jasnym tle kremowym | `#653B91` | `#FFF8EF` | 7,70:1 | Zewnętrzny kontur 2 dp, odstęp 2 dp na wypełnionym przycisku |
+| StatusBar i NavigationBar | `#30243A` | `#FFF8EF` | 13,85:1 | Wzorzec ciemnych oznaczeń na jasnym podkładzie pod obydwoma paskami |
+
+Disabled używa przygaszonej pary z tabeli, z zachowaniem etykiety, semantyki wyłączenia i opisu przyczyny tam, gdzie jest potrzebny. Stan focused na ciemnym wypełnieniu korzysta z wewnętrznej jasnej separacji. Pary wciśnięte opisują docelowe kolory po złożeniu warstw. JIV-102 sprawdzi, czy wyrenderowany efekt stanu M3 zachowuje co najmniej 4,5:1 dla tekstu i 3:1 dla istotnych konturów i ikon.
 
 Wymagania projektowe to co najmniej 4,5:1 dla zwykłego tekstu i 3:1 dla istotnych konturów, ikon i oznaczeń stanu. W kalendarzu wybrana data ma czytelną granicę, symbol albo opis stanu. Dla istotnych ikonek na kolorowej karcie używamy jej roli `on…`. Porównanie kolorów mierzy się po nałożeniu stanów i ochrony tła. [WCAG 2.2, kontrast tekstu i elementów nietekstowych](https://www.w3.org/TR/WCAG22/#contrast-minimum).
 
@@ -43,12 +58,16 @@ Wymagania projektowe to co najmniej 4,5:1 dla zwykłego tekstu i 3:1 dla istotny
 | Token projektu | Wartość początkowa | Zastosowanie |
 | --- | --- | --- |
 | `headlineSmall` | 24/32 sp, 600 | Tytuł ekranu PL/EN |
+| `headlineMedium` | 28/36 sp, 600 | Licznik aktywnych dni „17 z 60”, z etykietą cyklu |
+| `titleLarge` | 22/28 sp, 600 | Saldo punktów oraz główne liczby okresów z jednostką |
 | `titleMedium` | 18/24 sp, 600 | Tytuł karty i aktywnego nawyku |
 | `bodyLarge` / `bodyMedium` | 16/24 sp i 14/20 sp, 400 | Treść główna i tekst pomocniczy |
+| Kalendarz | `bodyMedium` 14/20 sp dla dnia, `labelMedium` 12/16 sp dla legendy | Liczba dnia i oznaczenie stanu pozostają oddzielne |
 | `labelLarge` / `labelMedium` | 14/20 sp, 600 i 12/16 sp, 500 | Przyciski, zakładki, podpisy i jednostki |
 | Odstępy | 4, 8, 12, 16, 24, 32 dp | Rytm układu, domyślny margines 16 dp, odstęp między sekcjami 24 dp |
 | Promienie | 12 dp pole, 16 dp przycisk, 24 dp karta/dialog | Łagodne kształty ze stałą hierarchią |
 | Dotyk | Minimum 48 × 48 dp | Menu, ikony, pola wyboru, zakładki i elementy dat, również przy ikonie 24 dp |
+| Wzniesienie | Karta 0 dp, menu i dialog 3 dp, `outline` 1 dp tam, gdzie istotne granice się zlewają | Karta odcina się jasną powierzchnią. Zmiana cienia nie jest jedyną wskazówką interakcji. Dialog stosuje jednolity scrim poza kartą |
 
 Systemowy krój bezszeryfowy zachowuje polskie znaki i skalowanie `sp`. Przy 1,3× i 2× treść zawija się, a przewijanie daje dostęp do CTA. Przykłady do porównania w obu językach obejmują „Zarchiwizuj nawyk” / “Archive habit”, „Wznów nawyk” / “Resume habit”, długą nazwę nawyku, daty i wartości /60. Jeżeli kalendarz nie mieści rozmiaru dotyku i pełnej treści, przy dużym tekście zapewnia czytelną listę dat zgodną z projektem Progress. [Minimum dotyku w Android Compose](https://developer.android.com/develop/ui/compose/accessibility/api-defaults#minimum-touch-target-sizes).
 
@@ -77,4 +96,16 @@ Aplikacja pokazuje jasny podkład Playful Cozy pod statusem i obszarem nawigacji
 | Przewijanie Home/Progress, otwarty dialog, formularz z klawiaturą i ustawienia | Tło pod paskami pozostaje czytelne. Po zamknięciu dialogu lub klawiatury wraca właściwy styl pasków, bez zakrycia CTA |
 | Najniższy wspierany Android i Android z wymuszonym edge-to-edge | Macierz obejmuje API 26 oraz współczesne urządzenie/emulator API 35 lub 36, w obu ustawieniach systemowych. Zrzuty rzeczywistych powierzchni, wyniki pomiaru i konfiguracja urządzenia trafiają do JIV-124 |
 
-Systemowe elementy poza oknem aplikacji, np. klawiatura, zachowują ustawienia Androida. Próba w obu trybach to test zgodności platformy dla jednej palety. Reprodukcja audytu 23 i pomiar rzeczywistych pikseli będą dowodem po wdrożeniu. Akceptacja JIV-101 obejmuje przegląd specyfikacji i makiet, a akceptacja działania na urządzeniu należy do JIV-102 i JIV-124.
+Systemowe elementy poza oknem aplikacji, np. klawiatura, zachowują ustawienia Androida. Próba w obu trybach to test zgodności platformy dla jednej palety. Reprodukcja audytu 23 i pomiar rzeczywistych pikseli będą dowodem po wdrożeniu. Akceptacja JIV-101 obejmuje przegląd specyfikacji, kompozycji ekranów i [decyzji do akceptacji](jivana-design-system-review.md#decyzje-do-akceptacji-właściciela). Akceptacja działania na urządzeniu należy do JIV-102 i JIV-124.
+
+## Plan weryfikacji dostępności
+
+| Obszar | Kryterium w projekcie | Dowód w aplikacji |
+| --- | --- | --- |
+| Kontrast i znaczenie | WCAG 2.2 AA w zakresie m.in. użycia koloru, kontrastu tekstu i elementów nietekstowych oraz widoczności fokusu. Ikona lub etykieta uzupełnia kolor dla statusów, wyboru i błędów | Zapisać najgorszą próbkę po kompozycji powierzchni oraz próbki stanów domyślnego, wciśniętego, wybranego i focus. Odczytać zawartość bez wskazówek kolorystycznych |
+| Tekst i PL/EN | Warianty 1×, 1,3× i 2×, długie tłumaczenia, polskie znaki, krótkie i długie nazwy nawyku, liczebniki, format okresu i liczby z etykietą | Przejść wszystkie cztery kompozycje na wąskim i szerokim ekranie, z klawiaturą przy tworzeniu. Pełne etykiety, brak obcięcia akcji, kolejność i znaczenie treści zachowane |
+| Fokus, dotyk i TalkBack | Cele minimum 48 × 48 dp, kolejność zgodna z czytaniem, rola i stan kontrolki, widoczny fokus, opis błędu i zmiany stanu | Nawigować po menu, kartach, kalendarzu i formularzu czytnikiem oraz klawiaturą. Potwierdzić powrót fokusu z dialogu i Settings oraz wskazanie błędnego pola |
+| Reduced Motion i statusy | Przekazywać postęp i ważne zdarzenia tekstem. Animacje dekoracyjne interfejsu pomijać lub uprościć przy ograniczonym ruchu. Istniejące animacje Jive’a zachowują swój kontrakt | Sprawdzić pusty ekran, ponowienie, odczyt, zapis, duży tekst i ograniczony ruch. Główna akcja i komunikaty pozostają dostępne bez widocznej animacji UI |
+| Tryb systemowy | Stała paleta aplikacji z dopasowaną ochroną elementów systemowych | Wykonać macierz pasków powyżej, udokumentować realne tło, wskaźnik, konfigurację urządzenia i pomiar |
+
+[WCAG 2.2](https://www.w3.org/TR/WCAG22/) stanowi podstawę kryteriów projektu. Specyfikacja i pomiar próbek nie stanowią jeszcze wyników z aplikacji.
