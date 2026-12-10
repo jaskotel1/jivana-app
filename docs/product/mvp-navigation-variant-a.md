@@ -1,8 +1,8 @@
 # JIV-99 — wariant A: trzy sekcje i Settings w menu
 
-**PROPOZYCJA — NIEZATWIERDZONA.** Home / Progress / Jive w dolnej nawigacji. Settings dostępne przez opisane Menu na każdym z trzech korzeni. To wariant rekomendowany do decyzji, bez implementacji.
+**APPROVED — decyzja właściciela produktu, Marka Janczaka, 2026-12-10.** Home / Główna, Progress / Postęp i Jive w dolnej nawigacji. Settings / Ustawienia dostępne przez widoczne, opisane Menu na każdym z trzech korzeni. Bez osobnych głównych zakładek Profile i Habits. Zatwierdzony kontrakt architektury, bez implementacji.
 
-[Wspólny kontrakt JIV-99](mvp-journey-navigation.md) definiuje screen IDs S0–S14, reguły MVP, scenariusze F01–F11, macierz stanów, prezentację postępu i decyzje D01–D12. Wszystkie obowiązują w A. [Wariant B](mvp-navigation-variant-b.md) ma identyczny zakres funkcji i inne miejsce Settings.
+[Wspólny kontrakt JIV-99](mvp-journey-navigation.md) zawiera formalny zapis akceptacji i komentarz Linear oraz screen IDs S0–S14, reguły MVP, scenariusze F01–F11, macierz stanów i prezentację postępu. D01–D05 i D08 są zaakceptowane; D06, D07 i D09–D12 kierunkowo, ze szczegółami w przypisanych stories. Dokładny procent skuteczności, reguły osiągnięć, model kolejnego cyklu i nieprzygotowane projekty graficzne nie są zatwierdzone. [Wariant B — REJECTED FOR MVP](mvp-navigation-variant-b.md) pozostaje zapisem alternatywy z innym miejscem Settings.
 
 ## Mapa ekranów i hierarchia nawigacji
 
@@ -118,7 +118,7 @@ Liczby dotyczą aktywacji nawigacyjnych z korzenia, nie wszystkich kroków walid
 6. Wybór innej zakładki zachowuje jej ostatni poprawny kontekst; ponowny wybór już aktywnej nie resetuje przewinięcia ani nie duplikuje ekranu. „Dzisiaj / bieżący cykl” w Progress jest jawną akcją, nie ukrytym skutkiem retap.
 7. Cold start domyślnie Home, po przywróceniu systemowym można odtworzyć wybraną gałąź; odczytaj aktualny lifecycle i ID przed pokazaniem edycji. Zmiana języka/motywu nie resetuje stosu. W trakcie commita Back nie tworzy nowej operacji; dane odświeżą się w miejscu powrotu.
 
-To docelowy kontrakt do akceptacji D08 i implementacji JIV-130, nie opis gotowego `AppNavHost`.
+To zatwierdzony kontrakt D08 do implementacji JIV-130 po JIV-102, nie opis gotowego `AppNavHost`.
 
 ## Stany, prezentacja i ryzyka UX w A
 
@@ -132,6 +132,6 @@ To docelowy kontrakt do akceptacji D08 i implementacji JIV-130, nie opis gotoweg
 | Ukryty Jive | Home nadal ma akcję wykonania/Resume według stanu; Jive wyjaśnia przyczynę i rozliczenie. Zakładki nie znikają |
 | Postęp / saldo | Home: dzisiaj, tydzień, aktywne dni i bieżące saldo; Progress: kanoniczne okresy, mianownik do decyzji D07 i rewizje. Otwarcie Settings nie zmienia wybranego cyklu |
 
-Zaleta A: więcej miejsca na trzy etykiety, jasne rozdzielenie działania / analizy / kondycji. Ryzyka: Settings słabiej odkrywalne, pojedyncza pozycja w Menu może być zbędną aktywacją, a globalny powrót do źródła zwiększa złożoność. Nie ukrywać Menu tylko na Home ani w gestach. Jeśli preferencje okażą się częstym celem lub test odkrywalności nie przejdzie, porównać B, bez dokładania drugiego równoległego wejścia imitującego czwartą zakładkę.
+Zaleta A: więcej miejsca na trzy etykiety, jasne rozdzielenie działania / analizy / kondycji. Ryzyka: Settings słabiej odkrywalne, pojedyncza pozycja w Menu może być zbędną aktywacją, a globalny powrót do źródła zwiększa złożoność. Menu ma być widoczne na wszystkich trzech korzeniach; nie ograniczać go do Home ani do gestów. Odkrywalność wymaga weryfikacji w projektach i testach. Zmiana zatwierdzonej architektury wymaga nowej decyzji właściciela; B pozostaje odrzucone dla MVP.
 
 Akceptacja architektury A nie zatwierdza koloru, ikon, tła ani zmian postaci. Właściwe projekty to JIV-101/103/104/106/107/108/110/113; implementacja nawigacji wyłącznie JIV-130 po spełnieniu zależności. PL/EN i dostępność pozostają warunkami akceptacji, nie gotowymi dowodami.

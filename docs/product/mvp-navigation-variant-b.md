@@ -1,6 +1,6 @@
 # JIV-99 — wariant B: cztery sekcje w dolnej nawigacji
 
-**PROPOZYCJA — NIEZATWIERDZONA.** Home / Progress / Jive / Settings w dolnej nawigacji. Settings jest czwartym korzeniem; nie ma osobnego Profile ani konta. To kompletna alternatywa dla [wariantu A](mvp-navigation-variant-a.md), bez implementacji.
+**REJECTED FOR MVP — decyzja właściciela produktu, Marka Janczaka, 2026-12-10.** Rozważana alternatywa Home / Progress / Jive / Settings w dolnej nawigacji zostaje zachowana jako dokumentacja decyzji. Obowiązuje [wariant A — APPROVED](mvp-navigation-variant-a.md): trzy korzenie i Settings w widocznym menu każdego z nich. Poniższe diagramy i zachowanie czwartego korzenia nie są kontraktem implementacji MVP. Bez implementacji.
 
 [Wspólny kontrakt JIV-99](mvp-journey-navigation.md) definiuje screen IDs S0–S14, reguły MVP, F01–F11, stany, prezentację postępu i D01–D12. Wszystkie obowiązują w B; czwarta zakładka nie dodaje nowej funkcji ani ekonomii.
 
@@ -127,4 +127,4 @@ Liczby to aktywacje nawigacyjne z korzenia, bez kroków edycji/walidacji/potwier
 
 Zalety B: Settings odkrywalne od startu i o jedną aktywację bliżej; jeden model czterech korzeni bez globalnego wyjątku. Ryzyka: Settings może wyglądać na równie częsty cel co nawyk, cztery etykiety mają mniej miejsca w PL i przy dużym tekście, a niegotowe funkcje mogą skłaniać do fałszywych przełączników. Nie wypełniać zakładki sklepem/kontem, aby uzasadnić jej obecność. Po wejściu z Progress do Settings Back prowadzi do Home; powrót do Progress wymaga świadomego wyboru zakładki, dlatego zachowanie musi być czytelne i sprawdzone w przeglądzie.
 
-B można zatwierdzić zamiast rekomendowanego A bez zmiany domeny i zakresu treści. Nie oznacza to akceptacji wyglądu ani odblokowania JIV-130 przed JIV-99 i JIV-102. Projekty i realizacje ekranów pozostają przypisane do istniejących stories z tabeli handoff w kontrakcie.
+B odrzucono dla MVP; jego przywrócenie wymaga nowej decyzji właściciela. Formalna decyzja i zakres D01–D12 znajdują się we wspólnym kontrakcie. Wybór A nie zatwierdza wyglądu ani nie odblokowuje JIV-130 przed JIV-102. Projekty i realizacje ekranów pozostają przypisane do istniejących stories z tabeli handoff.
