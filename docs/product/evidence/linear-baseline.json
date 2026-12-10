@@ -1,0 +1,1763 @@
+{
+  "capturedOn": "2026-12-10",
+  "scope": "All 43 project Jivana issues, all states and archived included, before audit changes",
+  "issues": [
+    {
+      "id": "JIV-79",
+      "uuid": "6e6e7dfe-407d-430c-8a20-d76d3c000b44",
+      "title": "Integrate Period Outcomes With Jive Condition Scoring",
+      "description": "**MVP v2.3 · Scoring & Jive Condition · P0**\n\n## Cel biznesowy\n\nNowe zasady wpływają na kondycję Jive’a bez regresji obecnych zachowań.\n\n## Zakres implementacji\n\nPrzed zmianą zmapować zależności JiveConditionScorer, ObserveJiveConditionUseCase, JiveConditionController oraz zoptymalizowanego zapytania HabitHistoryDao. Rozdzielić wpływ wyników okresu od sygnałów aktywności, podłączyć sterowanie nastrojem i udostępnić stan widoczności. Zachować niezależność energii, senności i reakcji emitowanej po zapisie.\n\n## Kryteria akceptacji\n\nStara ścieżka zachowuje udokumentowane wyniki. Otwarty tydzień i dni PAUSE nie są traktowane jako niewykonane obowiązki. Pauza i zdarzenie wznowienia zachowują serię i nie są podstawą do naliczenia porażki, punktów ani reakcji sukcesu. Ewentualne skutki zaległego wyniku tygodnia po wznowieniu pochodzą z rozliczenia <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" /> i są stosowane najwyżej raz. Optymalizacja okna historii zachowuje zgodność z pełną referencją, także gdy wcześniejsza seria leży przed długą pauzą.\n\n## Scenariusze testowe\n\nTesty równoważności w obu ścieżkach, wszystkie progi porażek, cofnięcie, długa nieaktywność odróżniona od długiej pauzy, restart w pauzie, wielokrotne wznowienie, wyścig między rozliczeniem i obserwacją oraz pojedyncza reakcja na rzeczywiste wykonanie.\n\n## Migracja\n\nBrak dodatkowej migracji poza danymi z wcześniejszych zadań.\n\n## Zależności\n\nPo ukończeniu <issue id=\"3bc784ae-a678-4355-9402-7646d7514454\" label=\"JIV-78\" href=\"https://linear.app/jivana/issue/JIV-78/apply-consecutive-failure-and-recovery-rules\" />.",
+      "priority": {
+        "value": 1,
+        "name": "Urgent"
+      },
+      "status": "In Progress",
+      "statusType": "started",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "9a690c12-4108-45fc-ba28-dbf8cc791237",
+          "title": "JIV-79: Integrate period outcomes with Jive condition scoring",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/43"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-81",
+            "title": "Select Motivation Intensity From Habit Risk"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-78",
+            "title": "Apply Consecutive Failure and Recovery Rules"
+          }
+        ],
+        "relatedTo": [
+          {
+            "id": "JIV-57",
+            "title": "Settle Daily and Weekly Habit Periods"
+          }
+        ],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-79/integrate-period-outcomes-with-jive-condition-scoring"
+    },
+    {
+      "id": "JIV-78",
+      "uuid": "3bc784ae-a678-4355-9402-7646d7514454",
+      "title": "Apply Consecutive Failure and Recovery Rules",
+      "description": "**MVP v2.3 · Scoring & Jive Condition · P0**\n\n## Cel biznesowy\n\nJive reaguje stopniowo na utratę regularności, a użytkownik może wrócić do rytmu.\n\n## Zakres implementacji\n\nWyprowadzić serię z kolejnych zamkniętych okresów. Pierwsza porażka daje niewielką karę i pogorszenie nastroju, druga je pogłębia, trzecia resetuje saldo cyklu do 0 i ustawia minimalny nastrój, czwarta aktywuje stan ukrycia. Sukces zdejmuje ukrycie i przerywa serię, a nastrój odbudowuje się etapami. Zapisać jawne reguły neutralnych i warunkowych wyników. PAUSE zachowuje istniejącą serię bez dopisywania porażki ani sukcesu. Dla pozostałych neutralnych okresów proponowana reguła to pominięcie w serii. Wynik warunkowy nie daje pełnej nagrody ani nie odblokowuje Jive’a.\n\n## Kryteria akceptacji\n\nSeria DAILY uwzględnia rozliczone aktywne dni, a WEEKLY_TARGET rozliczone tygodnie z aktywnymi dniami. Pauza i wznowienie zachowują serię. Kolejny rozliczony wynik działa na dotychczasową serię zgodnie ze swoim wynikiem. Dwie wcześniejsze porażki i pierwsza porażka po wznowieniu dają trzecią porażkę i jeden reset. Czwarta porażka zmienia stan, a następny pełny sukces przywraca postać. Korekta przelicza pochodny stan.\n\n## Scenariusze testowe\n\nSekwencje F1–F5 i kolejne sukcesy dla obu harmonogramów, dwie porażki przed wielokrotną pauzą i trzecia po wznowieniu, pełny tydzień pauzy między rozliczonymi tygodniami, ponowne rozliczenie po wznowieniu, neutralny Skip, wynik warunkowy i korekta historii.\n\n## Migracja\n\nOprzeć stan i reset na rejestrze oraz rozliczonych okresach. Nie usuwać historii ani osiągnięć.\n\n## Zależności\n\nPo ukończeniu <issue id=\"76449dcf-667b-44a2-87ca-02ce9e040f5d\" label=\"JIV-76\" href=\"https://linear.app/jivana/issue/JIV-76/add-an-isolated-cycle-points-ledger\" />, <issue id=\"a2b48a0d-eb45-4f4f-ab11-f40d9f6cc587\" label=\"JIV-58\" href=\"https://linear.app/jivana/issue/JIV-58/apply-cycle-skip-allowance-to-period-outcomes\" />, <issue id=\"cf414235-48f2-48c9-9e70-f67c914e3fd1\" label=\"JIV-59\" href=\"https://linear.app/jivana/issue/JIV-59/pause-and-resume-a-habit-without-rewriting-history\" />.",
+      "priority": {
+        "value": 1,
+        "name": "Urgent"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "2ff74d1e-89d4-4550-9dee-985b8f2feb38",
+          "title": "JIV-78: Apply consecutive failure and recovery rules",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/42"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-80",
+            "title": "Summarize and Continue a Completed Habit Cycle"
+          },
+          {
+            "id": "JIV-79",
+            "title": "Integrate Period Outcomes With Jive Condition Scoring"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-76",
+            "title": "Add an Isolated Cycle Points Ledger"
+          },
+          {
+            "id": "JIV-58",
+            "title": "Apply Cycle Skip Allowance to Period Outcomes"
+          },
+          {
+            "id": "JIV-59",
+            "title": "Pause and Resume a Habit Without Rewriting History"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-78/apply-consecutive-failure-and-recovery-rules"
+    },
+    {
+      "id": "JIV-76",
+      "uuid": "76449dcf-667b-44a2-87ca-02ce9e040f5d",
+      "title": "Add an Isolated Cycle Points Ledger",
+      "description": "**MVP v2.3 · Scoring & Jive Condition · P0**\n\n## Cel biznesowy\n\nPunkty cyklu są przewidywalne, audytowalne i niezależne od historii oraz przyszłej waluty.\n\n## Zakres implementacji\n\nDodać trwały rejestr przyznania, korekty i resetu punktów z kluczem okresu oraz konfiguracją wag. Pełny sukces tygodniowy nagradzać wyżej niż pojedynczy sukces dzienny. Odczyt bieżącego salda i historii oprzeć na spójnym zapisie.\n\n## Kryteria akceptacji\n\nPAUSE nie przyznaje standardowych punktów, a okres bez aktywnych dni nie tworzy nagrody. Punkty za tydzień częściowy wynikają z rozliczonego wyniku <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" /> i mogą zostać zapisane tylko raz dla danego okresu, również jeśli rozliczenie następuje po wznowieniu. Pauza zachowuje wcześniejsze saldo i historię. Reset zeruje saldo danego cyklu, zachowując zdarzenia i dane źródłowe. Operacje jednego cyklu nie zmieniają pozostałych cykli.\n\n## Scenariusze testowe\n\nPorównanie nagród, pełny tydzień pauzy, rozliczenie tygodnia częściowego po wznowieniu, powtórzone wznowienie i ponowny zapis po restarcie, korekta wykonania, dwa cykle, reset i powtórzenie resetu.\n\n## Migracja\n\nNowa tabela rejestru lub równoważny trwały zapis, bez usuwania danych wykonania. Uzgodnić łańcuch z A1 i C1.\n\n## Zależności\n\nPo ukończeniu <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" />.",
+      "priority": {
+        "value": 1,
+        "name": "Urgent"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "7cc10d1e-8e91-4280-b797-ab255a6824c4",
+          "title": "JIV-76: Add isolated cycle points ledger",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/41"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-89",
+            "title": "Add a Shop and Separate Currency Ledger"
+          },
+          {
+            "id": "JIV-85",
+            "title": "Show Active Habit and Cycle Progress on Home"
+          },
+          {
+            "id": "JIV-82",
+            "title": "Show Habit Calendar and Statistics"
+          },
+          {
+            "id": "JIV-78",
+            "title": "Apply Consecutive Failure and Recovery Rules"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-57",
+            "title": "Settle Daily and Weekly Habit Periods"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-76/add-an-isolated-cycle-points-ledger"
+    },
+    {
+      "id": "JIV-58",
+      "uuid": "a2b48a0d-eb45-4f4f-ab11-f40d9f6cc587",
+      "title": "Apply Cycle Skip Allowance to Period Outcomes",
+      "description": "**MVP v2.3 · Scheduling & Tracking · P1**\n\n## Cel biznesowy\n\nUżytkownik może wyjątkowo pominąć obowiązek z przewidywalnym skutkiem.\n\n## Zakres implementacji\n\nDodać rejestrowanie i cofanie Skip. Wprowadzić konfigurowalny limit trzech neutralnych Skip na cykl oraz jawną konfigurację skutku dalszych pominięć. Dla tygodnia najpierw wyliczyć próg proporcjonalny do aktywnych dni według <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" />. Neutralny Skip może potem obniżyć ten próg o jedno, do zera, a zaliczenie uzyskane dzięki obniżce jest warunkowe. Pełne zaliczenie wymaga osiągnięcia proporcjonalnego progu przed Skip.\n\n## Kryteria akceptacji\n\nNeutralny Skip nie przyznaje standardowych punktów i nie dodaje porażki. Skip stosuje się do aktywnego obowiązku. Dzień PAUSE ani tydzień bez aktywnych dni nie zużywają limitu i nie dają zaliczenia. Jeden obowiązek nie zużywa limitu dwa razy. Tydzień zaliczony dzięki Skip jest rozpoznawalny w statystykach i scoringu.\n\n## Scenariusze testowe\n\nSkip 1–4, próg 3 z wynikiem 2 i 1 Skip, pełne 3 mimo Skip, cofnięcie Skip, obniżenie progu do zera, częściowy tydzień z PAUSE i Skip oraz próba użycia Skip na dniu pauzy i w tygodniu bez aktywnych dni.\n\n## Migracja\n\nTrwały zapis Skip z powiązaniem z cyklem i okresem. Zsynchronizować ze schematem cyklu.\n\n## Zależności\n\nPo ukończeniu <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" />.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "408495c9-cc38-463f-b202-572722864200",
+          "title": "CI: Avoid duplicate checks on feature pull requests",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/40"
+        },
+        {
+          "id": "04a0be6e-a35c-4004-abb4-0992973557a7",
+          "title": "JIV-58: Apply cycle Skip allowance to period outcomes",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/39"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-85",
+            "title": "Show Active Habit and Cycle Progress on Home"
+          },
+          {
+            "id": "JIV-78",
+            "title": "Apply Consecutive Failure and Recovery Rules"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-57",
+            "title": "Settle Daily and Weekly Habit Periods"
+          }
+        ],
+        "relatedTo": [
+          {
+            "id": "JIV-59",
+            "title": "Pause and Resume a Habit Without Rewriting History"
+          }
+        ],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-58/apply-cycle-skip-allowance-to-period-outcomes"
+    },
+    {
+      "id": "JIV-59",
+      "uuid": "cf414235-48f2-48c9-9e70-f67c914e3fd1",
+      "title": "Pause and Resume a Habit Without Rewriting History",
+      "description": "**MVP v2.3 · Scheduling & Tracking · P1**\n\n## Cel biznesowy\n\nChoroba lub urlop mogą zawiesić obowiązek z zachowaniem dotychczasowych wyników.\n\n## Zakres implementacji\n\nTrwale zapisać przedziały PAUSE i wznowienie oraz udostępnić je modelowi aktywnych dni <issue id=\"d860947d-346f-4683-a94c-02af1aabd560\" label=\"JIV-56\" href=\"https://linear.app/jivana/issue/JIV-56/persist-and-track-a-60-day-habit-cycle\" /> i rozliczeniu <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" />. Podczas pauzy cykl zatrzymuje się na osiągniętym dniu. W rozliczeniu najpierw wyłączyć dni pauzy, potem zastosować Skip zgodnie z <issue id=\"a2b48a0d-eb45-4f4f-ab11-f40d9f6cc587\" label=\"JIV-58\" href=\"https://linear.app/jivana/issue/JIV-58/apply-cycle-skip-allowance-to-period-outcomes\" />. Wcześniej rozliczone dni, porażki i wykonania zachowują swoje daty i wyniki.\n\n## Kryteria akceptacji\n\nPAUSE wstrzymuje licznik aktywnych dni i nie generuje obowiązków, nowych porażek, standardowych punktów ani automatycznych sukcesów. Zachowuje historię wykonań, saldo i wcześniejszą serię porażek. Po wznowieniu wraca ten sam numer dnia. Kolejny aktywny dzień zwiększa postęp o jeden. Powtórzone wznowienie i nakładające się przedziały nie zmieniają postępu ani rozliczeń drugi raz.\n\n## Scenariusze testowe\n\nPauza w trakcie dnia i tygodnia, kilka cykli pauza–wznowienie, tydzień bez aktywnych dni, wznowienie po długiej przerwie, restart w trakcie pauzy, zmiana lokalnej daty i strefy, konflikt ze Skip oraz zachowanie historii i wcześniejszej serii.\n\n## Migracja\n\nNowy trwały zapis przedziałów pauzy. Uzgodnić migrację z C1 i T3.\n\n## Zależności\n\nPo ukończeniu <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" />.\n\n## Dodatkowa weryfikacja\n\nSprawdzić restart w trakcie pauzy i obsługę nakładających się przedziałów tak, aby żaden dzień nie został odjęty dwukrotnie.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "9b6bd29c-3fd1-453c-8a71-e79691a66cdd",
+          "title": "JIV-59: Pause and resume habit cycles",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/38"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-85",
+            "title": "Show Active Habit and Cycle Progress on Home"
+          },
+          {
+            "id": "JIV-84",
+            "title": "Schedule Adaptive Habit Reminders"
+          },
+          {
+            "id": "JIV-78",
+            "title": "Apply Consecutive Failure and Recovery Rules"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-57",
+            "title": "Settle Daily and Weekly Habit Periods"
+          }
+        ],
+        "relatedTo": [
+          {
+            "id": "JIV-58",
+            "title": "Apply Cycle Skip Allowance to Period Outcomes"
+          },
+          {
+            "id": "JIV-56",
+            "title": "Persist and Track a 60-Day Habit Cycle"
+          }
+        ],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-59/pause-and-resume-a-habit-without-rewriting-history"
+    },
+    {
+      "id": "JIV-56",
+      "uuid": "d860947d-346f-4683-a94c-02af1aabd560",
+      "title": "Persist and Track a 60-Day Habit Cycle",
+      "description": "**MVP v2.3 · 60-Day Habit Cycle · P0**\n\n## Cel biznesowy\n\nUżytkownik zna dzień cyklu i datę jego zakończenia.\n\n## Zakres implementacji\n\nCykl obejmuje 60 aktywnych dni w lokalnym kalendarzu. Dzień rozpoczęcia jest dniem 1, jeśli jest aktywny. Postęp wynika z aktywnych dat cyklu. Dni objęte PAUSE nie zwiększają licznika. Cykl kończy się po 60. aktywnym dniu, więc pauza przesuwa jego koniec w kalendarzu. Uzgodnić wspólny odczyt aktywnych dat z rozliczeniem <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" /> i zapisem pauzy <issue id=\"cf414235-48f2-48c9-9e70-f67c914e3fd1\" label=\"JIV-59\" href=\"https://linear.app/jivana/issue/JIV-59/pause-and-resume-a-habit-without-rewriting-history\" />. Zmiana częstotliwości obowiązuje od następnego cyklu. Ustalić jawne rozpoczęcie cyklu v2.3 dla starych nawyków z zachowaniem historii.\n\n## Kryteria akceptacji\n\nCykle mają trwały identyfikator, datę rozpoczęcia i regułę liczenia aktywnych dni. Po siedmiu dniach pauzy rozpoczętej przy 25/60 wznowienie przywraca stan 25/60. Następny aktywny dzień daje 26/60. Powtórzone wznowienie, restart, zmiana lokalnej daty lub strefy nie pomijają ani nie dublują dni cyklu i nie zmieniają zaliczonych dat. Zakończenie i ponowienie tworzenia nie dublują cykli.\n\n## Scenariusze testowe\n\nStart w środę, koniec w środku tygodnia, rok przestępny, przykład 25/60 → 7 dni pauzy → 25/60 → 26/60, kilka pauz, restart w pauzie i po wznowieniu, zmiana lokalnej daty i strefy w obu kierunkach, pauza przy 59/60, zmiana harmonogramu w połowie i ponowienie tworzenia cyklu.\n\n## Migracja\n\nNowa encja cyklu i powiązanie z nawykiem. Uzgodnić łańcuch migracji z A1.\n\n## Zależności\n\nPo ukończeniu <issue id=\"775bece1-2fab-4908-9f5b-a9be1b619734\" label=\"JIV-52\" href=\"https://linear.app/jivana/issue/JIV-52/enforce-single-active-habit-and-support-archiving\" />.",
+      "priority": {
+        "value": 1,
+        "name": "Urgent"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "376acc54-d9d9-48a9-9e31-f7acc013cddb",
+          "title": "JIV-56: Persist and track 60-day habit cycle",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/37"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-57",
+            "title": "Settle Daily and Weekly Habit Periods"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-52",
+            "title": "Enforce Single Active Habit and Support Archiving"
+          }
+        ],
+        "relatedTo": [
+          {
+            "id": "JIV-59",
+            "title": "Pause and Resume a Habit Without Rewriting History"
+          }
+        ],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-56/persist-and-track-a-60-day-habit-cycle"
+    },
+    {
+      "id": "JIV-55",
+      "uuid": "07772725-e186-4f35-acbb-2ea9ac8fd50f",
+      "title": "Record and Correct Dated Habit Completions",
+      "description": "**MVP v2.3 · Scheduling & Tracking · P0**\n\n## Cel biznesowy\n\nUżytkownik może wiarygodnie zarejestrować i poprawić wykonanie.\n\n## Zakres implementacji\n\nDodać ścieżkę domenową rejestracji i cofania wykonania opartą na istniejącym HabitHistoryRepository. Walidować nawyk, datę i uprawnienie do edycji okresu. Przechowywać lokalną datę wykonania niezależnie od bieżącej strefy. Zachować emisję HabitCompletionEvents po udanym zapisie.\n\n## Kryteria akceptacji\n\nJedno wykonanie na dzień. Dwuklik lub wznowienie zapisu nie dubluje danych ani reakcji. Korekta aktualizuje odczyt i pozwala rozliczeniu przeliczyć skutki. Wyświetlona data przeszłego wykonania jest stabilna.\n\n## Scenariusze testowe\n\nWspółbieżny zapis, cofnięcie i ponowne wykonanie, zmiana daty i strefy, wykonanie offline, wpis po archiwizacji, korekta zakończonego okresu.\n\n## Migracja\n\nPreferować istniejący klucz (habitId, dateEpochDay). Zmiany schematu tylko jeśli wymagane dla korekt lub śladu zdarzeń.\n\n## Zależności\n\nPo ukończeniu <issue id=\"775bece1-2fab-4908-9f5b-a9be1b619734\" label=\"JIV-52\" href=\"https://linear.app/jivana/issue/JIV-52/enforce-single-active-habit-and-support-archiving\" />.\n\n## Dodatkowa weryfikacja\n\nTest z wymuszonym wycofaniem transakcji potwierdza brak wpisu i brak reakcji.",
+      "priority": {
+        "value": 1,
+        "name": "Urgent"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "7bd8602e-1231-481c-82fb-13e26c8089bd",
+          "title": "JIV-55: Record and correct dated habit completions",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/36"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-57",
+            "title": "Settle Daily and Weekly Habit Periods"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-52",
+            "title": "Enforce Single Active Habit and Support Archiving"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-55/record-and-correct-dated-habit-completions"
+    },
+    {
+      "id": "JIV-57",
+      "uuid": "d3e9c250-153c-41b3-8c97-1b43db3464da",
+      "title": "Settle Daily and Weekly Habit Periods",
+      "description": "**MVP v2.3 · Scheduling & Tracking · P0**\n\n## Cel biznesowy\n\nAplikacja rozlicza zobowiązanie zgodnie z wybraną częstotliwością.\n\n## Zakres implementacji\n\nWyprowadzić wyniki okresów z wykonanych dat, aktywnych dni cyklu z <issue id=\"d860947d-346f-4683-a94c-02af1aabd560\" label=\"JIV-56\" href=\"https://linear.app/jivana/issue/JIV-56/persist-and-track-a-60-day-habit-cycle\" /> i harmonogramu. DAILY zamyka aktywny dzień po jego końcu. WEEKLY_TARGET grupuje lokalne daty od poniedziałku do niedzieli. Próg wynosi ceil(cel tygodniowy × liczba aktywnych dni tego tygodnia w cyklu / 7). Dni PAUSE oraz daty poza cyklem nie wchodzą do licznika aktywnych dni. Ostatni częściowy tydzień domknąć po 60. aktywnym dniu cyklu. Wystawić otwarty postęp i rozliczony wynik jako odrębne dane. Zachować osobną ścieżkę zgodności dla wybranych dni.\n\n## Kryteria akceptacji\n\nRozliczony okres z aktywnymi dniami ma jeden wynik. Dni bez wykonania w otwartym tygodniu nie są porażkami. Niespełnienie obowiązującego progu daje jedną porażkę po zamknięciu okresu. W trakcie pauzy nie powstają nowe obowiązki, porażki ani standardowe punkty. Okres z zerem aktywnych dni jest neutralny. Jeśli tydzień z aktywnymi dniami kończy się podczas pauzy, rozliczyć go jednokrotnie po wznowieniu według aktywnych dni tego tygodnia. Wznowienie i ponowne rozliczenie nie dublują wyniku.\n\n## Scenariusze testowe\n\nOtwarte 2/3 i pełny tydzień z celem 3, pauza zaczynająca się i kończąca w środku tygodnia (4 aktywne dni przy celu 3 dają próg 2), pełny tydzień pauzy, zamknięcie mieszanego tygodnia podczas pauzy i wielokrotne wznowienie, ostatni tydzień po przesunięciu 60. aktywnego dnia, niedziela i poniedziałek przy zmianie strefy, granica roku, długa nieaktywność i korekta.\n\n## Migracja\n\nPreferować projekcję z istniejących wykonań i cyklu. Ewentualny cache okresów musi być odtwarzalny.\n\n## Zależności\n\nPo ukończeniu <issue id=\"07772725-e186-4f35-acbb-2ea9ac8fd50f\" label=\"JIV-55\" href=\"https://linear.app/jivana/issue/JIV-55/record-and-correct-dated-habit-completions\" />, <issue id=\"d860947d-346f-4683-a94c-02af1aabd560\" label=\"JIV-56\" href=\"https://linear.app/jivana/issue/JIV-56/persist-and-track-a-60-day-habit-cycle\" />.",
+      "priority": {
+        "value": 1,
+        "name": "Urgent"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "ba7338ba-7c6c-4218-aa32-263322866339",
+          "title": "JIV-57: Implement weekly habit settlement",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/35"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-81",
+            "title": "Select Motivation Intensity From Habit Risk"
+          },
+          {
+            "id": "JIV-76",
+            "title": "Add an Isolated Cycle Points Ledger"
+          },
+          {
+            "id": "JIV-59",
+            "title": "Pause and Resume a Habit Without Rewriting History"
+          },
+          {
+            "id": "JIV-58",
+            "title": "Apply Cycle Skip Allowance to Period Outcomes"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-55",
+            "title": "Record and Correct Dated Habit Completions"
+          },
+          {
+            "id": "JIV-56",
+            "title": "Persist and Track a 60-Day Habit Cycle"
+          }
+        ],
+        "relatedTo": [
+          {
+            "id": "JIV-80",
+            "title": "Summarize and Continue a Completed Habit Cycle"
+          },
+          {
+            "id": "JIV-79",
+            "title": "Integrate Period Outcomes With Jive Condition Scoring"
+          }
+        ],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods"
+    },
+    {
+      "id": "JIV-54",
+      "uuid": "7c6a7e79-48bc-47aa-b559-3ca475606bad",
+      "title": "Add Localized Habit Catalog and Frequency Setup",
+      "description": "**MVP v2.3 · Architecture & Habit Model · P1**\n\n## Cel biznesowy\n\nUżytkownik zaczyna od gotowej propozycji lub opisuje własny nawyk.\n\n## Zakres implementacji\n\nRozszerzyć formularz <issue id=\"b9f5a648-c3c7-45a8-8d4f-be70c979ba0d\" label=\"JIV-49\" href=\"https://linear.app/jivana/issue/JIV-49/create-habit-tworzenie-nawykow-i-harmonogramow\" /> o katalog offline PL/EN z siłownią, spacerami, ograniczeniem słodyczy, niepodjadaniem, czytaniem, nauką języków, medytacją i regularnym snem. Dodać wybór DAILY lub tygodniowego celu 1–7.\n\n## Kryteria akceptacji\n\nObie ścieżki zapisują poprawny nawyk. Użytkownik nie wybiera kategorii wykonaj/unikaj ani dni tygodnia dla WEEKLY_TARGET. Walidacja i stan formularza działają w obu językach.\n\n## Scenariusze testowe\n\nWybór z katalogu i własna nazwa, cel 0/1/7/8, obrót podczas formularza, podwójny zapis oraz zachowanie dawnych danych.\n\n## Migracja\n\nKorzysta ze schematu A1.\n\n## Zależności\n\nPo ukończeniu <issue id=\"775bece1-2fab-4908-9f5b-a9be1b619734\" label=\"JIV-52\" href=\"https://linear.app/jivana/issue/JIV-52/enforce-single-active-habit-and-support-archiving\" />.\n\n## Dodatkowa weryfikacja\n\nZachować prosty lokalny filtr katalogu po nazwach w bieżącym języku. Test dla wyszukiwania PL/EN i pustego wyniku z dostępną opcją utworzenia własnego nawyku.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "0b5f3757-b2e6-4a7a-9723-69e2b36995e9",
+          "title": "JIV-54: Add habit catalog and frequency configuration",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/34"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-85",
+            "title": "Show Active Habit and Cycle Progress on Home"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-52",
+            "title": "Enforce Single Active Habit and Support Archiving"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-54/add-localized-habit-catalog-and-frequency-setup"
+    },
+    {
+      "id": "JIV-52",
+      "uuid": "775bece1-2fab-4908-9f5b-a9be1b619734",
+      "title": "Enforce Single Active Habit and Support Archiving",
+      "description": "**MVP v2.3 · Architecture & Habit Model · P0**\n\n## Cel biznesowy\n\nUżytkownik może zmienić nawyk bez utraty dotychczasowej historii.\n\n## Zakres implementacji\n\nRozszerzyć istniejące use case’y i repozytorium o obserwację aktywnego nawyku, archiwizację i transakcyjny limit jednego aktywnego nawyku. Zachować idempotencję tokenu żądania. W uzgodnionej ścieżce aktualizacji pozwolić użytkownikowi wskazać, który z kilku starszych nawyków zachować jako aktywny.\n\n## Kryteria akceptacji\n\nRównoległe utworzenie kończy się jednym nowym aktywnym nawykiem. Archiwizacja zatrzymuje naliczanie od wyznaczonej granicy i pozwala założyć nowy nawyk. Wszystkie stare wpisy można odczytać.\n\n## Scenariusze testowe\n\nDwie równoczesne próby, ponowienie zapisu, ponowna archiwizacja, kilka istniejących aktywnych nawyków po aktualizacji i utworzenie następnego.\n\n## Migracja\n\nWykorzystać istniejące archivedAt. Bez automatycznego kasowania lub wyboru starszych nawyków.\n\n## Zależności\n\nPo ukończeniu <issue id=\"901fda36-d572-4191-be91-9b86b3b0dcad\" label=\"JIV-50\" href=\"https://linear.app/jivana/issue/JIV-50/extend-habit-schedule-model-and-preserve-legacy-history\" />.",
+      "priority": {
+        "value": 1,
+        "name": "Urgent"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "e1b14afb-02b6-4940-ae2b-c20eadd90528",
+          "title": "[JIV-52] Enforce a single active habit and support archiving",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/33"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-88",
+            "title": "Support Multiple Active Habits"
+          },
+          {
+            "id": "JIV-56",
+            "title": "Persist and Track a 60-Day Habit Cycle"
+          },
+          {
+            "id": "JIV-55",
+            "title": "Record and Correct Dated Habit Completions"
+          },
+          {
+            "id": "JIV-54",
+            "title": "Add Localized Habit Catalog and Frequency Setup"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-50",
+            "title": "Extend Habit Schedule Model and Preserve Legacy History"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-52/enforce-single-active-habit-and-support-archiving"
+    },
+    {
+      "id": "JIV-50",
+      "uuid": "901fda36-d572-4191-be91-9b86b3b0dcad",
+      "title": "Extend Habit Schedule Model and Preserve Legacy History",
+      "description": "**MVP v2.3 · Architecture & Habit Model · P0**\n\n## Cel biznesowy\n\nObsłużyć codzienne i tygodniowe cele liczbowe z zachowaniem nawyków i historii istniejących użytkowników.\n\n## Zakres implementacji\n\nRozszerzyć istniejące `Habit`, Room, mapery i repozytorium o jawne `DAILY` oraz `WEEKLY_TARGET` z walidacją progu. Przyjąć jedno wykonanie na datę w MVP, więc cel tygodniowy wynosi od 1 do 7. Zachować wielorekordowy model, dotychczasową regułę wybranych dni jako format zgodności oraz idempotentne tworzenie. Zakres bazowy jest w <issue id=\"4a6ffb19-6267-4c48-8411-d0d63caa6c63\" label=\"JIV-48\" href=\"https://linear.app/jivana/issue/JIV-48/przygotowanie-architektury-zarzadzania-nawykami\" />/<issue id=\"b9f5a648-c3c7-45a8-8d4f-be70c979ba0d\" label=\"JIV-49\" href=\"https://linear.app/jivana/issue/JIV-49/create-habit-tworzenie-nawykow-i-harmonogramow\" />.\n\n## Kryteria akceptacji\n\n* Obie nowe reguły zapisują się i odczytują bez utraty konfiguracji. Dla `WEEKLY_TARGET` nie powstają obowiązki przypisane do dni tygodnia.\n* Codzienny harmonogram z v2 ma równoważny odczyt. Wybrane dni pozostają regułą historyczną do świadomej zmiany.\n* Identyfikatory, daty, wykonania, interakcje i stan archiwizacji pozostają dostępne, również dla starszych wpisów bez definicji nawyku.\n\n## Scenariusze testowe\n\nMigracja rzeczywistych schematów v1 i v2, ponowne otwarcie bazy, odczyt historii bez definicji, tygodniowe cele 1/7/0/8, powtórzenie żądania zapisu.\n\n## Migracja\n\nEksportować nowy schemat Room, utrzymać migrację 1 → 2 w łańcuchu i przygotować zachowujące dane przejście z v2. Nie dopisywać fikcyjnych definicji ani kluczy obcych do osieroconej historii.\n\n## Zależności\n\nWarunek rozpoczęcia to ukończenie <issue id=\"b9f5a648-c3c7-45a8-8d4f-be70c979ba0d\" label=\"JIV-49\" href=\"https://linear.app/jivana/issue/JIV-49/create-habit-tworzenie-nawykow-i-harmonogramow\" /> po włączeniu fundamentu z PR <pull-request id=\"327bc56d-1b01-46b1-9ee3-c78f7ba65f55\" label=\"jaskotel1/jivana-app#29\" href=\"https://linear.app/jivana/review/jiv-48-habitsmanagmentarchitecture-ae464f92769c\" />. Powiązane z <issue id=\"4a6ffb19-6267-4c48-8411-d0d63caa6c63\" label=\"JIV-48\" href=\"https://linear.app/jivana/issue/JIV-48/przygotowanie-architektury-zarzadzania-nawykami\" /> i PR <pull-request id=\"327bc56d-1b01-46b1-9ee3-c78f7ba65f55\" label=\"JIV-48-habitsManagmentArchitecture\" href=\"https://linear.app/jivana/review/jiv-48-habitsmanagmentarchitecture-ae464f92769c\" />.",
+      "priority": {
+        "value": 1,
+        "name": "Urgent"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "5d25e020-4b33-433a-ac1a-08ed5b030311",
+          "title": "JIV-50 Extend habit schedules and preserve legacy history",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/32"
+        }
+      ],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-52",
+            "title": "Enforce Single Active Habit and Support Archiving"
+          }
+        ],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-50/extend-habit-schedule-model-and-preserve-legacy-history"
+    },
+    {
+      "id": "JIV-91",
+      "uuid": "a8c1e62e-5f85-4196-8d49-9ec53b3899bb",
+      "title": "Add Habit Maintenance Mode",
+      "description": "**Post-MVP · Post-MVP Backlog · P3**\n\n## Cel biznesowy\n\nUżytkownik może utrwalać zakończony nawyk podczas prowadzenia kolejnego.\n\n## Zakres implementacji\n\nDodać tryb utrwalania po cyklu z własną częstotliwością, widocznym statusem i historią. Ustalić wpływ na aktywny cel i przypomnienia.\n\n## Kryteria akceptacji\n\nPrzejście do utrwalania jest dostępne po zamknięciu cyklu, po 60. aktywnym dniu. Zachowuje wyniki zamkniętego cyklu. Użytkownik widzi cel aktywny i utrwalany oraz może zakończyć utrwalanie.\n\n## Scenariusze testowe\n\nPrzejście po 60. aktywnym dniu cyklu, również gdy pauza przesunęła jego koniec. Sprawdzić zmianę częstotliwości utrwalania, równoległy cel i powrót po restarcie.\n\n## Migracja\n\nMożliwy nowy stan cyklu lub nawyku. Ustalić kompatybilne wartości domyślne.\n\n## Zależności\n\nPo ukończeniu <issue id=\"973087bc-36fe-4b34-b675-bb30017561ec\" label=\"JIV-88\" href=\"https://linear.app/jivana/issue/JIV-88/support-multiple-active-habits\" />, <issue id=\"acfa8682-9605-4e29-90b4-5fc4bf914563\" label=\"JIV-80\" href=\"https://linear.app/jivana/issue/JIV-80/summarize-and-continue-a-completed-habit-cycle\" />.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "282a023b-cfcc-45ce-a4d0-5c1af58197ce",
+        "name": "Post-MVP"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [
+          {
+            "id": "JIV-80",
+            "title": "Summarize and Continue a Completed Habit Cycle"
+          },
+          {
+            "id": "JIV-88",
+            "title": "Support Multiple Active Habits"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-91/add-habit-maintenance-mode"
+    },
+    {
+      "id": "JIV-85",
+      "uuid": "4a176501-8e24-4fd3-9693-63af32d94ba8",
+      "title": "Show Active Habit and Cycle Progress on Home",
+      "description": "**MVP v2.3 · UI/UX & Statistics · P1**\n\n## Cel biznesowy\n\nHome pozwala zrozumieć postęp i obsłużyć nawyk w jednej ścieżce.\n\n## Zakres implementacji\n\nRozszerzyć istniejące Home i ViewModel o aktualny nawyk, postęp DAILY/WEEKLY_TARGET, dzień cyklu i liczbę pozostałych aktywnych dni, saldo punktów i dymek. Podłączyć wykonanie, cofnięcie, Skip, pauzę, wznowienie i ścieżkę archiwizacji. Zachować obecny komponent Jive’a i poprawną nawigację do tworzenia nawyku.\n\n## Kryteria akceptacji\n\nHome reaguje na zmiany z Room po zatwierdzonym zapisie i blokuje powtórny zapis w trakcie operacji. Stan pusty i błąd mają czytelne zachowanie. Podczas pauzy Home pokazuje ostatni osiągnięty dzień i tę samą liczbę pozostałych aktywnych dni, także po restarcie. Po wznowieniu licznik zwiększa się wraz z następnym aktywnym dniem.\n\n## Scenariusze testowe\n\nCompose dla obu harmonogramów, stan pusty, zmiana aktywnego nawyku, podwójne kliknięcie, brak sieci, Skip/Pause, 25/60 przed pauzą, po restarcie i po wznowieniu, 26/60 następnego aktywnego dnia oraz dłuższe teksty PL/EN.\n\n## Migracja\n\nBrak migracji.\n\n## Zależności\n\nPo ukończeniu <issue id=\"7c6a7e79-48bc-47aa-b559-3ca475606bad\" label=\"JIV-54\" href=\"https://linear.app/jivana/issue/JIV-54/add-localized-habit-catalog-and-frequency-setup\" />, <issue id=\"a2b48a0d-eb45-4f4f-ab11-f40d9f6cc587\" label=\"JIV-58\" href=\"https://linear.app/jivana/issue/JIV-58/apply-cycle-skip-allowance-to-period-outcomes\" />, <issue id=\"cf414235-48f2-48c9-9e70-f67c914e3fd1\" label=\"JIV-59\" href=\"https://linear.app/jivana/issue/JIV-59/pause-and-resume-a-habit-without-rewriting-history\" />, <issue id=\"76449dcf-667b-44a2-87ca-02ce9e040f5d\" label=\"JIV-76\" href=\"https://linear.app/jivana/issue/JIV-76/add-an-isolated-cycle-points-ledger\" />, <issue id=\"ed896c04-35f8-427a-8933-5379fcd9bdeb\" label=\"JIV-83\" href=\"https://linear.app/jivana/issue/JIV-83/add-a-localized-jive-message-catalog\" />.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [
+          {
+            "id": "JIV-76",
+            "title": "Add an Isolated Cycle Points Ledger"
+          },
+          {
+            "id": "JIV-58",
+            "title": "Apply Cycle Skip Allowance to Period Outcomes"
+          },
+          {
+            "id": "JIV-59",
+            "title": "Pause and Resume a Habit Without Rewriting History"
+          },
+          {
+            "id": "JIV-83",
+            "title": "Add a Localized Jive Message Catalog"
+          },
+          {
+            "id": "JIV-54",
+            "title": "Add Localized Habit Catalog and Frequency Setup"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-85/show-active-habit-and-cycle-progress-on-home"
+    },
+    {
+      "id": "JIV-87",
+      "uuid": "87021fc4-69bd-46e4-bfc7-4899a121f32d",
+      "title": "Verify MVP Upgrade and End-to-End Flows",
+      "description": "**MVP v2.3 · Monetization & Quality · P1**\n\n## Cel biznesowy\n\nWydanie v2.3 przechodzi pełną ścieżkę użytkownika i bezpieczną aktualizację danych.\n\n## Zakres implementacji\n\nRozszerzyć istniejące testy jednostkowe, Room i Compose o ryzyka między modułami. Wykonać testy DEV/PROD, testy zakupu i reklamy w środowisku testowym oraz test aktualizacji rzeczywistego schematu. Wykorzystać istniejący Playground do weryfikacji animacji.\n\n## Kryteria akceptacji\n\nZaktualizowana instalacja zachowuje identyfikatory, wykonania i archiwum. Przepływ od katalogu do zakończenia cyklu działa offline. Dla DAILY i WEEKLY_TARGET pauza zatrzymuje postęp, zachowuje wcześniejsze porażki i historię oraz nie tworzy obowiązków, porażek, standardowych punktów ani automatycznych sukcesów. Po wznowieniu stan i saldo są spójne. Tygodnie częściowe i ostatni tydzień rozliczają się po właściwym progu, a okres bez aktywnych dni jest neutralny. Krytyczne ścieżki przechodzą w PL/EN i obu wariantach. W repozytorium pozostają istniejące testy regresji.\n\n## Scenariusze testowe\n\nv1/v2 do v2.3, korekta, Skip, F3/F4 i powrót Jive’a, powiadomienia bez duplikatów, reklamy i Premium. Dla DAILY i WEEKLY_TARGET sprawdzić 25/60 → 7 dni pauzy → wznowienie 25/60 → następny aktywny dzień 26/60, kolejne pauzy i ponowienia wznowienia, restart w pauzie i po wznowieniu, zmianę lokalnej daty i strefy, początek i koniec pauzy w środku tygodnia, pełny tydzień bez aktywnych dni, jednokrotne rozliczenie mieszanego tygodnia po wznowieniu oraz zakończenie dopiero po 60. aktywnym dniu i rozliczeniu częściowego ostatniego tygodnia.\n\n## Migracja\n\nSprawdzić pełny łańcuch migracji. Zakres nie wprowadza własnej migracji.\n\n## Zależności\n\nPo ukończeniu <issue id=\"acfa8682-9605-4e29-90b4-5fc4bf914563\" label=\"JIV-80\" href=\"https://linear.app/jivana/issue/JIV-80/summarize-and-continue-a-completed-habit-cycle\" />, <issue id=\"7c0a2ef0-a8bc-458d-8ded-042738b48dc7\" label=\"JIV-84\" href=\"https://linear.app/jivana/issue/JIV-84/schedule-adaptive-habit-reminders\" />, <issue id=\"e4c2ccb7-f56b-4ffd-b17c-46cb4fb1a9f1\" label=\"JIV-86\" href=\"https://linear.app/jivana/issue/JIV-86/hide-and-restore-jive-on-home\" />, <issue id=\"778eeed1-910e-4c39-8191-4a885ecf5fa8\" label=\"JIV-82\" href=\"https://linear.app/jivana/issue/JIV-82/show-habit-calendar-and-statistics\" />, <issue id=\"90cf1f30-1d6c-4bae-837b-f2a613bbabc3\" label=\"JIV-53\" href=\"https://linear.app/jivana/issue/JIV-53/gate-free-ads-with-premium-entitlement\" />.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-90",
+            "title": "Add Optional Account and Cloud Sync"
+          },
+          {
+            "id": "JIV-89",
+            "title": "Add a Shop and Separate Currency Ledger"
+          },
+          {
+            "id": "JIV-88",
+            "title": "Support Multiple Active Habits"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-80",
+            "title": "Summarize and Continue a Completed Habit Cycle"
+          },
+          {
+            "id": "JIV-82",
+            "title": "Show Habit Calendar and Statistics"
+          },
+          {
+            "id": "JIV-84",
+            "title": "Schedule Adaptive Habit Reminders"
+          },
+          {
+            "id": "JIV-53",
+            "title": "Gate Free Ads With Premium Entitlement"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-87/verify-mvp-upgrade-and-end-to-end-flows"
+    },
+    {
+      "id": "JIV-82",
+      "uuid": "778eeed1-910e-4c39-8191-4a885ecf5fa8",
+      "title": "Show Habit Calendar and Statistics",
+      "description": "**MVP v2.3 · UI/UX & Statistics · P1**\n\n## Cel biznesowy\n\nUżytkownik widzi rzeczywisty przebieg nawyku oraz wynik okresów.\n\n## Zakres implementacji\n\nDodać kalendarz, listę wykonań, status okresu i tygodnia, serie, skuteczność i historię punktów, również dla zarchiwizowanych nawyków. Korzystać z tych samych odczytów, które zasilają rozliczenie i podsumowanie.\n\n## Kryteria akceptacji\n\nWykonany dzień i rozliczenie tygodnia są prezentowane oddzielnie. Kalendarz oznacza dni pauzy i rozróżnia wyniki otwarte, pełne, warunkowe i porażki. Tydzień bez aktywnych dni ma status neutralny i nie wchodzi do mianownika skuteczności, liczby porażek ani punktów. Tydzień częściowy pokazuje próg i wynik według aktywnych dni. Historia wykonań, serii i punktów pozostaje dostępna po wznowieniu. Korekta aktualizuje statystyki zgodnie z wynikiem rozliczenia.\n\n## Scenariusze testowe\n\nPrzegląd miesiąca, tygodnia z pauzą w środku, pełnego tygodnia pauzy i ostatniego tygodnia cyklu po wznowieniu. Sprawdzić neutralny Skip, mianownik skuteczności, zachowanie historii i punktów po restarcie, archiwum, PL/EN i tryb offline.\n\n## Migracja\n\nBrak dodatkowej migracji.\n\n## Zależności\n\nPo ukończeniu <issue id=\"acfa8682-9605-4e29-90b4-5fc4bf914563\" label=\"JIV-80\" href=\"https://linear.app/jivana/issue/JIV-80/summarize-and-continue-a-completed-habit-cycle\" />, <issue id=\"76449dcf-667b-44a2-87ca-02ce9e040f5d\" label=\"JIV-76\" href=\"https://linear.app/jivana/issue/JIV-76/add-an-isolated-cycle-points-ledger\" />.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-87",
+            "title": "Verify MVP Upgrade and End-to-End Flows"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-80",
+            "title": "Summarize and Continue a Completed Habit Cycle"
+          },
+          {
+            "id": "JIV-76",
+            "title": "Add an Isolated Cycle Points Ledger"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-82/show-habit-calendar-and-statistics"
+    },
+    {
+      "id": "JIV-80",
+      "uuid": "acfa8682-9605-4e29-90b4-5fc4bf914563",
+      "title": "Summarize and Continue a Completed Habit Cycle",
+      "description": "**MVP v2.3 · 60-Day Habit Cycle · P1**\n\n## Cel biznesowy\n\nPo 60 aktywnych dniach użytkownik rozumie wynik cyklu i może zdecydować, co dalej.\n\n## Zakres implementacji\n\nDodać podsumowanie i zapisać opcjonalną ocenę łatwości. Pokazać liczbę wykonań, zaliczonych okresów, skuteczność z jawnym mianownikiem, pominięcia oraz bieżącą i najdłuższą serię porażek. Dodać kontynuację przez nowy cykl na tym samym nawyku oraz zakończenie/archiwizację.\n\n## Kryteria akceptacji\n\nPodsumowanie końcowe pojawia się po 60. aktywnym dniu i po rozliczeniu ostatniego okresu. Może przypaść po więcej niż 60 dniach kalendarzowych. Korzysta z rzeczywistej historii i rozliczonych wyników. Okresy bez aktywnych dni nie wchodzą do mianownika skuteczności, a ostatni tydzień używa progu z <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" />. Podsumowanie odróżnia wyniki warunkowe od pełnych. Kontynuacja tworzy jeden nowy cykl z nowym saldem. Archiwizacja zachowuje podsumowanie i pozwala rozpocząć inny nawyk. Tekst nie przypisuje automatycznego wykształcenia nawyku.\n\n## Scenariusze testowe\n\nPauza przy 59/60, brak podsumowania na 60. dniu kalendarzowym przy niewystarczającym postępie, podsumowanie po 60. aktywnym dniu w częściowym tygodniu, pełny tydzień pauzy w historii, ocena i ponowne wejście, kontynuacja po dwukliku, archiwizacja oraz PL/EN.\n\n## Migracja\n\nTrwały zapis oceny przy cyklu. Uzgodnić z migracją C1.\n\n## Zależności\n\nPo ukończeniu <issue id=\"3bc784ae-a678-4355-9402-7646d7514454\" label=\"JIV-78\" href=\"https://linear.app/jivana/issue/JIV-78/apply-consecutive-failure-and-recovery-rules\" />.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-91",
+            "title": "Add Habit Maintenance Mode"
+          },
+          {
+            "id": "JIV-87",
+            "title": "Verify MVP Upgrade and End-to-End Flows"
+          },
+          {
+            "id": "JIV-82",
+            "title": "Show Habit Calendar and Statistics"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-78",
+            "title": "Apply Consecutive Failure and Recovery Rules"
+          }
+        ],
+        "relatedTo": [
+          {
+            "id": "JIV-57",
+            "title": "Settle Daily and Weekly Habit Periods"
+          }
+        ],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-80/summarize-and-continue-a-completed-habit-cycle"
+    },
+    {
+      "id": "JIV-81",
+      "uuid": "478ac531-973d-4aa7-98e1-5b9163a4193b",
+      "title": "Select Motivation Intensity From Habit Risk",
+      "description": "**MVP v2.3 · Jive Motivation & Animations · P1**\n\n## Cel biznesowy\n\nJive dopasowuje poziom motywacji do ryzyka i postępu użytkownika.\n\n## Zakres implementacji\n\nDodać czystą regułę wyboru CALM, WATCHFUL, PUSHY i ALARM na podstawie wykonania, czasu do końca okresu, wykonalności celu, serii oraz pauzy. Wystawić klucz zdarzenia i intensywność dla katalogu i przypomnień.\n\n## Kryteria akceptacji\n\nWysokie ryzyko podnosi poziom zgodnie z konfiguracją. Osiągnięcie celu wycisza ponaglenia. Pauza, brak nawyku i stan ukrycia mają jawne zachowanie. Ten sam stan daje ten sam wynik.\n\n## Scenariusze testowe\n\nDAILY przed końcem dnia, WEEKLY_TARGET 0/3 w sobotę oraz 3/3 w środę, pauza, zdarzenie sukcesu i brak aktywnego nawyku.\n\n## Migracja\n\nBrak migracji.\n\n## Zależności\n\nPo ukończeniu <issue id=\"d3e9c250-153c-41b3-8c97-1b43db3464da\" label=\"JIV-57\" href=\"https://linear.app/jivana/issue/JIV-57/settle-daily-and-weekly-habit-periods\" />, <issue id=\"6e6e7dfe-407d-430c-8a20-d76d3c000b44\" label=\"JIV-79\" href=\"https://linear.app/jivana/issue/JIV-79/integrate-period-outcomes-with-jive-condition-scoring\" />.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-83",
+            "title": "Add a Localized Jive Message Catalog"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-79",
+            "title": "Integrate Period Outcomes With Jive Condition Scoring"
+          },
+          {
+            "id": "JIV-57",
+            "title": "Settle Daily and Weekly Habit Periods"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-81/select-motivation-intensity-from-habit-risk"
+    },
+    {
+      "id": "JIV-83",
+      "uuid": "ed896c04-35f8-427a-8933-5379fcd9bdeb",
+      "title": "Add a Localized Jive Message Catalog",
+      "description": "**MVP v2.3 · Jive Motivation & Animations · P1**\n\n## Cel biznesowy\n\nKomunikaty Jive’a są spójne, żartobliwe i dostępne offline w PL/EN.\n\n## Zakres implementacji\n\nZbudować lokalny katalog zasobów Androida z mapowaniem zdarzenia i intensywności na komunikat. Uwzględnić sukces, ryzyko, Skip/Pause, ukrycie i powrót. Ustalić domyślny wariant i mechanizm ograniczania powtórzeń.\n\n## Kryteria akceptacji\n\nKażda wspierana para zdarzenie–intensywność ma poprawny komunikat albo jawny fallback. Dymek po czwartej porażce i komunikat powrotu działają bez sieci.\n\n## Scenariusze testowe\n\nPokrycie kluczy i formatowania w PL/EN, przełączenie języka, fallback, brak wstydu w treści porażki i powtórzone wejścia na Home.\n\n## Migracja\n\nBrak migracji.\n\n## Zależności\n\nPo ukończeniu <issue id=\"478ac531-973d-4aa7-98e1-5b9163a4193b\" label=\"JIV-81\" href=\"https://linear.app/jivana/issue/JIV-81/select-motivation-intensity-from-habit-risk\" />.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-85",
+            "title": "Show Active Habit and Cycle Progress on Home"
+          },
+          {
+            "id": "JIV-84",
+            "title": "Schedule Adaptive Habit Reminders"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-81",
+            "title": "Select Motivation Intensity From Habit Risk"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-83/add-a-localized-jive-message-catalog"
+    },
+    {
+      "id": "JIV-84",
+      "uuid": "7c0a2ef0-a8bc-458d-8ded-042738b48dc7",
+      "title": "Schedule Adaptive Habit Reminders",
+      "description": "**MVP v2.3 · Jive Motivation & Animations · P2**\n\n## Cel biznesowy\n\nPrzypomnienia pomagają zdążyć przed końcem okresu i respektują ustawienia użytkownika.\n\n## Zakres implementacji\n\nDodać planowanie lokalnych powiadomień według poziomu ryzyka, z limitem częstotliwości, godzinami ciszy, wyłącznikiem i obsługą uprawnień Android. Przeliczać plan po sukcesie, pauzie, archiwizacji i zmianie strefy.\n\n## Kryteria akceptacji\n\nCzęstotliwość rośnie do ustalonego limitu. Po osiągnięciu celu i podczas pauzy zbędne ponaglenia znikają. Wyłączenie i godziny ciszy są respektowane po restarcie.\n\n## Scenariusze testowe\n\nWielokrotne zaplanowanie, restart urządzenia, zmiana strefy, przejście przez północ, odmowa zgody, zrealizowanie celu przed powiadomieniem, pauza i działanie offline.\n\n## Migracja\n\nTrwale zapisać preferencje i klucz deduplikacji. Migracja Room tylko przy wyborze Room do tego zapisu.\n\n## Zależności\n\nPo ukończeniu <issue id=\"ed896c04-35f8-427a-8933-5379fcd9bdeb\" label=\"JIV-83\" href=\"https://linear.app/jivana/issue/JIV-83/add-a-localized-jive-message-catalog\" />, <issue id=\"cf414235-48f2-48c9-9e70-f67c914e3fd1\" label=\"JIV-59\" href=\"https://linear.app/jivana/issue/JIV-59/pause-and-resume-a-habit-without-rewriting-history\" />.\n\n## Dodatkowa weryfikacja\n\nPrzy ustalaniu planu nie wysyłać ponagleń o realizację okresu po osiągnięciu jego celu. Test cofnięcia udzielonego wcześniej uprawnienia na obu wariantach aplikacji.",
+      "priority": {
+        "value": 3,
+        "name": "Medium"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-87",
+            "title": "Verify MVP Upgrade and End-to-End Flows"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-83",
+            "title": "Add a Localized Jive Message Catalog"
+          },
+          {
+            "id": "JIV-59",
+            "title": "Pause and Resume a Habit Without Rewriting History"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-84/schedule-adaptive-habit-reminders"
+    },
+    {
+      "id": "JIV-94",
+      "uuid": "b6dc4790-3edd-4259-afda-e0ed60a61d57",
+      "title": "Compare Progress Across Users",
+      "description": "**Post-MVP · Post-MVP Backlog · P3**\n\n## Cel biznesowy\n\nUżytkownik może porównać postęp z inną osobą za zgodą obu stron.\n\n## Zakres implementacji\n\nUstalić zakres udostępnianych miar, okresy i reguły porównywalności. Dodać nadawanie i cofanie zgody oraz ekran porównania.\n\n## Kryteria akceptacji\n\nPorównanie wyświetla tylko uzgodniony zakres i jest niedostępne po cofnięciu zgody. Różne częstotliwości mają jawną regułę porównania.\n\n## Scenariusze testowe\n\nZgoda obu stron, cofnięcie, różne harmonogramy, ukryty profil i pusty okres.\n\n## Migracja\n\nUprawnienia i relacje udostępniania po stronie usługi. Ocenić cache lokalny.\n\n## Zależności\n\nPo ukończeniu <issue id=\"30cce90b-f2c4-471b-bc16-cb4b5d537aa1\" label=\"JIV-90\" href=\"https://linear.app/jivana/issue/JIV-90/add-optional-account-and-cloud-sync\" />.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "282a023b-cfcc-45ce-a4d0-5c1af58197ce",
+        "name": "Post-MVP"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [
+          {
+            "id": "JIV-90",
+            "title": "Add Optional Account and Cloud Sync"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-94/compare-progress-across-users"
+    },
+    {
+      "id": "JIV-90",
+      "uuid": "30cce90b-f2c4-471b-bc16-cb4b5d537aa1",
+      "title": "Add Optional Account and Cloud Sync",
+      "description": "**Post-MVP · Post-MVP Backlog · P3**\n\n## Cel biznesowy\n\nUżytkownik może opcjonalnie odtworzyć i synchronizować dane na innych urządzeniach.\n\n## Zakres implementacji\n\nZaprojektować dobrowolne konto i wersjonowany protokół synchronizacji dla nawyków, cykli i historii. Ustalić rozwiązywanie konfliktów, wylogowanie i usuwanie danych serwerowych.\n\n## Kryteria akceptacji\n\nLokalna aplikacja nadal działa bez konta. Ponowienie synchronizacji nie tworzy duplikatów. Odłączenie konta zachowuje przewidziany zakres danych lokalnych.\n\n## Scenariusze testowe\n\nDwa urządzenia, równoległe edycje, przerwane połączenie, pierwsze połączenie istniejących danych, wylogowanie i praca offline.\n\n## Migracja\n\nOcenić dodatkowe metadane synchronizacji oraz migrację bez zmiany identyfikatorów.\n\n## Zależności\n\nPo ukończeniu <issue id=\"87021fc4-69bd-46e4-bfc7-4899a121f32d\" label=\"JIV-87\" href=\"https://linear.app/jivana/issue/JIV-87/verify-mvp-upgrade-and-end-to-end-flows\" />.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "282a023b-cfcc-45ce-a4d0-5c1af58197ce",
+        "name": "Post-MVP"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-94",
+            "title": "Compare Progress Across Users"
+          },
+          {
+            "id": "JIV-93",
+            "title": "Add Anonymous Percentile Rankings"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-87",
+            "title": "Verify MVP Upgrade and End-to-End Flows"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-90/add-optional-account-and-cloud-sync"
+    },
+    {
+      "id": "JIV-93",
+      "uuid": "b91201ea-f969-43a7-a2a6-29cc24219b13",
+      "title": "Add Anonymous Percentile Rankings",
+      "description": "**Post-MVP · Post-MVP Backlog · P3**\n\n## Cel biznesowy\n\nUżytkownik może dobrowolnie zobaczyć anonimowy percentyl dla porównywalnego celu.\n\n## Zakres implementacji\n\nZdefiniować kohorty i porównywalny wskaźnik, minimalną liczebność, zgodę oraz agregację bez prezentowania tożsamości uczestników.\n\n## Kryteria akceptacji\n\nPercentyl pojawia się dla odpowiednio licznej kohorty. Brak zgody lub jej wycofanie wyklucza dane z funkcji zgodnie z przyjętą polityką.\n\n## Scenariusze testowe\n\nMała grupa, różne typy celu, powtórzona agregacja, wycofanie udziału i brak sieci.\n\n## Migracja\n\nNowe dane zgody i agregatów po stronie usługi. Ocenić wyłącznie potrzebny cache lokalny.\n\n## Zależności\n\nPo ukończeniu <issue id=\"30cce90b-f2c4-471b-bc16-cb4b5d537aa1\" label=\"JIV-90\" href=\"https://linear.app/jivana/issue/JIV-90/add-optional-account-and-cloud-sync\" />.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "282a023b-cfcc-45ce-a4d0-5c1af58197ce",
+        "name": "Post-MVP"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [
+          {
+            "id": "JIV-90",
+            "title": "Add Optional Account and Cloud Sync"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-93/add-anonymous-percentile-rankings"
+    },
+    {
+      "id": "JIV-92",
+      "uuid": "ee7a0536-78c8-4473-9d90-eb2c736a85d8",
+      "title": "Add Room Customization",
+      "description": "**Post-MVP · Post-MVP Backlog · P3**\n\n## Cel biznesowy\n\nUżytkownik urządza przestrzeń Jive’a posiadanymi elementami.\n\n## Zakres implementacji\n\nDodać wybór i zapis wyposażenia oraz wyświetlenie aranżacji w interfejsie. Używać ekwipunku sklepu.\n\n## Kryteria akceptacji\n\nWyposażenie można zmienić i odtworzyć offline. Element niedostępny w ekwipunku nie może zostać użyty.\n\n## Scenariusze testowe\n\nZmiana kilku elementów, restart offline, usunięcie elementu z katalogu, domyślna aranżacja i czytelność w obu językach.\n\n## Migracja\n\nTrwały zapis konfiguracji pokoju, z domyślną pustą konfiguracją dla starszych danych.\n\n## Zależności\n\nPo ukończeniu <issue id=\"00163574-2247-46e7-a6d5-05f1b8ea613d\" label=\"JIV-89\" href=\"https://linear.app/jivana/issue/JIV-89/add-a-shop-and-separate-currency-ledger\" />.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "282a023b-cfcc-45ce-a4d0-5c1af58197ce",
+        "name": "Post-MVP"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [
+          {
+            "id": "JIV-89",
+            "title": "Add a Shop and Separate Currency Ledger"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-92/add-room-customization"
+    },
+    {
+      "id": "JIV-89",
+      "uuid": "00163574-2247-46e7-a6d5-05f1b8ea613d",
+      "title": "Add a Shop and Separate Currency Ledger",
+      "description": "**Post-MVP · Post-MVP Backlog · P3**\n\n## Cel biznesowy\n\nUżytkownik może zdobywać walutę i wymieniać ją na przedmioty.\n\n## Zakres implementacji\n\nZdefiniować katalog, osobne saldo i transakcyjny zakup przypisujący przedmiot do ekwipunku. Zaprojektować konfigurowalne źródła waluty i zachowanie offline.\n\n## Kryteria akceptacji\n\nZakup ma jeden skutek, a brak środków nie zmienia salda. Reset punktów cyklu nie dotyka waluty ani posiadanych przedmiotów.\n\n## Scenariusze testowe\n\nWspółbieżny zakup, ponowienie, brak środków, rollback, zakup offline i reset cyklu.\n\n## Migracja\n\nNowe dane katalogu, ekwipunku i waluty. Nie zmieniać historii wykonania.\n\n## Zależności\n\nPo ukończeniu <issue id=\"87021fc4-69bd-46e4-bfc7-4899a121f32d\" label=\"JIV-87\" href=\"https://linear.app/jivana/issue/JIV-87/verify-mvp-upgrade-and-end-to-end-flows\" />, <issue id=\"76449dcf-667b-44a2-87ca-02ce9e040f5d\" label=\"JIV-76\" href=\"https://linear.app/jivana/issue/JIV-76/add-an-isolated-cycle-points-ledger\" />.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "282a023b-cfcc-45ce-a4d0-5c1af58197ce",
+        "name": "Post-MVP"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-92",
+            "title": "Add Room Customization"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-87",
+            "title": "Verify MVP Upgrade and End-to-End Flows"
+          },
+          {
+            "id": "JIV-76",
+            "title": "Add an Isolated Cycle Points Ledger"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-89/add-a-shop-and-separate-currency-ledger"
+    },
+    {
+      "id": "JIV-88",
+      "uuid": "973087bc-36fe-4b34-b675-bb30017561ec",
+      "title": "Support Multiple Active Habits",
+      "description": "**Post-MVP · Post-MVP Backlog · P3**\n\n## Cel biznesowy\n\nUżytkownik prowadzi kilka nawyków równolegle.\n\n## Zakres implementacji\n\nRozszerzyć regułę aktywności, wybór na Home, rozliczenia oraz przypomnienia o wiele identyfikatorów. Ustalić sposób prezentacji kondycji Jive’a przy kilku aktywnych cyklach.\n\n## Kryteria akceptacji\n\nDwa aktywne nawyki mają niezależne okresy, cykle i wyniki. Zmiana lub archiwizacja jednego nie zmienia drugiego.\n\n## Scenariusze testowe\n\nDwa harmonogramy, równoległe wykonanie, archiwizacja, aktualizacja z jednym aktywnym nawykiem i deduplikacja powiadomień.\n\n## Migracja\n\nModel MVP już obsługuje wiele rekordów. Ocenić wyłącznie nowe preferencje lub odczyty.\n\n## Zależności\n\nPo ukończeniu <issue id=\"87021fc4-69bd-46e4-bfc7-4899a121f32d\" label=\"JIV-87\" href=\"https://linear.app/jivana/issue/JIV-87/verify-mvp-upgrade-and-end-to-end-flows\" />, <issue id=\"775bece1-2fab-4908-9f5b-a9be1b619734\" label=\"JIV-52\" href=\"https://linear.app/jivana/issue/JIV-52/enforce-single-active-habit-and-support-archiving\" />.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "282a023b-cfcc-45ce-a4d0-5c1af58197ce",
+        "name": "Post-MVP"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-91",
+            "title": "Add Habit Maintenance Mode"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-87",
+            "title": "Verify MVP Upgrade and End-to-End Flows"
+          },
+          {
+            "id": "JIV-52",
+            "title": "Enforce Single Active Habit and Support Archiving"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-88/support-multiple-active-habits"
+    },
+    {
+      "id": "JIV-53",
+      "uuid": "90cf1f30-1d6c-4bae-837b-f2a613bbabc3",
+      "title": "Gate Free Ads With Premium Entitlement",
+      "description": "**MVP v2.3 · Monetization & Quality · P1**\n\n## Cel biznesowy\n\nDarmowa wersja wyświetla reklamy, a Premium usuwa je ze wszystkich ekranów.\n\n## Zakres implementacji\n\nDodać miejsca reklam i sterować inicjalizacją oraz widocznością reklam na podstawie uprawnienia z Google Play. W DEV używać konfiguracji testowej. Ustalić konfigurację zgody i wymagania Play dla wybranej integracji przy wdrożeniu.\n\n## Kryteria akceptacji\n\nReklamy pojawiają się w Free zgodnie z regułą zgody. Po aktywacji Premium reklamy znikają w bieżącej sesji. Brak sieci, brak reklamy lub odmowa zgody nie blokuje lokalnego korzystania.\n\n## Scenariusze testowe\n\nFree i Premium w DEV/PROD, zakup podczas sesji, wygaśnięcie, błąd ładowania, praca offline i brak migotania reklamy przy odtwarzaniu Premium.\n\n## Migracja\n\nBrak migracji Room.\n\n## Zależności\n\nPo ukończeniu <issue id=\"27f858dd-750a-45b5-95e5-247bb9abfade\" label=\"JIV-51\" href=\"https://linear.app/jivana/issue/JIV-51/add-google-play-premium-entitlement\" />.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-87",
+            "title": "Verify MVP Upgrade and End-to-End Flows"
+          }
+        ],
+        "blockedBy": [
+          {
+            "id": "JIV-51",
+            "title": "Add Google Play Premium Entitlement"
+          }
+        ],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-53/gate-free-ads-with-premium-entitlement"
+    },
+    {
+      "id": "JIV-51",
+      "uuid": "27f858dd-750a-45b5-95e5-247bb9abfade",
+      "title": "Add Google Play Premium Entitlement",
+      "description": "**MVP v2.3 · Monetization & Quality · P1**\n\n## Cel biznesowy\n\nUmożliwić zakup Premium bez zakładania konta Jivana, z zachowaniem lokalnej pracy aplikacji.\n\n## Zakres implementacji\n\nDodać ekran oferty i warstwę Google Play Billing dla planu miesięcznego i rocznego. Wczytywać ceny i waluty z Google Play, z orientacyjnymi cenami w Polsce 9,99 PLN i 99,99 PLN. Zdefiniować źródło i politykę ważności uprawnienia offline, odświeżanie zakupu, obsługę oczekującej płatności, weryfikację i potwierdzanie zakupów. Sprawdzić wymagania Play obowiązujące przy wdrożeniu i udokumentować model weryfikacji.\n\n## Kryteria akceptacji\n\n* Zakup i odzyskanie uprawnienia działają dla obu planów na koncie Google Play bez logowania do Jivana.\n* Uprawnienie pojawia się po zweryfikowanym zakupie. Stan oczekujący, utrata ważności i błąd są obsłużone zgodnie z przyjętą polityką.\n* Free i lokalna historia są dostępne przy braku sieci. Interfejs wyświetla ceny dla bieżącego kraju i komunikaty PL/EN.\n\n## Scenariusze testowe\n\nZakup, płatność oczekująca, anulowanie z końcem okresu, wygaśnięcie, wstrzymanie, przywrócenie po reinstalacji, ponowne uruchomienie offline, ponowienie po zerwaniu połączenia i dwie waluty.\n\n## Migracja\n\nBrak migracji historii Room. Ustalić bezpieczny zapis lokalnego stanu uprawnienia.\n\n## Zależności\n\nBrak blokad w backlogu MVP. Wdrożenie wymaga konfiguracji produktów i testów w Play Console.\n\n[Dokumentacja integracji Google Play Billing](<https://developer.android.com/google/play/billing/integrate>)",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Backlog",
+      "statusType": "backlog",
+      "projectMilestone": {
+        "id": "87a9fe56-4d4f-4f9c-a760-493a183ae074",
+        "name": "MVP v2.3"
+      },
+      "labels": [
+        "Feature"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [
+          {
+            "id": "JIV-53",
+            "title": "Gate Free Ads With Premium Entitlement"
+          }
+        ],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-51/add-google-play-premium-entitlement"
+    },
+    {
+      "id": "JIV-20",
+      "uuid": "9535cd20-3caa-4b30-ac3c-344805cb3146",
+      "title": "Configure Firebase Crashlytics",
+      "description": "## Description\n\nConfigure Firebase Crashlytics for the Jivana Android application.\n\nThe goal of this task is to prepare the project for automatic crash reporting and future production stability monitoring.\n\nThe implementation should follow the architecture, security, and environment separation rules defined in `AGENTS.md`.\n\nThe task should include:\n\n* adding the required Firebase Crashlytics dependency,\n* configuring the Firebase Crashlytics Gradle plugin,\n* ensuring Crashlytics is connected to the existing Firebase project configuration,\n* verifying that crash reporting initializes correctly,\n* ensuring DEV and PROD behavior is clearly defined,\n* preparing the project for future non-fatal error reporting,\n* verifying that the project builds successfully after the configuration.\n\nDo not add feature-specific crash logging as part of this task.\n\nDo not add additional Firebase products.\n\nDo not log sensitive or personally identifiable information.\n\n### Environment behavior\n\nPrefer production crash reporting to remain clean and meaningful.\n\nDefine how Crashlytics should behave for DEV builds.\n\nRecommended approach:\n\n* PROD: Crashlytics enabled,\n* DEV: Crashlytics disabled by default or clearly separated from PROD reporting.\n\nDocument the selected approach.\n\n### Error reporting\n\nThe project should be ready to support future reporting of:\n\n* fatal crashes,\n* non-fatal exceptions,\n* diagnostic keys,\n* breadcrumbs or logs where appropriate.\n\nDo not introduce broad exception handling only for the purpose of sending errors to Crashlytics.\n\nApplication error handling should remain explicit and meaningful.\n\n### Security and privacy\n\nNever include in Crashlytics reports:\n\n* passwords,\n* access tokens,\n* API keys,\n* authentication credentials,\n* personal health information,\n* sensitive user-entered content,\n* other personally identifiable information unless explicitly justified and compliant with project privacy requirements.\n\n## Acceptance Criteria\n\n* Firebase Crashlytics dependency is configured.\n* Firebase Crashlytics Gradle plugin is configured.\n* Crashlytics integrates with the existing Firebase configuration.\n* The application builds successfully with Crashlytics enabled.\n* PROD crash reporting behavior is configured.\n* DEV crash reporting behavior is explicitly defined.\n* DEV data does not unintentionally contaminate production crash reporting.\n* The project is ready for future non-fatal exception reporting.\n* No feature-specific crash reporting is introduced.\n* No additional Firebase products are added.\n* No sensitive or personally identifiable information is intentionally logged.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "8d77602d-488c-462a-89a6-e975d9adbb6f",
+          "title": "Configure Firebase Crashlytics",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/15"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-20/configure-firebase-crashlytics"
+    },
+    {
+      "id": "JIV-19",
+      "uuid": "ff2d776c-57da-4c3d-b1dc-706b3a7aefe2",
+      "title": "Configure Firebase Analytics",
+      "description": "## Description\n\nConfigure Firebase Analytics for the Jivana Android application.\n\nThe goal of this task is to prepare the project for collecting product usage analytics and future user behavior events.\n\nThe implementation should follow the architecture, security, and analytics rules defined in `AGENTS.md` and `docs/analytics.md`.\n\nThe task should include:\n\n* creating or connecting the Jivana Android application to Firebase,\n* adding the required Firebase configuration to the Android project,\n* adding Firebase Analytics dependencies,\n* configuring the Google Services Gradle plugin,\n* verifying that Firebase Analytics initializes correctly,\n* ensuring DEV and PROD builds are clearly separated where appropriate,\n* preparing a centralized analytics abstraction that can be used by future features,\n* verifying that the project builds successfully after Firebase Analytics configuration.\n\nDo not add feature-specific analytics events as part of this task.\n\nDo not add Crashlytics as part of this task.\n\nDo not add authentication, Firestore, Remote Config, Cloud Messaging, or other Firebase products unless explicitly required.\n\nDo not log sensitive or personally identifiable information.\n\n### Analytics architecture\n\nAvoid calling Firebase Analytics directly from Composable functions.\n\nPrepare the project so future analytics events can be emitted through a centralized analytics interface or service.\n\nThe implementation should make it possible to replace or extend the analytics provider later without coupling feature code directly to Firebase APIs.\n\nDo not over-engineer this abstraction.\n\n### Environment separation\n\nEnsure that development analytics do not contaminate production analytics where reasonably possible.\n\nIf separate Firebase applications are used for DEV and PROD, document the configuration clearly.\n\nDo not commit private credentials or unrelated secrets to the repository.\n\n## Acceptance Criteria\n\n* Firebase is correctly connected to the Android project.\n* Firebase Analytics dependency is configured.\n* Google Services Gradle plugin is configured.\n* Firebase Analytics initializes successfully.\n* The project builds successfully with Firebase Analytics enabled.\n* Analytics access is centralized and not called directly from Composable functions.\n* The implementation supports future custom analytics events.\n* DEV and PROD analytics separation is considered and documented.\n* No feature-specific analytics events are implemented.\n* No Crashlytics configuration is added.\n* No additional Firebase products are introduced.\n* No sensitive or personally identifiable information is logged.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 4,
+        "name": "Low"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "b4c274e7-0c9f-4fe0-8bcf-4eccb283202d",
+          "title": "Configure Firebase Analytics",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/14"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-19/configure-firebase-analytics"
+    },
+    {
+      "id": "JIV-18",
+      "uuid": "c623abd9-4d22-483e-94f5-29cf2f497a08",
+      "title": "Create base Material 3 theme",
+      "description": "## Description\n\nCreate the base Material 3 theme for the Jivana Android application.\n\nThe goal of this task is to establish a consistent visual foundation that can be reused by all future Compose screens and components.\n\nThe implementation should follow the architecture and UI rules defined in `AGENTS.md`.\n\nUse Jetpack Compose Material 3 as the foundation.\n\nThe theme should provide a centralized structure for:\n\n* colors,\n* typography,\n* shapes,\n* light and dark color schemes if supported by the current project,\n* common visual values used across the application.\n\nThe initial theme should remain simple and easy to evolve once the final Jivana visual identity is designed.\n\nDo not create a large custom design system at this stage.\n\n### Theme structure\n\nUse or adapt the existing Compose theme package and keep theme-related definitions centralized.\n\nThe structure may include:\n\n* `Color.kt`\n* `Theme.kt`\n* `Type.kt`\n* `Shape.kt` if custom shapes are needed.\n\nDo not create files that do not provide actual value.\n\n### Colors\n\nDefine application colors centrally through the Material 3 color scheme.\n\nDo not hardcode arbitrary colors directly inside individual screens or components.\n\nThe initial palette should support the intended Jivana direction:\n\n* calm,\n* friendly,\n* modern,\n* health-oriented,\n* positive,\n* not overly clinical,\n* not strongly associated with dieting or weight-loss products.\n\nDo not attempt to finalize the full brand identity as part of this task.\n\n### Typography\n\nConfigure Material 3 typography centrally.\n\nUse readable typography suitable for a consumer mobile application.\n\nAvoid feature-specific typography definitions.\n\n### Shapes\n\nUse Material 3 shapes as the default.\n\nOnly introduce custom shape definitions when they are actually needed.\n\n### Dynamic colors\n\nIf the existing Android Studio template enables Material You dynamic colors, make an explicit decision about whether Jivana should use them.\n\nPrefer a consistent Jivana brand identity over device-dependent dynamic colors if dynamic colors would significantly change the intended appearance.\n\nDocument the chosen approach in the implementation summary.\n\n### Theme usage\n\nEnsure the application entry point uses the Jivana theme.\n\nFuture screens should be able to use standard Material 3 values such as:\n\n`MaterialTheme.colorScheme`\n\n`MaterialTheme.typography`\n\n`MaterialTheme.shapes`\n\ninstead of defining visual styling independently.\n\n## Acceptance Criteria\n\n* A centralized Jivana Material 3 theme exists.\n* Application colors are defined through the theme.\n* Typography is defined centrally.\n* Material 3 shapes are available through the theme.\n* The application entry point uses the Jivana theme.\n* Arbitrary colors are not hardcoded in application screens.\n* The theme provides a foundation for future Jivana branding.\n* Dynamic color behavior is explicitly decided and documented.\n* No unnecessary custom design system is introduced.\n* No feature-specific UI is implemented.\n* No business logic is introduced.\n* The application builds successfully after the changes.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 3,
+        "name": "Medium"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "0f79ef10-0705-415b-8cf5-8579b0944b1d",
+          "title": "Create base Material 3 theme",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/13"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-18/create-base-material-3-theme"
+    },
+    {
+      "id": "JIV-17",
+      "uuid": "e3df329c-d02d-4f4f-ad9e-1ca48f6ac7e9",
+      "title": "Configure app localization foundation",
+      "description": "## Description\n\nConfigure the localization foundation for the Jivana Android application.\n\nThe goal of this task is to prepare the project for supporting multiple languages from the beginning and to ensure that all future user-visible text is managed through Android string resources.\n\nThe implementation should follow the architecture and localization rules defined in `AGENTS.md`.\n\nThe initial localization setup should support:\n\n* English,\n* Polish.\n\nThe task should include:\n\n* verifying the existing `strings.xml` structure,\n* creating the required resource directories for English and Polish,\n* defining a clear convention for string resource naming,\n* moving any existing user-visible hardcoded text into string resources where applicable,\n* ensuring Compose screens use string resources rather than hardcoded text,\n* preparing the project for future language-specific translations,\n* verifying that the application builds successfully with both language resources present.\n\nRecommended structure:\n\n`res/values/strings.xml`\n\nfor the default language,\n\nand:\n\n`res/values-pl/strings.xml`\n\nfor Polish.\n\nUse English as the default application resource language unless the project configuration already defines a different agreed approach.\n\nDo not implement an in-app language selector as part of this task.\n\nDo not introduce locale-switching business logic or persistence of language preferences yet.\n\nDo not add translations for features that do not exist.\n\n## Acceptance Criteria\n\n* English string resources are configured.\n* Polish string resources are configured.\n* The project uses `strings.xml` for user-visible text.\n* Existing relevant hardcoded user-visible text is moved to string resources.\n* Compose UI uses string resources instead of hardcoded text where applicable.\n* String resource names follow a consistent naming convention.\n* The project is ready for future addition of more languages.\n* No in-app language selector is implemented.\n* No language preference persistence is introduced.\n* No unrelated application functionality is changed.\n* The project builds successfully after the localization setup.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 3,
+        "name": "Medium"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "bd887f61-dc2c-432d-a22d-68edda7e4435",
+          "title": "Configure app localization foundation",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/12"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-17/configure-app-localization-foundation"
+    },
+    {
+      "id": "JIV-16",
+      "uuid": "b04e6918-94f1-4ca3-8ce8-0e0b766d00b5",
+      "title": "Configure Compose UI testing foundation",
+      "description": "## Description\n\nConfigure the Compose UI testing foundation for the Jivana Android project.\n\nThe goal of this task is to prepare a reliable instrumentation testing setup for important user journeys implemented with Jetpack Compose.\n\nThe implementation should follow the testing and architecture rules defined in `AGENTS.md`.\n\nThe task should include:\n\n* verifying and configuring the required Compose UI testing dependencies,\n* configuring Android instrumentation tests under `src/androidTest`,\n* ensuring the correct Android test runner is configured,\n* preparing the project for testing Compose screens and navigation,\n* adding a small example Compose UI test to verify that the test environment works correctly,\n* ensuring UI tests can be executed on an emulator or connected Android device,\n* keeping the test setup compatible with future Hilt-based UI tests.\n\nThe testing foundation should support future scenarios such as:\n\n* onboarding flow,\n* avatar selection,\n* habit selection,\n* daily check-in,\n* navigation,\n* progress screen,\n* settings.\n\nTests should focus on user-visible behavior rather than internal Compose implementation details.\n\nDo not implement Jivana feature screens or business logic as part of this task.\n\nDo not introduce unnecessary UI testing frameworks if Compose UI Test APIs are sufficient.\n\n## Acceptance Criteria\n\n* Compose UI testing dependencies are correctly configured.\n* Instrumentation tests are configured under `src/androidTest`.\n* The Android instrumentation test runner is configured correctly.\n* The project is ready to execute Compose UI tests on an emulator or connected device.\n* At least one simple Compose UI test verifies that the test setup works.\n* The test setup is compatible with future navigation testing.\n* The test setup does not block future Hilt-based instrumentation tests.\n* Tests focus on user-visible behavior.\n* No application business logic is introduced.\n* No unnecessary UI testing frameworks are added.\n* The project builds successfully after the changes.\n* Existing unit tests continue to pass.",
+      "priority": {
+        "value": 3,
+        "name": "Medium"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "0757255a-3a19-4776-8a63-f3bccf7865b5",
+          "title": "Configure Compose UI testing foundation",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/11"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-16/configure-compose-ui-testing-foundation"
+    },
+    {
+      "id": "JIV-15",
+      "uuid": "ffbd88ab-de1c-4018-bef5-fa75e8dd9b72",
+      "title": "Configure unit testing foundation",
+      "description": "## Description\n\nConfigure the unit testing foundation for the Jivana Android project.\n\nThe goal of this task is to prepare a consistent and maintainable unit testing setup for business logic, ViewModels, repositories, and future use cases.\n\nThe implementation should follow the testing and architecture rules defined in `AGENTS.md`.\n\nThe task should include:\n\n* verifying and configuring the required JUnit dependencies,\n* preparing support for testing Kotlin coroutines,\n* preparing support for testing `Flow` and `StateFlow`,\n* establishing the base unit test package structure,\n* adding a small example unit test to verify that the test setup works correctly,\n* ensuring unit tests can be executed through Gradle,\n* ensuring the current project passes all configured unit tests.\n\nThe test foundation should support future testing of:\n\n* avatar state calculation,\n* consistency calculation,\n* daily check-in logic,\n* habit trends,\n* achievements,\n* ViewModel state changes,\n* repository behavior.\n\nDo not implement actual Jivana business logic as part of this task.\n\nDo not add large mocking frameworks or multiple overlapping testing libraries unless they are clearly required.\n\nPrefer lightweight, well-supported Kotlin testing tools.\n\n## Acceptance Criteria\n\n* JUnit is correctly configured for local unit tests.\n* Coroutine testing support is configured.\n* The project is ready to test `Flow` and `StateFlow`.\n* A clear unit test package structure exists under `src/test`.\n* At least one simple unit test verifies that the test environment is working.\n* Unit tests can be executed using the Gradle Wrapper.\n* All current unit tests pass.\n* No application business logic is introduced.\n* No unnecessary or overlapping testing libraries are added.\n* The project still builds successfully after the changes.\n* Existing checks continue to pass.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "233cb153-c3ab-4059-a36d-517e8106fd1a",
+          "title": "Configure unit testing foundation",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/10"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-15/configure-unit-testing-foundation"
+    },
+    {
+      "id": "JIV-14",
+      "uuid": "daa59fee-41e8-4823-b553-0a6a932c269a",
+      "title": "Create project documentation structure",
+      "description": "## Description\n\nCreate the initial documentation structure for the Jivana project.\n\nThe goal of this task is to establish a centralized location for product, architecture, business logic, gamification, avatar system, and analytics documentation.\n\nAll project documentation should be stored under the `/docs` directory in the repository.\n\nCreate the following initial documentation files:\n\n* `docs/product.md`\n* `docs/architecture.md`\n* `docs/habits.md`\n* `docs/avatar-system.md`\n* `docs/gamification.md`\n* `docs/analytics.md`\n\nEach document should contain a clear title, purpose, and initial structure for future documentation.\n\nDo not invent detailed product requirements that have not yet been agreed upon.\n\nDocument only decisions that are already established in the project context or `AGENTS.md`.\n\n### `product.md`\n\nShould provide a high-level description of:\n\n* what Jivana is,\n* the problem it aims to solve,\n* target product direction,\n* core product principles,\n* initial MVP scope,\n* explicitly excluded MVP functionality.\n\n### `architecture.md`\n\nShould document:\n\n* technology stack,\n* MVVM + Repository + Use Cases architecture,\n* package structure,\n* responsibilities of `data`, `domain`, and `ui`,\n* dependency injection approach,\n* persistence approach,\n* navigation approach,\n* testing strategy.\n\nAvoid duplicating the entire `AGENTS.md`. This document should explain the architecture rather than define Codex behavior.\n\n### `habits.md`\n\nShould provide a place to document:\n\n* supported habit types,\n* habit configuration,\n* habit completion rules,\n* daily check-in behavior,\n* consistency calculation,\n* future habit-related business rules.\n\nDo not define final habit rules unless they have already been agreed upon.\n\n### `avatar-system.md`\n\nShould document the core avatar concept:\n\n* the avatar represents the user's lifestyle,\n* the avatar is not a virtual pet,\n* avatar changes are based on behavioral trends,\n* individual mistakes should not cause immediate major changes,\n* potential dimensions such as energy, fitness, nutrition, sleep, and mood,\n* future visual states and environmental changes.\n\nDo not define final calculation formulas as part of this task.\n\n### `gamification.md`\n\nShould provide a place to document:\n\n* consistency-based motivation,\n* achievements,\n* progression,\n* rewards,\n* environmental changes,\n* future retention mechanics.\n\nDocument the principle that gamification should encourage users rather than punish them.\n\n### `analytics.md`\n\nShould provide a structure for future analytics documentation, including:\n\n* analytics goals,\n* event naming conventions,\n* onboarding events,\n* habit events,\n* daily check-in events,\n* avatar/progress events,\n* retention metrics.\n\nDo not configure Firebase Analytics or implement analytics events as part of this task.\n\n## Acceptance Criteria\n\n* A `/docs` directory exists in the repository.\n* `product.md` exists.\n* `architecture.md` exists.\n* `habits.md` exists.\n* `avatar-system.md` exists.\n* `gamification.md` exists.\n* `analytics.md` exists.\n* Each document has a clear title and purpose.\n* Existing agreed project decisions are documented where appropriate.\n* Unconfirmed product behavior is not presented as a final requirement.\n* Documentation does not unnecessarily duplicate `AGENTS.md`.\n* No application code is modified as part of this task.\n* No new dependencies are introduced.",
+      "priority": {
+        "value": 3,
+        "name": "Medium"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "3e096458-d34e-4a85-af5c-6de01b9d90fd",
+          "title": "Create project documentation structure",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/9"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-14/create-project-documentation-structure"
+    },
+    {
+      "id": "JIV-13",
+      "uuid": "5980dd4a-93dd-4542-93fd-55f5d4fc9277",
+      "title": "Configure branch workflow",
+      "description": "## Description\n\nConfigure and document the Git branch workflow for the Jivana project.\n\nThe goal is to establish a simple and consistent development workflow based on the following long-lived branches:\n\n* `master` — stable production-ready code,\n* `develop` — active development and integration branch.\n\nFeature development should be performed on dedicated branches created from `develop`.\n\nExample:\n\n`feature/JIV-12-avatar-selection`\n\nThe expected workflow is:\n\n`develop`\n→ `feature/JIV-XX-feature-name`\n→ Pull Request\n→ `develop`\n→ validation/testing\n→ Pull Request\n→ `master`\n\nDirect feature development on `master` should be avoided.\n\n### Branch conventions\n\nUse the following prefixes where appropriate:\n\n* `feature/` — new functionality,\n* `bugfix/` — bug fixes,\n* `chore/` — technical or maintenance work.\n\nInclude the Linear issue identifier in branch names whenever the work is associated with a Linear issue.\n\nExamples:\n\n`feature/JIV-12-avatar-selection`\n\n`feature/JIV-18-daily-checkin`\n\n`bugfix/JIV-34-checkin-state`\n\n`chore/JIV-8-github-actions`\n\n### Master branch\n\n`master` represents stable, production-ready code.\n\nChanges should normally reach `master` through Pull Requests from `develop`.\n\nDirect pushes to `master` should be restricted.\n\nThe branch should be protected against accidental deletion and force pushes.\n\n### Develop branch\n\n`develop` is the primary integration branch for ongoing development.\n\nFeature and bugfix branches should normally be created from `develop` and merged back into `develop` through Pull Requests.\n\n### Pull Requests\n\nPull Requests should:\n\n* reference the related Linear issue when applicable,\n* contain a clear description of the change,\n* remain focused on one logical task,\n* pass required CI checks before merge,\n* avoid unrelated changes.\n\n## Acceptance Criteria\n\n* `master` is used as the stable production branch.\n* `develop` is used as the primary development branch.\n* Feature branches are created from `develop`.\n* Feature branches are merged back into `develop` through Pull Requests.\n* Production-ready changes are merged from `develop` into `master` through Pull Requests.\n* Direct pushes to `master` are restricted.\n* Force pushes to `master` are blocked.\n* Deletion of `master` is restricted.\n* Branch naming conventions are documented.\n* Linear issue identifiers are included in branch names when applicable.\n* CI checks are required before merging where configured.\n* `AGENTS.md` is updated to reference `master` instead of `main`.\n* GitHub Actions configuration uses `master` instead of `main` where applicable.",
+      "priority": {
+        "value": 3,
+        "name": "Medium"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "37fd043c-797e-4b49-bf34-0e15c50e1d49",
+          "title": "JIV-13-Configure-branch-workflow",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/8"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-13/configure-branch-workflow"
+    },
+    {
+      "id": "JIV-12",
+      "uuid": "57517205-5c34-4c67-ba16-4ed60b060d0a",
+      "title": "Configure GitHub Actions CI",
+      "description": "## Description\n\nConfigure GitHub Actions continuous integration for the Jivana Android project.\n\nThe goal of this task is to automatically validate changes before they are merged into the main development branches.\n\nThe implementation should follow the project rules defined in `AGENTS.md`.\n\nThe CI workflow should run for Pull Requests targeting:\n\n* `develop`\n* `main`\n\nThe workflow should include:\n\n* checking out the repository,\n* setting up the required Java version,\n* configuring Gradle caching,\n* running the project build,\n* running unit tests,\n* running Android Lint,\n* running the configured code quality checks,\n* failing the workflow when any required check fails.\n\nThe workflow should use Gradle Wrapper commands from the repository.\n\nAvoid duplicating unnecessary work across multiple jobs unless parallelization provides a clear benefit.\n\nDo not add deployment, signing, Google Play publishing, Firebase deployment, or release automation as part of this task.\n\nDo not add secrets unless they are strictly required for CI validation.\n\n## Acceptance Criteria\n\n* A GitHub Actions workflow exists under `.github/workflows/`.\n* The workflow runs automatically for Pull Requests targeting `develop`.\n* The workflow runs automatically for Pull Requests targeting `main`.\n* The workflow uses the repository Gradle Wrapper.\n* The required Java environment is configured.\n* Gradle dependencies are cached where appropriate.\n* The Android project build is executed.\n* Unit tests are executed.\n* Android Lint is executed.\n* Configured code quality checks are executed.\n* The workflow fails when any required validation step fails.\n* No deployment or release automation is introduced.\n* No application signing credentials are added.\n* No production secrets are added to the repository.\n* The workflow completes successfully for the current codebase.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "a7f28f1d-90b6-4336-9815-4c4f4027fecf",
+          "title": "Jiv 12 configure GitHub actions ci",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/7"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-12/configure-github-actions-ci"
+    },
+    {
+      "id": "JIV-11",
+      "uuid": "1ddd0755-aa31-4611-9150-be9bc767a235",
+      "title": "Configure code quality checks",
+      "description": "## Description\n\nConfigure automated code quality checks for the Jivana Android project.\n\nThe goal of this task is to establish a basic quality gate that can be executed locally and later integrated into GitHub Actions.\n\nThe implementation should follow the rules defined in `AGENTS.md` and should remain lightweight for the MVP stage.\n\nThe task should include:\n\n* configuring Android Lint,\n* ensuring Kotlin compiler warnings are visible and not silently ignored,\n* configuring a consistent code formatting or static analysis approach if appropriate for the current project setup,\n* exposing Gradle tasks that can be used locally and in CI,\n* verifying that quality checks run successfully on the current codebase,\n* fixing only issues required to make the checks pass.\n\nDo not introduce heavy or overlapping quality tools without a clear reason.\n\nIf an additional static analysis tool is added, prefer one well-supported Kotlin solution rather than multiple tools that duplicate responsibilities.\n\nDo not perform broad refactoring as part of this task.\n\n## Acceptance Criteria\n\n* Android Lint is configured and can be executed successfully.\n* Kotlin compiler warnings are visible during builds.\n* A consistent approach to code quality checks is established.\n* Quality checks can be executed through Gradle.\n* The current codebase passes the configured checks.\n* No unrelated refactoring is introduced.\n* No feature behavior is changed.\n* No unnecessary overlapping static analysis tools are added.\n* The project still builds successfully after the configuration.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 3,
+        "name": "Medium"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "121a0f38-2a18-4cae-83ec-1af9b9bf048b",
+          "title": "Configure code quality checks",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/6"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-11/configure-code-quality-checks"
+    },
+    {
+      "id": "JIV-10",
+      "uuid": "1ec456f4-49be-448b-9a65-df3adf737c6b",
+      "title": "Configure DEV and PROD build variants",
+      "description": "## Description\n\nConfigure separate DEV and PROD build variants for the Jivana Android application.\n\nThe goal of this task is to provide clear separation between development and production builds while keeping the project simple and maintainable.\n\nThe implementation should follow the architecture and rules defined in `AGENTS.md`.\n\nThe task should include:\n\n* configuring separate DEV and PROD variants using the existing Gradle setup,\n* ensuring the DEV application can be installed alongside the PROD application,\n* adding an application ID suffix for DEV,\n* providing a clearly distinguishable application name for the DEV build,\n* keeping the production application ID unchanged,\n* preparing the structure for future environment-specific configuration,\n* ensuring both variants build successfully.\n\nRecommended behavior:\n\n* PROD application name: `Jivana`\n* DEV application name: `Jivana DEV`\n* PROD application ID: current production application ID\n* DEV application ID: production application ID with `.dev` suffix\n\nExample:\n\n`com.jivana.app`\n\nand:\n\n`com.jivana.app.dev`\n\nDo not add Firebase configuration, API endpoints, secrets, backend URLs, or environment-specific business logic as part of this task.\n\nDo not create additional TEST or STAGING variants unless explicitly requested.\n\n## Acceptance Criteria\n\n* Separate DEV and PROD build variants are configured.\n* DEV and PROD use different application IDs.\n* DEV uses the `.dev` application ID suffix.\n* The DEV application is displayed as `Jivana DEV`.\n* The PROD application is displayed as `Jivana`.\n* DEV and PROD can be installed on the same Android device at the same time.\n* Production configuration remains unchanged unless required for variant setup.\n* The structure allows future environment-specific configuration.\n* No secrets or API credentials are added.\n* No backend configuration is introduced.\n* No business logic is changed.\n* Both DEV and PROD variants build successfully.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 3,
+        "name": "Medium"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "326d4a06-dbc2-4a3a-bdfd-1fb5160cddf3",
+          "title": "Configure DEV and PROD build variants",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/5"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-10/configure-dev-and-prod-build-variants"
+    },
+    {
+      "id": "JIV-9",
+      "uuid": "e63f809f-8214-476e-9623-8f4b9b8f0737",
+      "title": "Configure Navigation Compose",
+      "description": "## Description\n\nConfigure Jetpack Navigation Compose for the Jivana Android application.\n\nThe goal of this task is to prepare a centralized and maintainable navigation foundation that can be used by future screens and features.\n\nThe implementation should follow the architecture and rules defined in `AGENTS.md`.\n\nThe task should include:\n\n* adding the required Navigation Compose dependency if it is not already present,\n* creating a centralized navigation package,\n* creating the base application navigation host,\n* defining a centralized route/destination structure,\n* wiring the navigation host into the application entry point,\n* preparing the project so future screens can be added without scattering raw route strings across the codebase,\n* verifying that the application builds successfully after the changes.\n\nThe initial navigation structure may include placeholder destination definitions for planned areas such as:\n\n* onboarding,\n* home,\n* habits,\n* daily check-in,\n* avatar,\n* progress,\n* settings.\n\nDo not implement the actual feature screens as part of this task.\n\nAvoid creating unnecessary placeholder Composables unless they are technically required to verify that navigation is configured correctly.\n\n## Acceptance Criteria\n\n* Navigation Compose dependency is configured.\n* A dedicated `navigation` package exists.\n* The application has a centralized navigation host.\n* Route or destination definitions are centralized.\n* Raw route strings are not scattered across the application.\n* The navigation host is connected to the application entry point.\n* The structure supports adding future feature screens.\n* No business logic is introduced.\n* No feature-specific screen implementation is added.\n* No unnecessary placeholder UI is created.\n* The project builds successfully after the changes.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "30ca974c-d407-4016-b005-acb6a4f99cbb",
+          "title": "Configure Navigation Compose",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/4"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-9/configure-navigation-compose"
+    },
+    {
+      "id": "JIV-21",
+      "uuid": "07f81919-ebf9-4185-8f2f-f3a7a59daf42",
+      "title": "Update compileSdk to satisfy AndroidX requirements",
+      "description": "## Problem\n\nThe project currently uses `compileSdk 36.1`, while some AndroidX dependencies require `compileSdk 37+`.\n\nBecause of this mismatch, the standard Gradle build fails during Android dependency metadata verification.\n\n## Goal\n\nUpdate the Android project configuration so that the project uses a `compileSdk` version compatible with the currently used AndroidX dependencies.\n\n## Scope\n\n* Review the current Android SDK configuration.\n* Update `compileSdk` to the required supported version.\n* Do not change `minSdk` unless required.\n* Do not change `targetSdk` unless there is a clear technical reason to do so.\n* Do not update unrelated dependencies.\n* Verify that the change does not introduce compatibility issues.\n\n## Acceptance Criteria\n\n* Standard Gradle build passes without bypassing AndroidX metadata checks.\n* Debug APK builds successfully.\n* Unit tests pass.\n* Lint passes.\n* Existing application functionality is unaffected.\n* No workaround for `AarMetadata` verification is required.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "c8486fdc-2d3b-4479-b77d-cdf977aec96c",
+          "title": "Update compileSdk to satisfy AndroidX requirements",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/3"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-21/update-compilesdk-to-satisfy-androidx-requirements"
+    },
+    {
+      "id": "JIV-8",
+      "uuid": "d3c1daed-f24b-48a1-bf6b-badad2e66726",
+      "title": "Configure Room database dependencies",
+      "description": "## Description\n\nConfigure Room as the local persistence framework for the Jivana Android application.\n\nThe goal of this task is to prepare the project for future local data storage while keeping the database schema and business entities out of scope for now.\n\nThe implementation should follow the architecture and rules defined in `AGENTS.md`.\n\nThe task should include:\n\n* adding the required Room dependencies,\n* configuring annotation processing required by Room,\n* adding Room KTX support,\n* verifying compatibility with the existing Kotlin and Gradle setup,\n* preparing the project so that Room entities, DAOs, and `JivanaDatabase` can be added in future tasks,\n* ensuring the project builds successfully after the configuration.\n\nDo not create any Room entities, DAOs, database classes, migrations, repositories, or business models as part of this task.\n\nDo not introduce sample data or placeholder tables.\n\n## Acceptance Criteria\n\n* Room runtime dependency is added.\n* Room KTX dependency is added.\n* Room compiler / annotation processing is correctly configured.\n* Room configuration is compatible with the current project setup.\n* The project is ready for future Room entities and DAOs.\n* No database schema is created.\n* No Room entities are created.\n* No DAOs are created.\n* No database class is created.\n* No migrations are introduced.\n* No business logic is added.\n* The project builds successfully after the changes.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "6083b395-9c71-4a04-8d22-3d0a7b19f4e4",
+          "title": "Configure Room database dependencies",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/2"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-8/configure-room-database-dependencies"
+    },
+    {
+      "id": "JIV-7",
+      "uuid": "71517438-a7a7-463c-9e83-a660f22142a7",
+      "title": "Configure Hilt dependency injection",
+      "description": "## Description\n\nConfigure Hilt as the dependency injection framework for the Jivana Android application.\n\nThe goal of this task is to prepare the project for constructor-based dependency injection and future provisioning of repositories, database components, use cases, and other shared dependencies.\n\nThe implementation should follow the architecture and rules defined in `AGENTS.md`.\n\nThe task should include:\n\n* adding required Hilt dependencies,\n* configuring the Hilt Gradle plugin,\n* enabling annotation processing required by Hilt,\n* creating `JivanaApplication`,\n* annotating the application class with `@HiltAndroidApp`,\n* registering `JivanaApplication` in `AndroidManifest.xml`,\n* preparing the project so that ViewModels can later use `@HiltViewModel` and constructor injection,\n* verifying that the application builds successfully with Hilt enabled.\n\nDo not create repository bindings, database modules, Room dependencies, or feature-specific injection modules as part of this task unless technically required for basic Hilt configuration.\n\nDo not introduce any application functionality or business logic.\n\n## Acceptance Criteria\n\n* Hilt dependencies are added to the project.\n* The Hilt Gradle plugin is correctly configured.\n* Annotation processing required by Hilt is configured.\n* `JivanaApplication.kt` exists.\n* `JivanaApplication` is annotated with `@HiltAndroidApp`.\n* `JivanaApplication` is registered in `AndroidManifest.xml`.\n* The project is ready to use `@Inject` constructor injection.\n* The project is ready to use `@HiltViewModel` in future ViewModels.\n* No feature-specific dependency modules are added unnecessarily.\n* No business logic is introduced.\n* The project builds successfully after the changes.\n* Existing tests continue to pass.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-7/configure-hilt-dependency-injection"
+    },
+    {
+      "id": "JIV-6",
+      "uuid": "10c9cfdf-35e0-46c4-b07e-2f33486a16f3",
+      "title": "Configure base project architecture",
+      "description": "## Description\n\nPrepare the base application architecture for the Jivana Android project according to the rules defined in `AGENTS.md`.\n\nThe project should use a single Android `app` module with a clear separation between data, domain, UI, navigation, dependency injection, and utility responsibilities.\n\nCreate the initial package structure required for future development without implementing application features or business logic yet.\n\nThe architecture should support the agreed stack:\n\n* Kotlin\n* Jetpack Compose\n* Material 3\n* MVVM\n* Repository Pattern\n* Use Cases\n* Kotlin Coroutines\n* Flow / StateFlow\n* Room\n* Hilt\n* Navigation Compose\n\nThe initial package structure should support:\n\n* `data/local/dao`\n* `data/local/database`\n* `data/local/entity`\n* `data/mapper`\n* `data/repository`\n* `domain/model`\n* `domain/repository`\n* `domain/usecase`\n* `ui/onboarding`\n* `ui/home`\n* `ui/habits`\n* `ui/checkin`\n* `ui/avatar`\n* `ui/progress`\n* `ui/settings`\n* `ui/components`\n* `navigation`\n* `di`\n* `util`\n\nDo not introduce a multi-module architecture.\n\nDo not implement screens, Room entities, repositories, use cases, or business logic as part of this task unless a minimal placeholder is technically required to establish the project structure.\n\n## Acceptance Criteria\n\n* The project remains a single Android `app` module.\n* The base package structure follows the architecture defined in `AGENTS.md`.\n* Clear separation between `data`, `domain`, and `ui` layers is established.\n* Packages for navigation, dependency injection, and shared utilities are prepared.\n* No business logic is placed in UI packages.\n* No Room entities or database schema are implemented as part of this task.\n* No application feature is implemented as part of this task.\n* No unnecessary abstractions or placeholder classes are introduced.\n* The existing application still builds successfully after the changes.\n* Existing tests continue to pass.\n* No unrelated project files are modified.",
+      "priority": {
+        "value": 2,
+        "name": "High"
+      },
+      "status": "Done",
+      "statusType": "completed",
+      "projectMilestone": null,
+      "labels": [
+        "Improvement"
+      ],
+      "parentId": null,
+      "attachments": [
+        {
+          "id": "725e5641-1bab-48b8-a7a2-859dfbe3f13a",
+          "title": "JIV-6-configureBaseProjectStructure",
+          "subtitle": null,
+          "url": "https://github.com/jaskotel1/jivana-app/pull/1"
+        }
+      ],
+      "relations": {
+        "blocks": [],
+        "blockedBy": [],
+        "relatedTo": [],
+        "duplicateOf": null
+      },
+      "url": "https://linear.app/jivana/issue/JIV-6/configure-base-project-architecture"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "capturedOn": "2026-12-10",
+  "finalAuditedCommit": "a1d5b423f8b3f9a9522a98461c1c0fe6db70a5b8",
+  "initialAuditedCommit": "db67da7472f0204a62cbd4ed80f68e84ff148330",
+  "baselineChange": "PR43 merged during audit; final build/code/UI/tests revalidated.",
+  "command": "qualityCheck :app:testDevDebugUnitTest :app:testProdDebugUnitTest :app:assembleDevDebug :app:assembleProdDebug :app:connectedDevDebugAndroidTest --max-workers=1 --console=plain",
+  "result": "PASS",
+  "DevUnit": {
+    "suites": 26,
+    "tests": 430,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "ProdUnit": {
+    "suites": 26,
+    "tests": 430,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "DevAndroid": {
+    "suites": 1,
+    "tests": 123,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "initialRunEvidence": "initial-verification-results.json",
+  "initialRunNote": "Original baseline had 407+407 unit tests and 111 Android tests. The initial Android timeout and successful repeat are retained, not replaced by the final pass.",
+  "screenshots": {
+    "count": 56,
+    "initialBaseline": 47,
+    "finalBaseline": 9,
+    "totalBytes": 6704459,
+    "clockSimulation": "Fresh DAILY created 2026-12-10 via normal UI; isolated AVD cmd alarm set-time to 2026-12-14 triggered four closed failures. Hidden EN/PL, Pause and Resume captured. Then advanced to 2027-02-10 for COMPLETED and archive. No DB edits or app source changes. Root unavailable; shell AlarmManager command succeeded. Actual clock, auto_time=1 and EN restored.",
+    "limits": "Simulated date progression is not 60 days of physical use or a completed FULL_SUCCESS recovery flow."
+  },
+  "existingAssetHashes": {
+    "checked": 24,
+    "changed": []
+  },
+  "linear": {
+    "baselineCount": 43,
+    "created": 36,
+    "finalProjectCount": 79,
+    "acyclic": true,
+    "headersPerNewIssue": 11,
+    "newAuditParent": "JIV-95 / In Review",
+    "auditChildrenDone": [
+      "JIV-96",
+      "JIV-97",
+      "JIV-98"
+    ],
+    "unrelatedIssuesClosedByAudit": 0
+  },
+  "limits": [
+    "No PROD instrumentation run claimed.",
+    "No physical-device, actual 60-day, billing, notification delivery, full TalkBack, 200% text or large-screen acceptance claimed."
+  ]
+}
