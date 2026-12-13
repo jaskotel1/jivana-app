@@ -27,5 +27,3 @@ com.uniccomj.jivana.presentation.jiveplayground.JiveVisualRenderingTest:........
 Time: 110.404
 
 OK (128 tests)
-
-

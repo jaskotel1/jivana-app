@@ -17,5 +17,3 @@ java.lang.AssertionError: No dark navigation indicators
 
 FAILURES!!!
 Tests run: 1,  Failures: 1
-
-

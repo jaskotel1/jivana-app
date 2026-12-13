@@ -6,5 +6,3 @@ com.uniccomj.jivana.presentation.habitcreate.CreateHabitScreenTest:....
 Time: 70.524
 
 OK (8 tests)
-
-
