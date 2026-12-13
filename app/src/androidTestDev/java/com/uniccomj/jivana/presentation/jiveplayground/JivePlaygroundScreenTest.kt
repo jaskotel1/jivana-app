@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -39,10 +38,10 @@ class JivePlaygroundScreenTest {
         compose.mainClock.autoAdvance = false
         compose.setContent { JivanaTheme { JivePlaygroundScreen(onBack = {}) } }
         for (animation in JiveAnimation.entries) {
-            compose.onNodeWithTag("animation_${animation.name}").performScrollTo().performClick()
+            selectOption("animation_${animation.name}")
             compose.mainClock.advanceTimeBy(550)
             for (outfit in JiveWardrobe.All) {
-                compose.onNodeWithTag("outfit_${outfit.id}").performScrollTo().performClick()
+                selectOption("outfit_${outfit.id}")
                 compose.mainClock.advanceTimeByFrame()
                 compose.onNodeWithTag("outfit_${outfit.id}").assertIsSelected()
                 compose.onNodeWithTag("animation_${animation.name}").assertIsSelected()
@@ -55,17 +54,17 @@ class JivePlaygroundScreenTest {
     fun clothesCanChangeDuringWalkingAndHappyReturnsToIdle() {
         compose.mainClock.autoAdvance = false
         compose.setContent { JivanaTheme { JivePlaygroundScreen(onBack = {}) } }
-        compose.onNodeWithTag("animation_WALKING").performScrollTo().performClick()
+        selectOption("animation_WALKING")
         compose.mainClock.advanceTimeBy(500)
         for (id in listOf("hoodie", "sport", "default")) {
-            compose.onNodeWithTag("outfit_$id").performScrollTo().performClick()
+            selectOption("outfit_$id")
             compose.mainClock.advanceTimeByFrame()
             compose.onNodeWithTag("outfit_$id").assertIsSelected()
             compose.onNodeWithTag("animation_WALKING").assertIsSelected()
             compose.mainClock.advanceTimeBy(150)
             saveCharacter("walking_$id")
         }
-        compose.onNodeWithTag("animation_HAPPY").performScrollTo().performClick()
+        selectOption("animation_HAPPY")
         compose.mainClock.advanceTimeBy(550)
         saveCharacter("happy_default")
         compose.mainClock.advanceTimeBy(1050)
@@ -85,7 +84,7 @@ class JivePlaygroundScreenTest {
                 JivanaTheme { JivePlaygroundScreen(onBack = {}) }
             }
         }
-        compose.onNodeWithTag("animation_WALKING").performScrollTo().performClick()
+        selectOption("animation_WALKING")
         compose.mainClock.advanceTimeBy(450)
         compose.runOnUiThread { owner.registry.currentState = Lifecycle.State.CREATED }
         val frozen = characterBitmap()
@@ -172,8 +171,10 @@ class JivePlaygroundScreenTest {
         saveCharacter(name)
     }
 
-    private fun characterBitmap(): Bitmap = compose.onNodeWithTag("jive_character")
-        .performScrollTo().captureToImage().asAndroidBitmap()
+    private fun characterBitmap(): Bitmap {
+        scrollTo("jive_character")
+        return compose.onNodeWithTag("jive_character").captureToImage().asAndroidBitmap()
+    }
 
     private fun saveCharacter(name: String) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext

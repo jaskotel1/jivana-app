@@ -1,0 +1,1 @@
+API=37 status=(0.9135581672628172, 4247) navigation=(0.9513999118165785, 4042) size=840x1680 insets=95/126 fingerprint=google/sdk_gphone16k_x86_64/emu64xa16k:17/CP31.260623.005/15817740:user/dev-keys density=420 fontScale=1.0 night=16 cutouts=[Rect(336, 0 - 438, 95)]

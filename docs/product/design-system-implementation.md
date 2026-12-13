@@ -2,6 +2,11 @@
 
 Implementacja bazuje na zatwierdzonym JIV-101, obecnym na `develop` po PR #50 (`2f9abd1`). Gałąź: `feature/JIV-102-playful-cozy-design-system`. JIV-130 pozostaje osobnym zadaniem po akceptacji i scaleniu JIV-102.
 
+**Aktualny raport akceptacyjny:** [końcowa weryfikacja API 26/35/36/37](design-system-final-verification.md).
+API 26 i API 36 przechodzą wymaganą weryfikację, ale API 35 ma powtarzalny błąd kontrastu
+Dark + trzy przyciski. PR #51 pozostaje Draft do rozstrzygnięcia tego przypadku.
+TalkBack pominięto na późniejsze polecenie użytkownika; nie jest oznaczony jako PASS.
+
 ## Zakres i użycie
 
 `core/ui/theme` definiuje jeden `lightColorScheme`, wszystkie role Material 3, typografię systemową, shapes i `JivanaSpacing`. Success i Warning używają par secondaryContainer/onSecondaryContainer oraz tertiaryContainer/onTertiaryContainer. Nie ma dynamicznej palety, Dark Theme ani ustawienia motywu.
@@ -41,7 +46,7 @@ Pixel_7, Android 17 / API 37.1, x86_64, 420 dpi, okno 840 × 1680 px (320 dp). C
 
 `SystemBarsTest` sprawdza flagi okna, rzeczywiste ustawienie night mode oraz piksele zrzutu po ustabilizowaniu systemowego przejścia. Raport zapisuje rozmiar i insets oraz pary `(udział dokładnego #FFF8EF, liczba pikseli o kontraście co najmniej 3:1 wobec kremu)`. Pomija boczne 60 px. Nie traktuje antyaliasowanych krawędzi jako osobnego koloru oznaczenia i nie deklaruje kontrastu całej powierzchni na podstawie samej flagi Androida. To dowód regresji białych oznaczeń na jasnym tle ze zrzutu 23 na dostępnej platformie.
 
-## Wyniki weryfikacji
+## Pierwotne wyniki weryfikacji — przed audytem kompatybilności
 
 | Kontrola | Wynik |
 | --- | --- |
@@ -65,4 +70,10 @@ Przykłady wyłącznie z fixtures testowych, bez dodawania ekranów do aplikacji
 
 Pełne wyniki regresji i status PR są podane w opisie PR oraz JIV-102 w Linear. Kod domeny, DAO, repozytoria, schemat Room i źródła renderera nie są zmieniane.
 
-**Niezaliczone dowody:** brak uruchomienia macierzy na API 26 oraz API 35/36 (lokalnie dostępny jest wyłącznie obraz 37.1). Testy semantyki i fokusu nie zastępują pełnego odsłuchu i ręcznego przejścia TalkBack; taki audyt nie został tu zaliczony. Nie ma jeszcze zatwierdzonych docelowych ekranów JIV-82/85/111/114, więc fixtures nie są dowodem ukończenia tych funkcji ani nawigacji D08. Do czasu uzupełnienia wymaganej weryfikacji JIV-102 nie może być Done, a JIV-130 nie rozpoczyna się.
+**Stan po audycie:** oficjalne obrazy API 26, 35 i 36 zostały zainstalowane i sprawdzone.
+Pełna regresja DEV: 128/128 na API 26 i 35; PROD: 6/6 na obu; systemowy tekst 200%:
+5/5 na API 26/35/36. Macierz pasków: API 26 2/2, API 35 3/4, API 36 4/4 i API 37 4/4.
+Dowody i wykryty błąd API 35 zawiera [raport końcowy](design-system-final-verification.md).
+TalkBack pominięto na polecenie użytkownika; testy semantyki nie zastępują odsłuchu.
+Fixtures nie są dowodem ukończenia JIV-82/85/111/114 ani nawigacji D08.
+JIV-102 pozostaje In Review, PR Draft; JIV-130 czeka na akceptację i merge.
