@@ -2,6 +2,8 @@
 
 **REJECTED FOR MVP — decyzja właściciela produktu, Marka Janczaka, 2026-12-10.** Rozważana alternatywa Home / Progress / Jive / Settings w dolnej nawigacji zostaje zachowana jako dokumentacja decyzji. Obowiązuje [wariant A — APPROVED](mvp-navigation-variant-a.md): trzy korzenie i Settings w widocznym menu każdego z nich. Poniższe diagramy i zachowanie czwartego korzenia nie są kontraktem implementacji MVP. Bez implementacji.
 
+Opisy wyboru motywu poniżej są częścią historycznej alternatywy. W MVP Settings nie ma takiej preferencji zgodnie z [decyzją JIV-101](jivana-design-system.md).
+
 [Wspólny kontrakt JIV-99](mvp-journey-navigation.md) definiuje screen IDs S0–S14, reguły MVP, F01–F11, stany, prezentację postępu i D01–D12. Wszystkie obowiązują w B; czwarta zakładka nie dodaje nowej funkcji ani ekonomii.
 
 ## Mapa ekranów i hierarchia nawigacji

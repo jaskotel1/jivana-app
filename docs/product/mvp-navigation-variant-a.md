@@ -106,7 +106,7 @@ Liczby dotyczą aktywacji nawigacyjnych z korzenia, nie wszystkich kroków walid
 | Tydzień, historia, punkty, archiwum | Progress: 1 wybór korzenia, potem wybrany szczegół | Powrót zachowuje cykl/miesiąc/filtr |
 | Kondycja i ukrycie | Jive: 1 wybór korzenia; z Home także odnośnik objaśnienia | „Wróć do nawyku” → Home; ukrycie nie wyłącza zakładki |
 | Koniec cyklu | Karta Home → S9; ponownie Progress → wybrany cykl → S9 | Odroczenie bez utraty podsumowania; kontynuacja tylko po osobnej bramce |
-| Język, motyw, reminders, informacje | Z dowolnego korzenia Menu → Settings: 2 aktywacje | Back kończy globalny stos i wraca do miejsca otwarcia |
+| Język, reminders, informacje | Z dowolnego korzenia Menu → Settings: 2 aktywacje | Back kończy globalny stos i wraca do miejsca otwarcia |
 
 ## Systemowy Back, Up i odtworzenie
 
@@ -116,9 +116,9 @@ Liczby dotyczą aktywacji nawigacyjnych z korzenia, nie wszystkich kroków walid
 4. Z podstrony Settings → Settings. Z głównego Settings → dokładne miejsce otwarcia, np. Progress z poprzednim filtrem, nie zawsze Home. Po śmierci procesu odtwarzaj zapamiętany, nadal ważny kontekst; gdy nie istnieje, korzeń źródła z wyjaśnieniem, a przy braku poprawnego źródła Home.
 5. Z korzenia Progress/Jive Back → Home. Z korzenia Home → systemowe wyjście/tło, bez sztucznego dialogu wyjścia. Nie cofać wszystkich wcześniejszych wyborów zakładek.
 6. Wybór innej zakładki zachowuje jej ostatni poprawny kontekst; ponowny wybór już aktywnej nie resetuje przewinięcia ani nie duplikuje ekranu. „Dzisiaj / bieżący cykl” w Progress jest jawną akcją, nie ukrytym skutkiem retap.
-7. Cold start domyślnie Home, po przywróceniu systemowym można odtworzyć wybraną gałąź; odczytaj aktualny lifecycle i ID przed pokazaniem edycji. Zmiana języka/motywu nie resetuje stosu. W trakcie commita Back nie tworzy nowej operacji; dane odświeżą się w miejscu powrotu.
+7. Cold start domyślnie Home, po przywróceniu systemowym można odtworzyć wybraną gałąź; odczytaj aktualny lifecycle i ID przed pokazaniem edycji. Zmiana języka nie resetuje stosu. W trakcie commita Back nie tworzy nowej operacji; dane odświeżą się w miejscu powrotu.
 
-To zatwierdzony kontrakt D08 do implementacji JIV-130 po JIV-102, nie opis gotowego `AppNavHost`.
+Późniejsza [decyzja JIV-101](jivana-design-system.md) ustala jeden motyw Playful Cozy bez wyboru motywu w Settings. Wejście do Settings i powrót do źródła zachowują kontrakt D08. Realizacja JIV-130 następuje po JIV-102.
 
 ## Stany, prezentacja i ryzyka UX w A
 
