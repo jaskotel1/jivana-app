@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.Jivana" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Jivana.Base" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/jivana_surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/jivana_surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="Theme.Jivana" parent="Theme.Jivana.Base" />
 </resources>

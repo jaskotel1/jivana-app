@@ -3,14 +3,11 @@ package com.uniccomj.jivana
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,7 +17,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.uniccomj.jivana.core.ui.components.ErrorState
+import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.core.ui.theme.JivanaTheme
+import com.uniccomj.jivana.core.ui.theme.configureJivanaSystemBars
 import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.presentation.avatar.JiveConditionViewModel
 import com.uniccomj.jivana.presentation.home.HabitManagementViewModel
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        configureJivanaSystemBars()
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 launch { jiveConditionViewModel.refreshWhileResumed() }
@@ -49,9 +49,11 @@ class MainActivity : ComponentActivity() {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                     Column(Modifier.padding(innerPadding)) {
                         if (refreshFailed) {
-                            Text(stringResource(R.string.habit_schedule_error))
-                            TextButton(onClick = jiveConditionViewModel::refreshForCurrentDay) {
-                                Text(stringResource(R.string.habit_retry))
+                            ErrorState(stringResource(R.string.habit_schedule_error)) {
+                                SecondaryButton(
+                                    stringResource(R.string.habit_retry),
+                                    jiveConditionViewModel::refreshForCurrentDay
+                                )
                             }
                         }
                         AppNavHost(

@@ -109,4 +109,10 @@
     <string name="habit_template_journal">Keep a journal</string>
     <string name="habit_template_journal_description">Write a few sentences about your day.</string>
     <string name="home_jive_hidden">Jive is hidden</string>
+    <string name="ds_progress">Progress</string>
+    <string name="ds_jive">Jive</string>
+    <string name="ds_menu">Menu</string>
+    <string name="ds_back">Back</string>
+    <string name="ds_empty_title">Your habit starts here</string>
+    <string name="ds_empty_description">Choose one small habit to begin.</string>
 </resources>
