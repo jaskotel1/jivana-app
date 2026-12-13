@@ -3,8 +3,9 @@
 Implementacja bazuje na zatwierdzonym JIV-101, obecnym na `develop` po PR #50 (`2f9abd1`). Gałąź: `feature/JIV-102-playful-cozy-design-system`. JIV-130 pozostaje osobnym zadaniem po akceptacji i scaleniu JIV-102.
 
 **Aktualny raport akceptacyjny:** [końcowa weryfikacja API 26/35/36/37](design-system-final-verification.md).
-API 26 i API 36 przechodzą wymaganą weryfikację, ale API 35 ma powtarzalny błąd kontrastu
-Dark + trzy przyciski. PR #51 pozostaje Draft do rozstrzygnięcia tego przypadku.
+API 35 ma zatwierdzony wyjątek: ciemny podkład wyłącznie w systemowej nawigacji przy API 35,
+ciemnym systemie i trzech przyciskach. Kontrast po poprawce to 8,59:1; macierze API 35/36/37
+przechodzą 4/4, API 26 2/2. [Przyczyna i dowody przed/po](system-navigation-api35.md).
 TalkBack pominięto na późniejsze polecenie użytkownika; nie jest oznaczony jako PASS.
 
 ## Zakres i użycie
@@ -34,6 +35,10 @@ Home używa wspólnego pustego stanu, karty, przycisków i dialogów. Katalog i 
 ## Paski systemowe — rzeczywisty render
 
 `configureJivanaSystemBars` ustawia styl jasnego okna z ciemnymi oznaczeniami niezależnie od trybu systemu. Główny Scaffold maluje krem pod insetami; platformowy windowBackground ma ten sam kolor przed pierwszą klatką Compose. Zasób `windowLightNavigationBar` jest w values-v27, z konfiguracją runtime dla minSdk 26. Nie wyłączono edge-to-edge i nie zmieniono targetSdk.
+
+Zatwierdzony później wyjątek API 35 / Dark / trzy przyciski rysuje #30243A tylko w insetach
+systemowej nawigacji i żąda jasnych oznaczeń. Natywna ochrona reaguje na zmiany konfiguracji
+i insetów, nie konsumuje ich i nie przechwytuje interakcji. Pozostałe warianty zachowują krem.
 
 Pixel_7, Android 17 / API 37.1, x86_64, 420 dpi, okno 840 × 1680 px (320 dp). Cztery przypadki rzeczywistej `MainActivity`:
 
@@ -71,9 +76,9 @@ Przykłady wyłącznie z fixtures testowych, bez dodawania ekranów do aplikacji
 Pełne wyniki regresji i status PR są podane w opisie PR oraz JIV-102 w Linear. Kod domeny, DAO, repozytoria, schemat Room i źródła renderera nie są zmieniane.
 
 **Stan po audycie:** oficjalne obrazy API 26, 35 i 36 zostały zainstalowane i sprawdzone.
-Pełna regresja DEV: 128/128 na API 26 i 35; PROD: 6/6 na obu; systemowy tekst 200%:
-5/5 na API 26/35/36. Macierz pasków: API 26 2/2, API 35 3/4, API 36 4/4 i API 37 4/4.
-Dowody i wykryty błąd API 35 zawiera [raport końcowy](design-system-final-verification.md).
+Po zatwierdzeniu wyjątku pełna regresja DEV API 35: 129/129; PROD API 35: 7/7; formularz
+200% / 320 dp: 5/5. Macierz pasków: API 26 2/2, API 35/36/37 po 4/4; przełączanie na żywo PASS.
+Dowody i historię wykrytego błędu zawiera [raport końcowy](design-system-final-verification.md).
 TalkBack pominięto na polecenie użytkownika; testy semantyki nie zastępują odsłuchu.
 Fixtures nie są dowodem ukończenia JIV-82/85/111/114 ani nawigacji D08.
-JIV-102 pozostaje In Review, PR Draft; JIV-130 czeka na akceptację i merge.
+JIV-102 pozostaje In Review; po zielonym CI PR przechodzi do finalnego review. JIV-130 czeka na akceptację i merge.

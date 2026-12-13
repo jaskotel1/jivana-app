@@ -303,7 +303,12 @@ class DesignSystemTest {
 
     private fun save(name: String) {
         compose.waitForIdle()
-        saveBitmap(name, InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot())
+        val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
+        try {
+            saveBitmap(name, bitmap)
+        } finally {
+            bitmap.recycle()
+        }
     }
 
     private fun saveBitmap(name: String, bitmap: Bitmap) {

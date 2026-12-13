@@ -1,0 +1,1 @@
+pid=4133 night=false buttons=true protection=false pixels=BarPixels(creamFraction=0.9634341931216931, darkPixels=4042, background=#FFF8EF, indicator=#666666, contrast=5.4480074806792995)

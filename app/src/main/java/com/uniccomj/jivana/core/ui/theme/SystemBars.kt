@@ -24,4 +24,5 @@ fun ComponentActivity.configureJivanaSystemBars() {
         window.isStatusBarContrastEnforced = false
         window.isNavigationBarContrastEnforced = false
     }
+    window.installSystemNavigationProtection()
 }

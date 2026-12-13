@@ -1,5 +1,46 @@
 # JIV-102 — końcowa weryfikacja kompatybilności
 
+## Aktualizacja po zatwierdzeniu wyjątku API 35
+
+Użytkownik zatwierdził ciemny podkład tylko dla **API 35 + ciemny system + trzy przyciski**.
+Zaimplementowano go w natywnej obsłudze okna, bez zmiany jasnego motywu, tokenów, komponentów,
+Jive’a i domeny. Nie wyłączono edge-to-edge. [Przyczyna, decyzja i porównanie przed/po](system-navigation-api35.md).
+
+| Kontrola po poprawce | Wynik |
+| --- | --- |
+| Paski API 26 — dostępne ustawienia night mode / trzy przyciski | **2/2 PASS** |
+| Paski API 35 — Light/Dark × gesty/trzy przyciski | **4/4 PASS** |
+| Paski API 36 — Light/Dark × gesty/trzy przyciski | **4/4 PASS** |
+| Paski API 37.1 — Light/Dark × gesty/trzy przyciski, 320 dp | **4/4 PASS** |
+| Zmiany ustawień podczas działania procesu, API 26/35/36/37 | **PASS**; 3 stany na API 26 i po 5 na pozostałych |
+| Pełna regresja Android DEV na API 35 | **129/129 PASS**, w tym Jive i animacje |
+| PROD na API 35 — komponenty, paski, live changes, przebieg, brak Playground | **7/7 PASS** |
+| Formularz i klawiatura API 35, rzeczywiste 200% tekstu i 320 dp | **5/5 PASS** |
+| Chroniony pasek API 35, 200% i 320 dp | **PASS**, kontrast **8,59:1** |
+| API 37, 320 dp: fixtures PL/EN 1×/1,3×/2× + regresja pomiaru pikseli | **5/5 PASS** (3 fixtures + 2 pomiaru) |
+| Jednostkowe DEV / PROD | **434/434 + 434/434 PASS** |
+| qualityCheck i DEV/PROD debug/release | **PASS** |
+
+Pomiary i rendery: [API 26](screenshots/2026-12-13-jiv102-api35-fix/api26),
+[API 35](screenshots/2026-12-13-jiv102-api35-fix/api35),
+[API 36](screenshots/2026-12-13-jiv102-api35-fix/api36),
+[API 37](screenshots/2026-12-13-jiv102-api35-fix/api37).
+Na API 35 kontrast nawigacji wzrósł z **1,61:1** do **8,59:1**, status bar pozostaje kremowy.
+W pozostałych konfiguracjach nawigacja zachowuje #FFF8EF; próg kontrastu oznaczeń wynosi co najmniej 3:1.
+
+Regresję API 37 przeniesiono na izolowany `Jivana_API37` (Pixel 7, port 5562, ten sam oficjalny
+obraz 37.1 r7), ponieważ wcześniejszy emulator przestał być dostępny. Pierwsze uruchomienie fixtures
+zakończył Android z powodu LOW_MEMORY. Wprowadzono zwalnianie zapisanych bitmap testowych.
+Pierwszy rozszerzony pomiar błędnie wybierał zielone wypełnienie ładowanego akumulatora jako
+kolor oznaczeń status bar. Pomiar monochromatycznego tintu odróżnia teraz takie semantyczne
+wypełnienie; pomiar nawigacji pozostaje bez tego filtra. Dodano regresję zachowującą wykrywanie
+pierwotnego zbyt jasnego koloru #C5C6D0. Nie zmieniano baterii ani ustawień w celu ukrycia błędu.
+
+GitHub CI i gotowość do review są potwierdzane w PR #51 dla końcowego commita.
+JIV-102 pozostaje In Review. TalkBack nadal jest pominięty na wcześniejsze polecenie użytkownika.
+
+## Historyczny audyt przed poprawką
+
 Data: 2026-12-13. Kontynuacja PR #51 na `feature/JIV-102-playful-cozy-design-system`.
 Zakres produktu, renderer Jive’a, assety, animacje i reguły domenowe nie zostały zmienione.
 Aktualizacja AGP 9.3.1 → 9.3.3 została osobno zatwierdzona przez użytkownika podczas audytu.
@@ -49,7 +90,7 @@ Pierwsze wykonanie API 26 miało dwa timeouty powyższych fixtures; nie jest rap
 Testy jednostkowe: **432 DEV + 432 PROD PASS**. `qualityCheck` oraz wszystkie cztery buildy
 DEV/PROD debug/release: **PASS na AGP 9.3.3**.
 
-## Rzeczywisty kontrast — wykryte niepowodzenie API 35
+## Rzeczywisty kontrast — niepowodzenie API 35 przed poprawką
 
 Na API 26 oba ustawienia systemowego night mode przechodzą pomiar z trzema przyciskami.
 Na API 35 przechodzą Light + gesty, Light + trzy przyciski oraz Dark + gesty.
@@ -68,7 +109,7 @@ Macierz API 37: **4/4 PASS**, z nowym wykluczeniem wycięcia aparatu; fixtures: 
 API 36: **8/8 PASS** (rzeczywisty przebieg, DesignSystemTest i formularz), **5/5 PASS** przy
 systemowym tekście 200% oraz **4/4 PASS** macierzy pasków. Nie zastępuje to niepowodzenia API 35.
 
-## Końcowe wyniki i dowody
+## Wyniki i dowody sprzed zatwierdzonego wyjątku
 
 | Kontrola | API 26 | API 35 | API 36 | API 37 |
 | --- | --- | --- | --- | --- |
@@ -119,6 +160,6 @@ Testy semantyki nie są deklarowane jako jego zamiennik. Usługę przywrócono d
 ## Granica akceptacji
 
 JIV-102 pozostaje In Review. Nie wykonano merge ani JIV-130.
-Wykryty przypadek API 35 wymaga rozstrzygnięcia przed pełną akceptacją kontrastu pasków.
-PR pozostaje Draft, dopóki ten problem nie zostanie rozwiązany lub jawnie zaakceptowany.
+Wykryty przypadek API 35 został rozwiązany zatwierdzonym wyjątkiem opisanym na początku raportu.
+Po zielonej końcowej regresji i CI PR może przejść do finalnego review zgodnie z poleceniem użytkownika.
 JIV-130 może rozpocząć się dopiero po akceptacji i scaleniu JIV-102.
