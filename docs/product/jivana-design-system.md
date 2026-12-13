@@ -2,7 +2,32 @@
 
 **Decyzja właściciela produktu z 10 grudnia 2026 r.** Jivana MVP używa jednego stałego, jasnego motywu Playful Cozy. Decyzja zastępuje wcześniejszy podział na jasny i ciemny motyw w JIV-100. Ustawienie systemowe Androida nie wybiera schematu aplikacji, palety dynamicznej ani grafiki pokoju. Settings nie zawiera wyboru motywu. Pokój Jive’a ma jeden wariant kolorystyczny. [JIV-101 w Linear](https://linear.app/jivana/issue/JIV-101/specify-and-approve-the-jivana-design-system) · [Kierunek i plansza referencyjna](jivana-art-direction.md).
 
-**Status projektu: do akceptacji.** Kierunek i liczba motywów są zatwierdzone. Przegląd obejmuje poniższe wartości, [17 specyfikacji komponentów](jivana-design-system-components.md) oraz [porównanie i kompozycje czterech ekranów](jivana-design-system-review.md). Wdrożenie w Compose należy do JIV-102 po akceptacji projektu, a weryfikacja aplikacji na urządzeniu do JIV-102 i JIV-124. Obowiązuje [wariant A z JIV-99](mvp-navigation-variant-a.md), istniejąca postać Jive’a, jej proporcje, assety i animacje.
+**Status projektu: APPROVED — formalna akceptacja właściciela produktu, Marka Janczaka, 13 grudnia 2026 r.** Zatwierdzono poniższe wartości, [17 specyfikacji komponentów](jivana-design-system-components.md) oraz [porównanie i kompozycje czterech ekranów](jivana-design-system-review.md). Wdrożenie w Compose należy do osobnego JIV-102, a weryfikacja aplikacji na urządzeniu do JIV-102 i JIV-124. Obowiązuje [wariant A z JIV-99](mvp-navigation-variant-a.md), istniejąca postać Jive’a, jej proporcje, assety i animacje.
+
+## Formalna akceptacja i przekazanie do implementacji — 2026-12-13
+
+Źródło decyzji: jawna wiadomość właściciela „JIV-101 — Finalizacja akceptacji Design System Playful Cozy” w czacie „Zaimplementuj nawigację MVP Jivana”. Akceptowana wersja to [commit bcb76d9](https://github.com/jaskotel1/jivana-app/commit/bcb76d9937d0e48fd78606c94f8570b411dc0144), obejmujący ten dokument, bibliotekę komponentów i materiał przeglądowy. [PR #49](https://github.com/jaskotel1/jivana-app/pull/49) został scalony do `develop` jako `db781fcfb1c889ea294aa5f89b9bd477f436c6e1` przed niniejszym zapisem akceptacji. Zapis decyzji powstaje na istniejącej gałęzi PR po jego scaleniu; nie jest częścią zamkniętego diffu ani automatycznie częścią `develop`.
+
+Zatwierdzony zakres:
+
+1. Jeden stały, jasny motyw Playful Cozy, niezależny od systemowego trybu nocnego, bez dynamicznej palety i wyboru motywu w Settings.
+2. Pełne role semantyczne Material 3 ze specyfikacji, w tym krem `#FFF8EF`, fiolet `#653B91`, lawenda `#E9DBF8`, brzoskwinia `#F8E0D3` i delikatna zieleń `#DCECDD`.
+3. Systemowy krój bezszeryfowy, skale sp, spacing, shapes i zasady komponentów.
+4. Biblioteka 17 komponentów wraz ze stanami i wymaganiami dostępności.
+5. Hierarchia Home, Progress, Jive i Create Habit.
+6. Jeden przytulny, brzoskwiniowy pokój Jive’a.
+7. Istniejąca postać Jive’a, jej proporcje, renderer, assety i animacje pozostają zachowane.
+8. Wariant A nawigacji z JIV-99.
+9. Ciemne oznaczenia pasków systemowych na jasnym podkładzie w obu ustawieniach systemowego trybu nocnego Androida.
+10. PL/EN, skalowanie tekstu, TalkBack, fokus i odpowiedni kontrast.
+
+Warunki weryfikacji pozostają częścią przekazania:
+
+- JIV-102 sprawdza rzeczywiste kolory i kontrast komponentów po renderowaniu przez Material 3 oraz paski systemowe w obu ustawieniach trybu nocnego, przy gestach i trzech przyciskach. Zachować przypadek regresji ze zrzutu 23; pomiary próbek nie zastępują pomiarów aplikacji.
+- JIV-117 weryfikuje pozycję i skalowanie Jive’a w pokoju na podstawie rzeczywistych animacji. Wysokość 280 dp i proporcje 4:3 są wartościami referencyjnymi, a nie obowiązkowym rozmiarem sceny.
+- Akceptacja nie zmienia reguł domenowych ani zatwierdzonej nawigacji. Nie rozstrzyga otwartych szczegółów ekranów, procentu skuteczności, następnego cyklu ani osiągnięć. Produkcja tła pozostaje w JIV-117.
+
+JIV-101 obejmuje specyfikację i formalny zapis akceptacji. JIV-102 jest gotowe do osobnej implementacji na podstawie zaakceptowanej specyfikacji obecnej na `develop` oraz tej decyzji. JIV-130 nadal czeka na zaakceptowane i scalone JIV-102. W tej finalizacji nie implementuje się Compose i nie wykonuje merge.
 
 ## Jeden zestaw kolorów Material 3
 
@@ -83,7 +108,7 @@ Systemowy krój bezszeryfowy zachowuje polskie znaki i skalowanie `sp`. Przy 1,3
 | Pusty, ładowanie, błąd, offline | Pusty stan wskazuje następną akcję. Ładowanie i zapis mają komunikat postępu. Błąd daje Retry, a dane lokalne pozostają widoczne zgodnie z kontraktem ekranu | Opóźniony lub niepewny zapis nie udaje sukcesu. Status ma semantykę dla TalkBack, a ograniczenie ruchu dotyczy dekoracyjnego feedbacku UI bez zmian istniejących animacji Jive’a |
 | Pokój Jive’a | Jeden kolorystyczny wariant, spokojna strefa za sylwetką. Jasny podkład pod treścią i paskami. Kadr może się dopasować do ekranu bez zmiany palety | Małe i szerokie okno, pełny zakres aktualnej animacji, ukrycie z wyjaśnieniem i dostępem do działania. Produkcja tła w JIV-117 |
 
-Przykłady do akceptacji mają objąć Home pusty, aktywny, wstrzymany i z ukrytym Jive’em, Progress ze stanem pustym i wpisami, Jive widoczny i ukryty, formularz z błędem oraz Settings z językiem i zatwierdzonymi preferencjami. Funkcjonalne stany, powrót i uprawnienia wynikają z [kontraktu podróży MVP](mvp-journey-navigation.md). Testy obejmują PL/EN, duży tekst, fokus, TalkBack, klawiaturę, odzyskanie kontekstu i wystarczające cele dotyku.
+Przykłady do weryfikacji implementacji mają objąć Home pusty, aktywny, wstrzymany i z ukrytym Jive’em, Progress ze stanem pustym i wpisami, Jive widoczny i ukryty, formularz z błędem oraz Settings z językiem i zatwierdzonymi preferencjami. Funkcjonalne stany, powrót i uprawnienia wynikają z [kontraktu podróży MVP](mvp-journey-navigation.md). Testy obejmują PL/EN, duży tekst, fokus, TalkBack, klawiaturę, odzyskanie kontekstu i wystarczające cele dotyku.
 
 ## Paski systemowe Androida
 
@@ -96,7 +121,7 @@ Aplikacja pokazuje jasny podkład Playful Cozy pod statusem i obszarem nawigacji
 | Przewijanie Home/Progress, otwarty dialog, formularz z klawiaturą i ustawienia | Tło pod paskami pozostaje czytelne. Po zamknięciu dialogu lub klawiatury wraca właściwy styl pasków, bez zakrycia CTA |
 | Najniższy wspierany Android i Android z wymuszonym edge-to-edge | Macierz obejmuje API 26 oraz współczesne urządzenie/emulator API 35 lub 36, w obu ustawieniach systemowych. Zrzuty rzeczywistych powierzchni, wyniki pomiaru i konfiguracja urządzenia trafiają do JIV-124 |
 
-Systemowe elementy poza oknem aplikacji, np. klawiatura, zachowują ustawienia Androida. Próba w obu trybach to test zgodności platformy dla jednej palety. Reprodukcja audytu 23 i pomiar rzeczywistych pikseli będą dowodem po wdrożeniu. Akceptacja JIV-101 obejmuje przegląd specyfikacji, kompozycji ekranów i [decyzji do akceptacji](jivana-design-system-review.md#decyzje-do-akceptacji-właściciela). Akceptacja działania na urządzeniu należy do JIV-102 i JIV-124.
+Systemowe elementy poza oknem aplikacji, np. klawiatura, zachowują ustawienia Androida. Próba w obu trybach to test zgodności platformy dla jednej palety. Reprodukcja audytu 23 i pomiar rzeczywistych pikseli będą dowodem po wdrożeniu. Akceptacja JIV-101 obejmuje przegląd specyfikacji, kompozycji ekranów i [zatwierdzonych decyzji](jivana-design-system-review.md#zatwierdzone-decyzje-właściciela). Akceptacja działania na urządzeniu należy do JIV-102 i JIV-124.
 
 ## Plan weryfikacji dostępności
 
