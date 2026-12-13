@@ -1,0 +1,7 @@
+
+com.uniccomj.jivana.core.ui.components.CompatibilityJourneyTest:.
+com.uniccomj.jivana.presentation.habitcreate.CreateHabitScreenTest:....
+
+Time: 19.243
+
+OK (5 tests)

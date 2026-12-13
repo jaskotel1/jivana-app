@@ -3,7 +3,6 @@ package com.uniccomj.jivana.presentation.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -21,6 +20,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.core.ui.components.ConfirmationDialog
+import com.uniccomj.jivana.core.ui.components.CozyCard
+import com.uniccomj.jivana.core.ui.components.EmptyState
+import com.uniccomj.jivana.core.ui.components.LoadingState
+import com.uniccomj.jivana.core.ui.components.PrimaryButton
+import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCycleLengthDays
 import com.uniccomj.jivana.domain.model.HabitCycleProgress
@@ -50,18 +55,27 @@ internal fun HabitManagementPanel(
     ) {
         val habits = state.activeHabits
         when {
-            habits == null -> if (!state.failed) Text(stringResource(R.string.habit_loading))
+            habits == null -> if (!state.failed) {
+                LoadingState(
+                    stringResource(R.string.habit_loading)
+                )
+            }
 
-            habits.isEmpty() -> AddHabitButton(onCreateHabit, enabled = !state.working)
+            habits.isEmpty() -> EmptyState(
+                title = stringResource(R.string.ds_empty_title),
+                description = stringResource(R.string.ds_empty_description)
+            ) { AddHabitButton(onCreateHabit, enabled = !state.working) }
 
-            habits.size == 1 -> ActiveHabit(
-                habit = habits.single(),
-                state = state,
-                onStartCycle = onStartCycle,
-                onPause = onPause,
-                onResume = onResume,
-                onArchive = { confirmation = HabitConfirmation(it) }
-            )
+            habits.size == 1 -> CozyCard {
+                ActiveHabit(
+                    habit = habits.single(),
+                    state = state,
+                    onStartCycle = onStartCycle,
+                    onPause = onPause,
+                    onResume = onResume,
+                    onArchive = { confirmation = HabitConfirmation(it) }
+                )
+            }
 
             else -> LegacyHabitChoices(habits, !state.working) { habit ->
                 confirmation = HabitConfirmation(habit, habits.map { it.id }.toSet())
@@ -116,7 +130,11 @@ private fun ActiveHabit(
 ) {
     val enabled = !state.working
     val progress = state.cycleProgress
-    Text(habit.name, modifier = Modifier.testTag("habit_active_name"))
+    Text(
+        habit.name,
+        modifier = Modifier.testTag("habit_active_name"),
+        style = MaterialTheme.typography.titleMedium
+    )
     Text(stringResource(R.string.habit_active_limit))
     if (progress == null) {
         TextButton(onClick = { onStartCycle(habit.id) }, enabled = enabled) {
@@ -132,13 +150,12 @@ private fun ActiveHabit(
             onResume = { onResume(habit.id, it) }
         )
     }
-    Button(
+    SecondaryButton(
+        label = stringResource(R.string.habit_archive),
         onClick = { onArchive(habit) },
         enabled = enabled,
         modifier = Modifier.testTag("habit_archive_open")
-    ) {
-        Text(stringResource(R.string.habit_archive))
-    }
+    )
 }
 
 @Composable
@@ -154,37 +171,25 @@ private fun HabitPauseActions(
         HabitCycleStatus.ACTIVE -> {
             val pauseLabel = stringResource(R.string.habit_pause)
             Text(stringResource(R.string.habit_pause_remaining, progress.remainingPauses))
-            Button(
+            SecondaryButton(
+                label = pauseLabel,
                 onClick = { confirming = true },
                 enabled = enabled && progress.remainingPauses > 0,
                 modifier = Modifier.testTag("habit_pause_open")
-            ) {
-                Text(pauseLabel)
-            }
+            )
             if (confirming) {
                 val explanation = stringResource(R.string.habit_pause_confirmation)
-                val cancelLabel = stringResource(R.string.habit_cancel)
-                AlertDialog(
-                    onDismissRequest = { confirming = false },
-                    title = { Text(pauseLabel) },
-                    text = { Text(explanation) },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                confirming = false
-                                onPause()
-                            },
-                            enabled = enabled && progress.remainingPauses > 0,
-                            modifier = Modifier.testTag("habit_pause_confirm")
-                        ) {
-                            Text(pauseLabel)
-                        }
+                ConfirmationDialog(
+                    title = pauseLabel,
+                    message = explanation,
+                    confirmLabel = pauseLabel,
+                    onDismiss = { confirming = false },
+                    onConfirm = {
+                        confirming = false
+                        onPause()
                     },
-                    dismissButton = {
-                        TextButton(onClick = { confirming = false }) {
-                            Text(cancelLabel)
-                        }
-                    }
+                    enabled = enabled && progress.remainingPauses > 0,
+                    confirmModifier = Modifier.testTag("habit_pause_confirm")
                 )
             }
         }
@@ -198,13 +203,12 @@ private fun HabitPauseActions(
                 )
             )
             Text(stringResource(R.string.habit_pause_days, pause.days))
-            Button(
+            PrimaryButton(
+                label = stringResource(R.string.habit_resume),
                 onClick = { onResume(pause.startDate) },
                 enabled = enabled && pause.canResume,
                 modifier = Modifier.testTag("habit_resume")
-            ) {
-                Text(stringResource(R.string.habit_resume))
-            }
+            )
         }
 
         else -> Unit
@@ -256,6 +260,7 @@ private fun LegacyHabitChoices(habits: List<Habit>, enabled: Boolean, onKeep: (H
     )
     for (habit in habits) {
         Button(
+            shape = MaterialTheme.shapes.medium,
             onClick = { onKeep(habit) },
             enabled = enabled,
             modifier = Modifier.testTag("habit_keep_${habit.id}")
@@ -282,21 +287,14 @@ private fun HabitConfirmationDialog(
     } else {
         stringResource(R.string.habit_archive_confirmation, choice.habit.name)
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            val title = if (resolvingConflict) R.string.habit_keep else R.string.habit_archive
-            Text(stringResource(title))
-        },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.testTag("habit_manage_confirm")) {
-                val action = if (resolvingConflict) R.string.habit_keep else R.string.habit_archive
-                Text(stringResource(action))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.habit_cancel)) }
-        }
+    val action = if (resolvingConflict) R.string.habit_keep else R.string.habit_archive
+    ConfirmationDialog(
+        title = stringResource(action),
+        message = message,
+        confirmLabel = stringResource(action),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        destructive = true,
+        confirmModifier = Modifier.testTag("habit_manage_confirm")
     )
 }

@@ -1,7 +1,5 @@
 package com.uniccomj.jivana.presentation.home
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +13,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.core.ui.components.ConfirmationDialog
+import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitSkipState
@@ -48,11 +48,12 @@ internal fun HabitSkipPanel(
         )
     }
     val enabled = state.canChange && !working
-    Button(
+    SecondaryButton(
+        label = stringResource(R.string.habit_skip_use),
         onClick = { confirming = true },
         enabled = enabled && state.remaining > 0 && nextSkip != null,
         modifier = Modifier.testTag("habit_skip_open")
-    ) { Text(stringResource(R.string.habit_skip_use)) }
+    )
     if (state.remaining == 0) Text(stringResource(R.string.habit_skip_exhausted))
     if (confirming && nextSkip != null) {
         SkipConfirmationDialog(
@@ -79,19 +80,14 @@ internal fun HabitSkipPanel(
 private fun SkipConfirmationDialog(enabled: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     val title = stringResource(R.string.habit_skip_use)
     val message = stringResource(R.string.habit_skip_confirmation)
-    val cancel = stringResource(R.string.habit_cancel)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(message) },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                enabled = enabled,
-                modifier = Modifier.testTag("habit_skip_confirm")
-            ) { Text(title) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(cancel) } }
+    ConfirmationDialog(
+        title = title,
+        message = message,
+        confirmLabel = title,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        enabled = enabled,
+        confirmModifier = Modifier.testTag("habit_skip_confirm")
     )
 }
 

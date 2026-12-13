@@ -1,0 +1,6 @@
+
+com.uniccomj.jivana.core.ui.components.SystemBarsLiveChangesTest:.
+
+Time: 9.854
+
+OK (1 test)

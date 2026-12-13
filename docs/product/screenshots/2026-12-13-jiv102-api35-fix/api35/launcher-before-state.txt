@@ -1,0 +1,30 @@
+                NavbarButtonsViewController:
+                    mState=
+                    mFloatingRotationButtonBounds=Rect(0, 0 - 0, 0)
+                    mSysuiStateFlags=allow_gesture|awake
+                    Last set nav button translationY=0.0
+                        mTaskbarNavButtonTranslationY=0.0
+                        mTaskbarNavButtonTranslationYForInAppDisplay=0.0
+                        mTaskbarNavButtonTranslationYForIme=0.0
+                        mTaskbarNavButtonDarkIntensity=1.0
+                        mSlideInViewVisibleNavButtonColorOverride=0.0
+                        mOnTaskbarBackgroundNavButtonColorOverride=1.0
+                        mOnBackgroundNavButtonColorOverrideMultiplier=1.0
+                    NearestTouchFrame:
+                        mWindowOffset=[0, 0]
+                        mIsVertical=false
+                        mTouchingChild=null
+                        mTouchableRegions={android.widget.ImageView{96833e9 I.ED..CL. ......I. 0,0-94,126 #7f0a01df app:id/ime_switcher}=Rect(916, 0 - 964, 126), android.widget.ImageView{1468c22 V.ED..CL. ........ 2,5-190,121 #7f0a00a7 app:id/back}=Rect(163, 5 - 392, 121), android.widget.ImageView{e0836b3 V.ED..CL. ........ 272,5-482,121 #7f0a01b9 app:id/home}=Rect(393, 5 - 684, 121), android.widget.ImageView{65486e IFED..C.. ......I. 0,0-94,126 #7f0a0013 app:id/accessibility_button}=Rect(965, 0 - 1080, 126), android.widget.ImageView{b9c0470 V.ED..CL. ........ 564,5-752,121 #7f0a02bd app:id/recent_apps}=Rect(685, 5 - 915, 121), android.widget.Space{8225ed IFED..CL. ......I. 0,0-94,126}=Rect(0, 0 - 162, 126)}
+                TaskbarDragLayerController:
+                    mBgOffset=0.0
+                    mTaskbarAlpha=1.0
+                    mFolderMargin=42
+                    mLastSetBackgroundAlpha=1.0
+                        mBgOverride=1.0
+                        mBgNavbar=0.0
+                        mBgTaskbar=1.0
+                        mKeyguardBgTaskbar=1.0
+                        mNotificationShadeBgTaskbar=1.0
+                        mImeBgTaskbar=1.0
+                        mAssistantBgTaskbar=1.0
+                TaskbarScrimViewController:

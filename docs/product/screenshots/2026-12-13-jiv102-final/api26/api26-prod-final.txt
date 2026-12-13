@@ -1,0 +1,9 @@
+
+com.uniccomj.jivana.core.ui.components.DesignSystemTest:...
+com.uniccomj.jivana.core.ui.components.SystemBarsTest:.
+com.uniccomj.jivana.core.ui.components.CompatibilityJourneyTest:.
+com.uniccomj.jivana.presentation.navigation.ProdNavigationTest:.
+
+Time: 29.684
+
+OK (6 tests)

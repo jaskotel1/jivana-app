@@ -54,8 +54,8 @@ val JivanaTypography = Typography(
     ),
     titleMedium = TextStyle(
         fontFamily = JivanaFontFamily,
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
         lineHeight = 24.sp,
         letterSpacing = 0.15.sp
     ),
@@ -89,7 +89,7 @@ val JivanaTypography = Typography(
     ),
     labelLarge = TextStyle(
         fontFamily = JivanaFontFamily,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 20.sp,
         letterSpacing = 0.1.sp

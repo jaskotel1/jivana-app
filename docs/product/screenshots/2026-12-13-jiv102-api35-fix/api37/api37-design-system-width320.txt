@@ -1,0 +1,7 @@
+
+com.uniccomj.jivana.core.ui.components.SystemBarPixelMeasurementTest:..
+com.uniccomj.jivana.core.ui.components.DesignSystemTest:...
+
+Time: 20.952
+
+OK (5 tests)

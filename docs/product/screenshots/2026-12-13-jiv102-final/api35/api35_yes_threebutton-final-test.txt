@@ -1,0 +1,19 @@
+
+com.uniccomj.jivana.core.ui.components.SystemBarsTest:
+Error in realActivityUsesDarkIndicatorsOnCreamInTheRequestedSystemConfiguration(com.uniccomj.jivana.core.ui.components.SystemBarsTest):
+java.lang.AssertionError: No dark navigation indicators
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.uniccomj.jivana.core.ui.components.SystemBarsTest.realActivityUsesDarkIndicatorsOnCreamInTheRequestedSystemConfiguration(SystemBarsTest.kt:81)
+
+
+Time: 4.059
+There was 1 failure:
+1) realActivityUsesDarkIndicatorsOnCreamInTheRequestedSystemConfiguration(com.uniccomj.jivana.core.ui.components.SystemBarsTest)
+java.lang.AssertionError: No dark navigation indicators
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.uniccomj.jivana.core.ui.components.SystemBarsTest.realActivityUsesDarkIndicatorsOnCreamInTheRequestedSystemConfiguration(SystemBarsTest.kt:81)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1

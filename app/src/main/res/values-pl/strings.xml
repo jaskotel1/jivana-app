@@ -15,7 +15,7 @@
     <string name="habit_period_pending">Okres w toku</string>
     <string name="habit_period_not_applicable">Brak aktywnego obowiązku</string>
     <string name="habit_pause_skip_conflict">Pauza kolidowałaby z zapisanym Skip. Cofnij odpowiedni Skip przed wstrzymaniem.</string>
-    <string name="home_title">Strona główna</string>
+    <string name="home_title">Główna</string>
     <string name="habits_title">Nawyki</string>
     <string name="avatar_title">Avatar</string>
     <string name="settings_title">Ustawienia</string>
@@ -108,4 +108,10 @@
     <string name="habit_template_journal">Prowadzenie dziennika</string>
     <string name="habit_template_journal_description">Zapisz kilka zdań o swoim dniu.</string>
     <string name="home_jive_hidden">Jive jest ukryty</string>
+    <string name="ds_progress">Postęp</string>
+    <string name="ds_jive">Jive</string>
+    <string name="ds_menu">Menu</string>
+    <string name="ds_back">Wstecz</string>
+    <string name="ds_empty_title">Tutaj zaczyna się Twój nawyk</string>
+    <string name="ds_empty_description">Wybierz jeden mały nawyk na początek.</string>
 </resources>
