@@ -1,6 +1,6 @@
 # JIV-101 — Specyfikacje komponentów i stanów
 
-Projekt do akceptacji. Wymiary w dp odnoszą się do układu, a skale w sp do tekstu. Wszystkie komponenty używają [jednego zestawu tokenów Playful Cozy](jivana-design-system.md). Właściciele ekranów dostają wspólne wzorce. Dane, uprawnienia i powrót wynikają z [kontraktu JIV-99](mvp-journey-navigation.md).
+**APPROVED — właściciel produktu, Marek Janczak, 13 grudnia 2026 r.** [Formalna akceptacja i warunki implementacji](jivana-design-system.md#formalna-akceptacja-i-przekazanie-do-implementacji--2026-12-13) obejmują wszystkie 17 komponentów i ich stany. Wymiary w dp odnoszą się do układu, a skale w sp do tekstu. Wszystkie komponenty używają [jednego zestawu tokenów Playful Cozy](jivana-design-system.md). Właściciele ekranów dostają wspólne wzorce. Dane, uprawnienia i powrót wynikają z [kontraktu JIV-99](mvp-journey-navigation.md).
 
 ## Wspólne reguły
 
@@ -40,7 +40,7 @@ Konsekwencję stanu ogłaszaj po faktycznym wyniku. Stan wyłączony zachowuje c
 | **EmptyState** | Ikona 24–32 jako element pomocniczy, nagłówek `titleMedium`, opis, pojedyncza akcja jeśli jest właściwa. Karta rośnie z tekstem | Brak nawyku, brak historii, brak wyników wyszukiwania. Brak historii kieruje do Home, wyszukiwarka pozostawia własny nawyk. Archiwum pozostaje dostępne, jeśli istnieje |
 | **ErrorState** | Etykieta i opis w `errorContainer`, przycisk ponowienia od 48 wysokości. Błąd pola pozostaje przy polu. Strona błędu zachowuje miejsce na nagłówek i dostępne wyjścia | Błąd odczytu, zapisu, walidacji, brak uprawnień i dane nieaktualne. Ponowny odczyt przed retry niepewnego zapisu. Lokalna praca offline działa, a brak usługi dotyczy tylko zewnętrznej funkcji |
 
-## Mapowanie na Compose do wykorzystania po akceptacji
+## Mapowanie na Compose do implementacji w JIV-102
 
 | Specyfikacja | Prawdopodobny punkt integracji |
 | --- | --- |
@@ -50,4 +50,4 @@ Konsekwencję stanu ogłaszaj po faktycznym wyniku. Stan wyłączony zachowuje c
 | Nawigacja | M3 `TopAppBar`, `NavigationBar`, `NavigationBarItem` oraz menu. Insets przez elementy okna i layout aplikacji. JIV-130 realizuje zachowanie wariantu A po JIV-102 |
 | Odczyt i feedback | M3 wskaźnik postępu i snackbar, spójne stany Empty/Error, akcje w warstwie prezentacji. Minimalny cel i kolejność fokusu zweryfikować w realnym drzewie semantyki |
 
-Porównanie ekranów i scenariusze przeglądu są w [materiale do akceptacji](jivana-design-system-review.md).
+Porównanie ekranów i scenariusze przeglądu są w [zatwierdzonym materiale przeglądowym](jivana-design-system-review.md).
