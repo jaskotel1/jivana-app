@@ -90,6 +90,7 @@ fun BottomNavigationBar(
                                     MainTab.Jive -> R.string.ds_jive
                                 }
                             ),
+                            modifier = Modifier.fillMaxWidth(),
                             style = MaterialTheme.typography.labelMedium,
                             textAlign = TextAlign.Center
                         )
