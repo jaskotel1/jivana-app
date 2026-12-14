@@ -114,6 +114,11 @@ w katalogu zewnętrznym aplikacji na emulatorze.
 
 Raport migracji, wyniki i checklistę opisuje [jive-cleanup.md](jive-cleanup.md).
 
+Dobór testów i częstotliwość uruchamiania określa
+[strategia Risk-Based Testing](testing-strategy.md). Domyślny emulator to API 35;
+w trakcie zmian uruchamiaj testy dotyczące zmienianego zachowania. Poniższe polecenia
+pełnych zestawów służą punktom kontrolnym i nie są checklistą po każdej poprawce.
+
 Polecenia:
 
 ```powershell

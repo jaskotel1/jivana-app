@@ -4,6 +4,7 @@
 
 - [Architecture overview](docs/architecture/overview.md)
 - [Development setup](docs/development/setup.md)
+- [Risk-based testing strategy](docs/development/testing-strategy.md)
 - [Jive Canvas and DEV Playground](docs/development/jive-playground.md)
 - [Legacy Jive cleanup report](docs/development/jive-cleanup.md)
 - [Architecture Decision Records](docs/decisions/README.md)
@@ -26,9 +27,16 @@ Individual checks and formatting:
 
 ## Continuous integration
 
-GitHub Actions runs Android CI for every push and for pull requests targeting
-`master` or `develop`. The workflow runs code quality checks, debug unit tests,
-and builds both the `devDebug` and `prodDebug` variants.
+GitHub Actions runs Android CI for pushes to `master` or `develop` and for pull
+requests targeting those branches. The workflow runs code quality checks, debug unit tests,
+and builds both the `devDebug` and `prodDebug` variants. It does not currently run
+emulator instrumentation, screenshots, TalkBack or a compatibility matrix. SDK 37.0
+in the workflow is a compilation dependency, not an emulator test result.
+
+API 35 is the default development emulator. Run focused tests during implementation;
+use [the testing strategy](docs/development/testing-strategy.md) for PR gates,
+major-feature regression checkpoints and release compatibility checks. This policy
+does not change the existing CI workflow or any story acceptance criteria.
 
 The local equivalent of the primary quality gate is:
 

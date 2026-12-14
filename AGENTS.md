@@ -347,6 +347,37 @@ Prioritize testing:
 
 Test user-visible behavior rather than internal Compose implementation details.
 
+## Risk-based verification — mandatory
+
+Use [the testing strategy](docs/development/testing-strategy.md) to select and report
+verification. Story acceptance criteria and explicit owner requirements remain mandatory;
+this policy never weakens them.
+
+* API 35 / `devDebug` is the default development emulator and variant.
+* During implementation, batch coherent changes and run tests for the changed behavior
+  and its immediate dependencies. Do not run full instrumentation regression after each
+  small fix. Rerun a wider suite only when new scope, failures or remaining risk justify it.
+* Before opening a PR, run `qualityCheck`, DEV/PROD debug unit tests, appropriate builds
+  (normally both debug variants), and instrumentation selected by risk. Release builds
+  are required when release configuration, packaging or acceptance criteria need them;
+  four builds are not the default after every edit.
+* Run full DEV/PROD instrumentation regression on API 35 before merging a major feature
+  or at an agreed integration checkpoint. A green JVM/build CI run does not replace it.
+* Do not automatically start API 26, 36 or 37 for routine changes. Use targeted
+  multi-version tests for platform compatibility, SDK/dependency changes, notifications,
+  permissions, system navigation/insets, lifecycle, platform-dependent rendering and
+  existing platform exceptions. Select affected versions and boundaries explicitly.
+* New screens and significant layout changes require PL/EN checks at 320 dp and 200%
+  text, with reachable primary actions, scrolling, focus and accessibility semantics.
+* Run the full compatibility matrix before MVP release and subsequent production
+  releases, including required accessibility and actual-render checks.
+* Never delete tests, weaken assertions, disable failing checks or skip story acceptance
+  tests to shorten verification. Propose and justify CI changes before modifying CI.
+* Every implementation report and PR must state executed tests and results, omitted
+  areas and why, residual regression risk, and recommended additional pre-release checks.
+  Record the commit/configuration and distinguish PASS, FAIL, BLOCKED and NOT RUN;
+  never claim an unexecuted or historical test as a new PASS.
+
 ## Coroutines
 
 Use structured concurrency.
