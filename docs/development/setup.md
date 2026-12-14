@@ -2,9 +2,9 @@
 
 ## Requirements
 
-- JDK 17 to run Gradle and Android Gradle Plugin 9.3.1.
+- JDK 17 to run Gradle and Android Gradle Plugin 9.3.3.
 - Android SDK Platform 37.0 (`compileSdk 37.0`).
-- An Android Studio version compatible with Android Gradle Plugin 9.3.1.
+- An Android Studio version compatible with Android Gradle Plugin 9.3.3.
 
 The application currently uses `targetSdk 36` and `minSdk 26`. Java source and
 target compatibility remain set to Java 11.
@@ -14,7 +14,9 @@ target compatibility remain set to Java 11.
 1. Clone the repository.
 2. Open the repository root in Android Studio.
 3. Use JDK 17 as the Gradle JDK and allow Gradle sync to finish.
-4. Select the `devDebug` build variant for regular development.
+4. Select the `devDebug` build variant and an API 35 emulator for regular development.
+5. Follow the [risk-based testing strategy](testing-strategy.md) to select verification.
+   Installing SDK Platform 37.0 for compilation does not require an API 37 emulator.
 
 Use the committed Gradle Wrapper, currently Gradle 9.5.0. A separate Gradle
 installation is not required. On Windows, replace `./gradlew` with
@@ -49,7 +51,18 @@ tests use `app/src/androidTestDev`, and PROD navigation tests use
 connected Android device or running emulator. Canvas engine unit tests are
 shared in `app/src/test` and run for both flavors.
 
-Run the DEV debug instrumentation tests with:
+Run only the relevant classes during implementation, normally on API 35. For example:
+
+```shell
+./gradlew :app:connectedDevDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.uniccomj.jivana.presentation.habitcreate.CreateHabitNavigationTest"
+```
+
+The full-suite commands below are for major-feature merge gates, agreed integration
+checkpoints and release verification; they are not a per-edit checklist. Select the
+intended emulator with `ANDROID_SERIAL` and verify the actual device/API in the report.
+Do not run tests against an unrelated connected physical device.
+
+Run full DEV/PROD debug instrumentation with:
 
 ```shell
 ./gradlew connectedDevDebugAndroidTest
