@@ -1,10 +1,13 @@
 package com.uniccomj.jivana.presentation.navigation
 
-import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,11 +17,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.core.ui.components.BottomNavigationBar
+import com.uniccomj.jivana.core.ui.components.MainTab
 import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveReaction
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitRoute
@@ -42,65 +49,125 @@ fun AppNavHost(
 ) {
     NavHost(
         navController = navController,
-        startDestination = startDestination.route,
-        modifier = modifier
+        startDestination = startDestination.sectionRoute,
+        modifier = modifier.fillMaxSize()
     ) {
-        composable(AppDestination.Home.route) {
-            val openCreateHabit = {
-                navController.navigate(AppDestination.CreateHabit.route) { launchSingleTop = true }
-            }
-            Column(Modifier.fillMaxSize()) {
-                HomeScreen(
-                    condition = jiveCondition,
-                    modifier = Modifier.weight(1f),
-                    reactions = jiveReactions
-                ) {
-                    if (habitManagement == null) {
-                        AddHabitButton(openCreateHabit)
-                    } else {
-                        val state by habitManagement.state.collectAsState()
-                        HabitManagementPanel(
-                            state = state,
-                            onCreateHabit = openCreateHabit,
-                            onArchive = habitManagement::archive,
-                            onResolveConflict = habitManagement::resolveConflict,
-                            onStartCycle = habitManagement::startCycle,
-                            onPause = habitManagement::pause,
-                            onResume = habitManagement::resume,
-                            onSetSkip = habitManagement::setSkip
-                        )
-                    }
-                }
-                DevelopmentHomeAction(
-                    navController = navController,
-                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(16.dp)
-                )
-            }
-        }
-        composable(AppDestination.Habits.route) {
-            DestinationPlaceholder(titleRes = R.string.habits_title)
-        }
-        composable(AppDestination.CreateHabit.route) { entry ->
-            // The Activity's Hilt factory consumes this entry's SavedStateHandle creation extras.
+        mainSections(jiveCondition, jiveReactions, navController, habitManagement)
+        composable(AppDestination.CreateHabit.route) { createEntry ->
             val createHabitViewModel: CreateHabitViewModel = viewModel(
-                viewModelStoreOwner = entry,
+                viewModelStoreOwner = createEntry,
                 factory = createHabitFactory
             )
-            CreateHabitRoute(viewModel = createHabitViewModel, onBack = {
-                navController.popBackStack()
-            })
-        }
-        composable(AppDestination.Avatar.route) {
-            DestinationPlaceholder(titleRes = R.string.avatar_title)
+            FocusedDestination {
+                CreateHabitRoute(createHabitViewModel, navController::returnToSource)
+            }
         }
         composable(AppDestination.Settings.route) {
-            DestinationPlaceholder(titleRes = R.string.settings_title)
+            SettingsDestination(navController::returnToSource)
         }
         developmentDestinations(navController)
     }
 }
 
+private fun NavGraphBuilder.mainSections(
+    condition: JiveCondition,
+    reactions: Flow<JiveReaction>,
+    navController: NavHostController,
+    habitManagement: HabitManagementViewModel?
+) {
+    MainTab.entries.forEach { tab ->
+        navigation(tab.destination.route, tab.graphRoute) {
+            composable(tab.destination.route) { entry ->
+                // The entry owns its layout during transitions; Settings never resizes its source.
+                MainSectionScaffold(entry.destination.mainTab()!!, navController) {
+                    when (tab) {
+                        MainTab.Home -> HomeDestination(
+                            condition,
+                            reactions,
+                            navController,
+                            habitManagement
+                        )
+
+                        MainTab.Progress -> SectionEntryScreen(R.string.navigation_progress_intro)
+
+                        MainTab.Jive -> SectionEntryScreen(R.string.navigation_jive_intro)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
-private fun DestinationPlaceholder(@StringRes titleRes: Int) {
-    Text(text = stringResource(titleRes))
+private fun MainSectionScaffold(
+    tab: MainTab,
+    navController: NavHostController,
+    content: @Composable () -> Unit
+) {
+    Scaffold(
+        topBar = {
+            NavigationTopBar(
+                stringResource(tab.titleRes),
+                isSettings = false,
+                onSettings = {
+                    navController.navigate(AppDestination.Settings.route) { launchSingleTop = true }
+                },
+                onBack = navController::returnToSource
+            )
+        },
+        bottomBar = {
+            Box(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
+                BottomNavigationBar(tab, navController::selectTab)
+            }
+        }
+    ) { padding -> Box(Modifier.padding(padding)) { content() } }
+}
+
+@Composable
+internal fun FocusedDestination(content: @Composable () -> Unit) {
+    Scaffold { padding -> Box(Modifier.padding(padding)) { content() } }
+}
+
+@Composable
+private fun SettingsDestination(onBack: () -> Unit) {
+    Scaffold(topBar = {
+        NavigationTopBar(stringResource(R.string.settings_title), true, {}, onBack)
+    }) { padding ->
+        Box(Modifier.padding(padding)) { SectionEntryScreen(R.string.navigation_settings_intro) }
+    }
+}
+
+@Composable
+private fun HomeDestination(
+    condition: JiveCondition,
+    reactions: Flow<JiveReaction>,
+    navController: NavHostController,
+    habitManagement: HabitManagementViewModel?
+) {
+    val openCreateHabit = {
+        navController.navigate(AppDestination.CreateHabit.route) { launchSingleTop = true }
+    }
+    Column(Modifier.fillMaxSize()) {
+        HomeScreen(condition, Modifier.weight(1f), reactions) {
+            if (habitManagement == null) {
+                AddHabitButton(openCreateHabit)
+            } else {
+                val state by habitManagement.state.collectAsState()
+                HabitManagementPanel(
+                    state = state,
+                    onCreateHabit = openCreateHabit,
+                    onArchive = habitManagement::archive,
+                    onResolveConflict = habitManagement::resolveConflict,
+                    onStartCycle = habitManagement::startCycle,
+                    onPause = habitManagement::pause,
+                    onResume = habitManagement::resume,
+                    onSetSkip = habitManagement::setSkip
+                )
+            }
+        }
+        DevelopmentHomeAction(
+            navController,
+            Modifier.align(Alignment.CenterHorizontally).padding(16.dp)
+        )
+    }
 }

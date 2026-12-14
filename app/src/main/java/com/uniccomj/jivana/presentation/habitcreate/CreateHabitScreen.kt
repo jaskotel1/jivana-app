@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -29,6 +30,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.core.ui.components.ConfirmationDialog
 import com.uniccomj.jivana.core.ui.components.FrequencySelector
 import com.uniccomj.jivana.core.ui.components.JivanaTextField
 import com.uniccomj.jivana.core.ui.components.PrimaryButton
@@ -41,19 +43,47 @@ import com.uniccomj.jivana.domain.usecase.HabitValidationError
 fun CreateHabitRoute(viewModel: CreateHabitViewModel, onBack: () -> Unit) {
     val state by viewModel.state.collectAsState()
     var expandedCategory by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(state.saved) { if (state.saved) onBack() }
-    BackHandler(enabled = state.configuring) {
-        viewModel.returnToCatalog()
+    var discardOpen by remember { mutableStateOf(false) }
+    val screenState = rememberSaveableStateHolder()
+    LaunchedEffect(state.saved, state.discarded) {
+        if (state.saved || state.discarded) onBack()
     }
-    if (state.configuring) {
-        CreateHabitForm(state, viewModel)
-    } else {
-        HabitCatalogScreen(
-            expandedCategory = expandedCategory,
-            onCategoryClick = { expandedCategory = it.takeUnless { it == expandedCategory } },
-            onTemplateClick = viewModel::openForm,
-            onCustomClick = { viewModel.openForm() },
-            onBack = onBack
+    val leaveFlow = {
+        if (state.hasDraft) discardOpen = true else viewModel.discard()
+    }
+    BackHandler {
+        when {
+            state.saving -> Unit
+            state.configuring -> viewModel.returnToCatalog()
+            else -> leaveFlow()
+        }
+    }
+    screenState.SaveableStateProvider(if (state.configuring) "form" else "catalog") {
+        if (state.configuring) {
+            CreateHabitForm(state, viewModel)
+        } else {
+            HabitCatalogScreen(
+                expandedCategory = expandedCategory,
+                onCategoryClick = { expandedCategory = it.takeUnless { it == expandedCategory } },
+                onTemplateClick = viewModel::openForm,
+                onCustomClick = { viewModel.openForm() },
+                onBack = leaveFlow
+            )
+        }
+    }
+    if (discardOpen) {
+        ConfirmationDialog(
+            title = stringResource(R.string.navigation_discard_title),
+            message = stringResource(R.string.navigation_discard_message),
+            confirmLabel = stringResource(R.string.navigation_discard),
+            onConfirm = {
+                discardOpen = false
+                viewModel.discard()
+            },
+            onDismiss = { discardOpen = false },
+            destructive = true,
+            confirmModifier = Modifier.testTag("habit_discard_confirm"),
+            dismissLabel = stringResource(R.string.navigation_stay)
         )
     }
 }

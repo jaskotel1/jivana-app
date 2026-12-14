@@ -15,9 +15,12 @@ data class CreateHabitUiState(
     val saving: Boolean = false,
     val validationError: HabitValidationError? = null,
     val saveFailure: HabitSaveFailure? = null,
-    val saved: Boolean = false
+    val saved: Boolean = false,
+    val discarded: Boolean = false,
+    val hasDraft: Boolean = false
 ) {
-    internal val canEdit get() = configuring && !saving && !saved
+    internal val finished get() = saved || discarded
+    internal val canEdit get() = configuring && !saving && !finished
 }
 
 internal const val DefaultWeeklyTarget = 3

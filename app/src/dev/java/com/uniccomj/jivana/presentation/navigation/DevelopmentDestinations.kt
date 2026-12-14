@@ -16,7 +16,7 @@ private const val JivePlaygroundRoute = "dev/jive-playground"
 
 fun NavGraphBuilder.developmentDestinations(navController: NavHostController) {
     composable(JivePlaygroundRoute) {
-        JivePlaygroundScreen(onBack = { navController.popBackStack() })
+        FocusedDestination { JivePlaygroundScreen(onBack = { navController.popBackStack() }) }
     }
 }
 

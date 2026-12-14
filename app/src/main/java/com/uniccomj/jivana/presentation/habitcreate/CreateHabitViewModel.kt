@@ -35,7 +35,9 @@ class CreateHabitViewModel @Inject constructor(
             weeklyTarget = savedState.get<Int>(WeeklyTargetKey)
                 ?.takeIf { it in HabitSchedule.WeeklyTarget.AllowedTargets } ?: DefaultWeeklyTarget,
             startDate = savedState.get<Long>(StartDateKey)?.let(LocalDate::ofEpochDay),
-            saved = savedState[SavedKey] ?: false
+            saved = savedState[SavedKey] ?: false,
+            discarded = savedState[DiscardedKey] ?: false,
+            hasDraft = savedState.get<String>(ChoiceKey) != null
         )
     )
     val state = mutableState.asStateFlow()
@@ -47,7 +49,7 @@ class CreateHabitViewModel @Inject constructor(
         description: String = ""
     ) {
         val current = state.value
-        if (current.configuring || current.saving || current.saved) return
+        if (current.configuring || current.saving || current.finished) return
         val id = template?.id ?: CustomChoice
         val weeklyTarget = template?.suggestedWeeklyTarget
         val next = if (savedState.get<String>(ChoiceKey) == id) {
@@ -62,12 +64,20 @@ class CreateHabitViewModel @Inject constructor(
                 weeklyTarget = weeklyTarget ?: DefaultWeeklyTarget
             )
         }
-        persistDraft(next)
+        persistDraft(next.copy(hasDraft = true))
     }
 
     fun returnToCatalog() {
         if (!state.value.canEdit) return
         persistDraft(state.value.copy(configuring = false))
+    }
+
+    /** Terminal for this navigation entry; a fresh flow gets a new entry and request token. */
+    fun discard() {
+        if (state.value.saving || state.value.finished) return
+        savedState.clearHabitDraft()
+        savedState[DiscardedKey] = true
+        mutableState.value = CreateHabitUiState(discarded = true)
     }
 
     fun updateName(value: String) = edit {
@@ -121,7 +131,8 @@ class CreateHabitViewModel @Inject constructor(
                     startDate = input.startDate
                 )
                 savedState[SavedKey] = true
-                draft.copy(saved = true)
+                savedState.clearHabitDraft()
+                CreateHabitUiState(saved = true)
             } catch (error: HabitValidationException) {
                 draft.copy(validationError = error.error)
             } catch (_: HabitOperationException.ActiveHabitLimitReached) {
@@ -146,6 +157,12 @@ class CreateHabitViewModel @Inject constructor(
         const val WeeklyTargetKey = "habit.weeklyTarget"
         const val StartDateKey = "habit.startDate"
         const val SavedKey = "habit.saved"
+        const val DiscardedKey = "habit.discarded"
         const val CustomChoice = "custom"
     }
+}
+
+private fun SavedStateHandle.clearHabitDraft() {
+    keys().filter { it != "habit.request" && it != "habit.saved" && it != "habit.discarded" }
+        .forEach { remove<Any>(it) }
 }

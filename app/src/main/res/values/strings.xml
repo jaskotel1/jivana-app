@@ -115,4 +115,13 @@
     <string name="ds_back">Back</string>
     <string name="ds_empty_title">Your habit starts here</string>
     <string name="ds_empty_description">Choose one small habit to begin.</string>
+    <string name="navigation_home_title">Home</string>
+    <string name="navigation_progress_intro">Your habit history and statistics will be available here in a future update. You can manage your habit on Home.</string>
+    <string name="navigation_jive_intro">More about Jive’s condition will be available here in a future update. You can see Jive on Home.</string>
+    <string name="navigation_settings_intro">Application preferences are not available yet.</string>
+    <string name="navigation_menu_description">Application options</string>
+    <string name="navigation_discard_title">Discard habit draft?</string>
+    <string name="navigation_discard_message">Returning to the catalog keeps your draft. Leaving now will discard it without creating a habit.</string>
+    <string name="navigation_discard">Discard</string>
+    <string name="navigation_stay">Stay</string>
 </resources>

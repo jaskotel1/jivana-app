@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
@@ -70,7 +71,10 @@ fun BottomNavigationBar(
                     border = if (active) BorderStroke(1.dp, colors.primary) else null
                 ) {
                     Column(
-                        Modifier.defaultMinSize(minHeight = 80.dp).padding(JivanaSpacing.Small),
+                        Modifier.defaultMinSize(minHeight = 80.dp).padding(
+                            horizontal = JivanaSpacing.ExtraSmall,
+                            vertical = JivanaSpacing.Small
+                        ),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(
                             JivanaSpacing.ExtraSmall,
@@ -86,7 +90,8 @@ fun BottomNavigationBar(
                                     MainTab.Jive -> R.string.ds_jive
                                 }
                             ),
-                            style = MaterialTheme.typography.labelMedium
+                            style = MaterialTheme.typography.labelMedium,
+                            textAlign = TextAlign.Center
                         )
                     }
                 }

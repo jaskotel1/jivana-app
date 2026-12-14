@@ -6,8 +6,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -46,23 +44,22 @@ class MainActivity : ComponentActivity() {
             val jiveCondition by jiveConditionViewModel.condition.collectAsState()
             val refreshFailed by jiveConditionViewModel.refreshFailed.collectAsState()
             JivanaTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(Modifier.padding(innerPadding)) {
-                        if (refreshFailed) {
-                            ErrorState(stringResource(R.string.habit_schedule_error)) {
-                                SecondaryButton(
-                                    stringResource(R.string.habit_retry),
-                                    jiveConditionViewModel::refreshForCurrentDay
-                                )
-                            }
+                Column(Modifier.fillMaxSize()) {
+                    if (refreshFailed) {
+                        ErrorState(stringResource(R.string.habit_schedule_error)) {
+                            SecondaryButton(
+                                stringResource(R.string.habit_retry),
+                                jiveConditionViewModel::refreshForCurrentDay
+                            )
                         }
-                        AppNavHost(
-                            jiveCondition = jiveCondition,
-                            jiveReactions = jiveConditionViewModel.reactions,
-                            createHabitFactory = defaultViewModelProviderFactory,
-                            habitManagement = habitManagementViewModel
-                        )
                     }
+                    AppNavHost(
+                        modifier = Modifier.weight(1f),
+                        jiveCondition = jiveCondition,
+                        jiveReactions = jiveConditionViewModel.reactions,
+                        createHabitFactory = defaultViewModelProviderFactory,
+                        habitManagement = habitManagementViewModel
+                    )
                 }
             }
         }
