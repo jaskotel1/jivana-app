@@ -119,3 +119,13 @@ Pozostałe różnice względem grafiki obejmują płaskie wypełnienie ikon i ka
 z zatwierdzonej palety zamiast ilustracyjnych gradientów oraz systemowy krój
 bezszeryfowy. Kształty wektorów są przybliżeniem konturów rastrowej referencji.
 Treść ekranów pozostaje tymczasowa. Dalsze kryteria akceptacji obowiązują przed scaleniem.
+
+
+### Korekta dolnego paska — do finalnej akceptacji
+
+Kapsuła ma maksymalnie 88 dp szerokości i co najmniej 58 dp wysokości, z możliwością
+wzrostu przy skalowaniu tekstu. Cała kolumna zakładki pozostaje klikalna.
+Ikony mają 23 dp, etykiety 12 sp Medium, kolor etykiet #30243A,
+nieaktywnych ikon #51445A i aktywnych #653B91. Tło kapsuły pozostaje #E9DBF8.
+Kompilacja devDebug i ukierunkowany test przełączania/retap/Back 1/1 PASS na API 35.
+[Zrzut Home, tekst 100%](screenshots/2026-12-15-navigation/pl/home-bottom-refined.png).

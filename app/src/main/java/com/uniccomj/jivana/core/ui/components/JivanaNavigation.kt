@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -24,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -47,38 +49,55 @@ fun BottomNavigationBar(
         ) {
             MainTab.entries.forEach { tab ->
                 val active = tab == selected
-                Surface(
-                    Modifier.weight(1f).selectable(selected = active, role = Role.Tab, onClick = {
-                        onSelect(tab)
-                    }),
-                    shape = RoundedCornerShape(22.dp),
-                    color = if (active) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerLowest
-                    },
-                    contentColor = MaterialTheme.colorScheme.primary
+                Box(
+                    Modifier.weight(1f).defaultMinSize(minHeight = 58.dp)
+                        .selectable(selected = active, role = Role.Tab, onClick = {
+                            onSelect(tab)
+                        }),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Column(
-                        Modifier.defaultMinSize(
-                            minHeight = 62.dp
-                        ).padding(horizontal = 4.dp, vertical = 6.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
+                    Surface(
+                        Modifier.widthIn(max = 88.dp).fillMaxWidth(),
+                        shape = RoundedCornerShape(22.dp),
+                        color = if (active) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            Color.Transparent
+                        }
                     ) {
-                        Icon(painterResource(tab.icon(active)), null, Modifier.size(25.dp))
-                        Text(
-                            stringResource(
-                                when (tab) {
-                                    MainTab.Home -> R.string.home_title
-                                    MainTab.Progress -> R.string.ds_progress
-                                    MainTab.Jive -> R.string.ds_jive
+                        Column(
+                            Modifier.defaultMinSize(minHeight = 58.dp)
+                                .padding(horizontal = 4.dp, vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(
+                                3.dp,
+                                Alignment.CenterVertically
+                            )
+                        ) {
+                            Icon(
+                                painterResource(tab.icon(active)),
+                                null,
+                                Modifier.size(23.dp),
+                                tint = if (active) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    NavigationInactive
                                 }
-                            ),
-                            Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.labelLarge,
-                            textAlign = TextAlign.Center
-                        )
+                            )
+                            Text(
+                                stringResource(
+                                    when (tab) {
+                                        MainTab.Home -> R.string.home_title
+                                        MainTab.Progress -> R.string.ds_progress
+                                        MainTab.Jive -> R.string.ds_jive
+                                    }
+                                ),
+                                Modifier.fillMaxWidth(),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.labelMedium,
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
@@ -149,3 +168,5 @@ fun AppTopBar(
         }
     }
 }
+
+private val NavigationInactive = Color(0xFF51445A)
