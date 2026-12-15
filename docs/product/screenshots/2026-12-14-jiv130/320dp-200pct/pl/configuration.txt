@@ -1,0 +1,1 @@
+API=35 language=pl widthDp=320 fontScale=2.0 density=420

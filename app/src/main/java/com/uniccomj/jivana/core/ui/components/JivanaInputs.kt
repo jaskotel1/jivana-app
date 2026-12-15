@@ -163,7 +163,8 @@ fun ConfirmationDialog(
     modifier: Modifier = Modifier,
     destructive: Boolean = false,
     enabled: Boolean = true,
-    confirmModifier: Modifier = Modifier
+    confirmModifier: Modifier = Modifier,
+    dismissLabel: String? = null
 ) {
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -182,7 +183,7 @@ fun ConfirmationDialog(
                 ConfirmationHeading(title)
                 Text(message)
                 SecondaryButton(
-                    stringResource(R.string.habit_cancel),
+                    dismissLabel ?: stringResource(R.string.habit_cancel),
                     onDismiss,
                     Modifier.fillMaxWidth()
                 )

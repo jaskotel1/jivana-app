@@ -180,5 +180,64 @@ class CreateHabitViewModelTest {
             coVerify(exactly = 0) { create.createWithSchedule(any(), any(), any(), any(), null) }
         }
 
+    @Test
+    fun `discard clears saved draft and remains terminal after restoration`() {
+        val handle = SavedStateHandle()
+        val vm = CreateHabitViewModel(create, handle).apply { openForm() }
+        vm.updateName("Discard me")
+        vm.returnToCatalog()
+        assertTrue(vm.state.value.hasDraft)
+        vm.discard()
+        val restored = CreateHabitViewModel(create, copyHandle(handle))
+        restored.openForm()
+        restored.save()
+        assertTrue(restored.state.value.discarded)
+        assertFalse(restored.state.value.hasDraft)
+        assertEquals("", restored.state.value.name)
+        assertFalse(handle.keys().contains("habit.choice"))
+        coVerify(exactly = 0) { create.createWithSchedule(any(), any(), any(), any(), null) }
+    }
+
+    @Test
+    fun `successful save clears draft and restored entry cannot write again`() =
+        runTest(dispatcher) {
+            coEvery { create.createWithSchedule(any(), any(), any(), any(), null) } returns habit()
+            val handle = SavedStateHandle()
+            val vm = CreateHabitViewModel(create, handle).apply { openForm() }
+            vm.updateName("Water")
+            vm.save()
+            advanceUntilIdle()
+            val restored = CreateHabitViewModel(create, copyHandle(handle))
+            restored.openForm()
+            restored.save()
+            advanceUntilIdle()
+            assertTrue(restored.state.value.saved)
+            assertFalse(restored.state.value.hasDraft)
+            assertEquals("", restored.state.value.name)
+            coVerify(exactly = 1) { create.createWithSchedule(any(), any(), any(), any(), null) }
+        }
+
+    @Test
+    fun `discard during a commit cannot erase or cancel its successful result`() =
+        runTest(dispatcher) {
+            val gate = CompletableDeferred<Habit>()
+            coEvery { create.createWithSchedule(any(), any(), any(), any(), null) } coAnswers
+                { gate.await() }
+            val vm = CreateHabitViewModel(create, SavedStateHandle()).apply { openForm() }
+            vm.updateName("Water")
+            vm.save()
+            runCurrent()
+            vm.discard()
+            assertTrue(vm.state.value.saving)
+            assertEquals("Water", vm.state.value.name)
+            gate.complete(habit())
+            advanceUntilIdle()
+            assertTrue(vm.state.value.saved)
+            assertFalse(vm.state.value.discarded)
+        }
+
+    private fun copyHandle(handle: SavedStateHandle) =
+        SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
+
     private fun habit() = Habit("id", "Water", null, HabitSchedule.Daily, LocalDate.of(2026, 11, 5))
 }

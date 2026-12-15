@@ -6,11 +6,13 @@ import android.graphics.Color
 import android.graphics.Rect
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.uniccomj.jivana.MainActivity
+import com.uniccomj.jivana.core.ui.theme.JivanaSurfaceContainer
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -115,7 +117,8 @@ class SystemBarsTest {
                     bitmap,
                     bitmap.height - navigationHeight - 8,
                     bitmap.height - navigationHeight,
-                    emptyList()
+                    emptyList(),
+                    referenceBackground = JivanaSurfaceContainer.toArgb()
                 )
                 assertTrue(
                     "Protection exceeds navigation inset: $aboveBar",
@@ -133,7 +136,8 @@ internal fun inspectBar(
     top: Int,
     bottom: Int,
     cutouts: List<Rect>,
-    neutralIndicatorsOnly: Boolean = false
+    neutralIndicatorsOnly: Boolean = false,
+    referenceBackground: Int = Cream
 ): BarPixels {
     var cream = 0
     var dark = 0
@@ -144,7 +148,7 @@ internal fun inspectBar(
             if (cutouts.any { it.contains(x, y) }) continue
             val pixel = bitmap.getPixel(x, y)
             colors[pixel] = (colors[pixel] ?: 0) + 1
-            if (pixel == Cream) cream++
+            if (pixel == referenceBackground) cream++
             if (pixelContrast(pixel, Cream) >= 3.0) {
                 dark++
             }

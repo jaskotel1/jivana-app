@@ -42,15 +42,12 @@ fun HomeScreen(
 ) {
     val visualState = remember(condition) { JiveVisualStateResolver.resolve(condition) }
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier = modifier.fillMaxSize().testTag(
+            "home_scroll"
+        ).verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(
-            text = stringResource(R.string.home_title),
-            style = MaterialTheme.typography.headlineSmall
-        )
-        Spacer(modifier = Modifier.height(24.dp))
         val characterModifier = Modifier.fillMaxWidth(JiveWidthFraction).widthIn(max = 280.dp)
         if (condition.hidden) {
             Box(

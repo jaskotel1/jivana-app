@@ -7,6 +7,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -47,6 +48,9 @@ class CompatibilityJourneyTest {
         Espresso.closeSoftKeyboard()
         click("habit_cancel")
         click("habit_catalog_cancel")
+        waitFor("habit_discard_confirm")
+        compose.onNodeWithTag("habit_create_open").assertDoesNotExist()
+        compose.onNodeWithTag("habit_discard_confirm").performClick()
         waitFor("habit_create_open")
         reveal("habit_create_open")
         compose.onNodeWithTag("habit_create_open").assertIsDisplayed()
@@ -71,7 +75,7 @@ class CompatibilityJourneyTest {
         repeat(3) {
             val bounds = compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
             val scroller = compose.onNode(
-                hasScrollAction() and
+                hasScrollAction() and hasAnyDescendant(hasTestTag(tag)) and
                     SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
             )
             val viewport = scroller.getUnclippedBoundsInRoot()

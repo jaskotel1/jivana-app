@@ -93,6 +93,10 @@ class CreateHabitScreenTest {
         compose.onNodeWithTag("habit_name").assertTextContains("Unfinished")
         click("habit_cancel")
         click("habit_catalog_cancel")
+        compose.onNodeWithTag("habit_discard_confirm").assertIsDisplayed()
+        assertEquals(0, returned)
+        compose.onNodeWithTag("habit_discard_confirm").performClick()
+        compose.waitForIdle()
         assertEquals(1, returned)
         assertEquals(0, repository.created.size)
     }

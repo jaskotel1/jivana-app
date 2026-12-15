@@ -114,4 +114,13 @@
     <string name="ds_back">Wstecz</string>
     <string name="ds_empty_title">Tutaj zaczyna się Twój nawyk</string>
     <string name="ds_empty_description">Wybierz jeden mały nawyk na początek.</string>
+    <string name="navigation_home_title">Strona główna</string>
+    <string name="navigation_progress_intro">Historia nawyku i statystyki pojawią się tutaj w przyszłej aktualizacji. Nawykiem możesz zarządzać na ekranie Główna.</string>
+    <string name="navigation_jive_intro">Więcej informacji o kondycji Jive’a pojawi się tutaj w przyszłej aktualizacji. Jive’a możesz zobaczyć na ekranie Główna.</string>
+    <string name="navigation_settings_intro">Preferencje aplikacji nie są jeszcze dostępne.</string>
+    <string name="navigation_menu_description">Opcje aplikacji</string>
+    <string name="navigation_discard_title">Odrzucić szkic nawyku?</string>
+    <string name="navigation_discard_message">Powrót do katalogu zachowuje szkic. Wyjście teraz usunie go bez utworzenia nawyku.</string>
+    <string name="navigation_discard">Odrzuć</string>
+    <string name="navigation_stay">Zostań</string>
 </resources>
