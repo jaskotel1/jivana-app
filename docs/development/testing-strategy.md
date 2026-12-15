@@ -47,7 +47,7 @@ can still be high risk. The matrix is guidance, not a way to waive an acceptance
 | --- | --- | --- |
 | Documentation only | Check content, local links, commands and diff scope | Pre-PR gate below; no emulator run unless executable behavior/configuration also changes |
 | Isolated pure Kotlin logic | Related unit classes and immediate callers; boundary, error and duplicate-operation cases | Affected user journey if user-visible behavior changes; domain-only changes do not automatically require four Android versions |
-| Local UI or resource change | Focused Compose tests and real changed screen in PL/EN | 320 dp + 200% for new screens or significant layout changes; relevant semantics/focus/error states |
+| Local UI or resource change | Focused Compose tests and real changed screen in PL/EN | 320 dp + 200% for target screens, significant layout changes or a concrete accessibility risk; temporary screens follow the baseline below |
 | Shared UI / Design System | Affected component tests plus representative consumers | Actual renders, touch/focus/contrast checks; platform versions only when platform behavior is implicated |
 | Domain, Room, migration or write flow | Related domain/ViewModel tests, transactions/migrations, real write/retry/restart path | DEV/PROD coverage as affected; platform/SQLite or Room upgrades trigger compatibility selection; major changes trigger the full merge checkpoint |
 | Navigation shell, lifecycle or process state | Routes, Back/Up/retap, draft, source return, rotation and real process restoration as separate cases | Targeted platform versions; Predictive Back where supported; canceled gestures, invalid-context fallback and offline/restart behavior |
@@ -57,7 +57,8 @@ can still be high risk. The matrix is guidance, not a way to waive an acceptance
 
 ### During implementation
 
-- Use API 35 and `devDebug` by default. Compile and run directly relevant tests after a
+- Use API 35 and `devDebug` with standard screen width and 100% text by default.
+  Compile and run directly relevant tests after a
   coherent batch of changes. Add meaningful regression tests for discovered bugs.
 - After a small correction, rerun the failing test and affected neighbors. Do not
   reflexively repeat all JVM tests, four builds, full instrumentation or four APIs.
@@ -69,7 +70,14 @@ can still be high risk. The matrix is guidance, not a way to waive an acceptance
 
 ### Before opening a PR
 
-Run once on the final coherent change, then rerun only what a later correction affects:
+For documentation-only changes, validate content, links, examples and diff scope,
+including git diff --check. Run executable checks only when executable behavior,
+build configuration or specific acceptance criteria are affected. Existing CI remains
+the configured PR gate. Apply [Context & Token Efficiency](context-token-efficiency.md)
+to log output, batching and status checks.
+
+For executable changes, run once on the final coherent change, then rerun only what
+a later correction affects:
 
 1. `qualityCheck`.
 2. DEV and PROD debug unit tests.
@@ -78,8 +86,9 @@ Run once on the final coherent change, then rerun only what a later correction a
    them. Do not build all four variants after every small edit.
 4. Focused instrumentation selected from the risk assessment. For documentation-only
    changes, no device tests are required: document why they are not relevant.
-5. Required visual/accessibility evidence, including PL/EN and 320 dp / 200% text for
-   new screens or significant layout changes.
+5. Required visual/accessibility evidence according to the MVP baseline below.
+   Include PL/EN at 320 dp / 200% for target screens, significant layout changes
+   or a concrete accessibility risk, and any configurations required by the story.
 6. Confirm current-head CI and report its actual state. Do not equate green CI with
    successful device testing.
 
@@ -119,6 +128,36 @@ Release accessibility checks must include any required real service audit; seman
 tests alone are not a TalkBack audit. A waiver granted for one story/run is not a global
 waiver for future stories or releases. Do not invent dates or background schedules for
 checkpoints; record them when agreed or required by these feature/release gates.
+
+## Visual and accessibility verification during MVP development
+
+The development baseline is API 35, the emulator's standard screen width and 100%
+text. Verify temporary screens and placeholders for reachability, working navigation
+and Back behavior, visible state, and basic accessibility semantics. Check meaningful
+labels, roles and selected/disabled states, focus where applicable, and primary actions.
+Use honest placeholder content. These checks are required even while final screen
+content is still delegated to another story.
+
+Run 320 dp and 200% text checks when implementing target screens, making significant
+layout changes, or investigating a concrete accessibility risk such as clipped labels,
+unreachable actions or focus problems. Cover the affected content and PL/EN where
+relevant. Record the risk and selected configurations. A temporary screen may also
+trigger these checks when its layout introduces such a risk.
+
+Group related corrections and rerun the affected checks. Do not repeat the full
+visual matrix after every minor edit. Expand verification when a failure or shared
+layout change invalidates earlier evidence.
+
+Before MVP release, perform comprehensive extreme-configuration verification across
+the integrated target screens, including small widths, large text, PL/EN, navigation,
+focus, accessibility services and required actual-render/contrast checks. Use the
+release gate above for subsequent production releases as well.
+
+Preserve all existing tests and accepted story requirements. This default policy does
+not retrospectively waive a story's promised visual or accessibility evidence. If a
+criterion needs changing, identify the story and exact criterion, explain the proposed
+change and its impact, and obtain explicit owner acceptance before applying it.
+Until then, retain the criterion and report missing evidence as open.
 
 ## Android version selection and the API 35 exception
 
