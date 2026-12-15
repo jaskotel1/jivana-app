@@ -54,7 +54,7 @@ internal val DefaultRoomSlots = listOf(
         R.drawable.jive_room_hanging_plant
     ),
     RoomSlot("rug", .50f, .80f, .82f, .5f, 1f, 20f, R.drawable.jive_room_rug),
-    RoomSlot("floor_plant", .79f, .70f, .26f, .5f, .985f, 30f, R.drawable.jive_room_floor_plant),
+    RoomSlot("floor_plant", .79f, .70f, .3055f, .5f, .985f, 30f, R.drawable.jive_room_floor_plant),
     RoomSlot(
         "left_floor_plant",
         .04f,
@@ -66,7 +66,7 @@ internal val DefaultRoomSlots = listOf(
         R.drawable.jive_room_left_floor_plant
     ),
     RoomSlot("bookshelf", .125f, .73f, .245f, .5f, 1f, 40f, R.drawable.jive_room_bookshelf),
-    RoomSlot("sofa", .93f, .75f, .40f, .5f, 1f, 40f, R.drawable.jive_room_sofa),
+    RoomSlot("sofa", .93f, .75f, .47f, .5f, 1f, 40f, R.drawable.jive_room_sofa),
     RoomSlot(
         "shelf_plant", .09f, 0f, .17f, .5f, 260f / 263f, 50f,
         R.drawable.jive_room_shelf_plant, RoomSupport("bookshelf", 5f / 408f)
@@ -75,7 +75,7 @@ internal val DefaultRoomSlots = listOf(
         "shelf_plant_small", .20f, 0f, .105f, .5f, 199f / 203f, 50f,
         R.drawable.jive_room_shelf_plant_small, RoomSupport("bookshelf", 6f / 408f)
     ),
-    RoomSlot("pouf", .16f, .78f, .18f, .5f, 1f, 60f, R.drawable.jive_room_pouf)
+    RoomSlot("pouf", .233f, .78f, .18f, .5f, 1f, 60f, R.drawable.jive_room_pouf)
 )
 
 /** Decorative layers have no accessibility focus; the existing character owns its semantics. */

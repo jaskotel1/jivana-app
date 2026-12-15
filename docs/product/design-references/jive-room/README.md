@@ -16,8 +16,8 @@ No generated/repainted assets or future shop decorations were added.
 
 One 1087 x 1446 design frame holds every layer. A shorter viewport crops only the
 foreground floor, without stretching artwork or changing its aspect ratio.
-Slot widths: bookshelf 24.5%, sofa 40%, rug 82%, pouf 18%, lamp 24.5%, shelf plants
-17%/10.5%, rear plant 26%, hanging plant 19%, left floor plant 18%.
+Slot widths: bookshelf 24.5%, sofa 47%, rug 82%, pouf 18%, lamp 24.5%, shelf plants
+17%/10.5%, rear plant 30.55%, hanging plant 19%, left floor plant 18%.
 
 Shelf plants reference the bookshelf surface rather than an independent Y value.
 Their anchors use visible alpha boundaries: larger pot 260/263, smaller 199/203;
@@ -55,3 +55,15 @@ retained exactly; target habit cards/messages from the board remain deferred.
 Full regression, other emulators, PROD/release builds and 320 dp/200% were not run,
 as explicitly scoped. Other layouts remain a regression risk and require later
 risk-based checks before feature acceptance. PR stays Draft; no merge.
+
+## Final furniture positioning — 2026-12-15
+
+Sofa and rear plant increased proportionally by 17.5%, retaining their bottom
+anchors and layer order. Pouf width remains 18%; its center moved from x=0.16 to
+0.233 (30 dp at 411 dp), onto the rug edge and clear of the left pot. The left
+plant, other slots, Jive and viewport remain unchanged.
+Fresh verification: devDebug application/test compilation PASS; the focused
+`JiveRoomHomeTest` PASS on API 35 / 411 dp / font 100%. The single current Home
+capture was inspected for floor contact, exposed leaves, pouf/pot separation and
+mascot clearance. Earlier test results above are retained evidence, not rerun.
+No full regression or other emulator was run for these three slot adjustments.
