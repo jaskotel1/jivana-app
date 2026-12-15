@@ -190,5 +190,53 @@
       254
     ],
     "sha256": "2319143779a0c04e3dc4ef4356917132aad1be11bcc9993670b4c8eb38011017"
+  },
+  {
+    "slot": "hanging_plant",
+    "sourceCrop": [
+      620,
+      0,
+      810,
+      365
+    ],
+    "trim": [
+      13,
+      16,
+      184,
+      357
+    ],
+    "size": [
+      171,
+      341
+    ],
+    "alpha": [
+      0,
+      253
+    ],
+    "sha256": "8575c3cb76332184503af4b0cb62ef539d083befed9d453a384a9ba9bad1a357"
+  },
+  {
+    "slot": "left_floor_plant",
+    "sourceCrop": [
+      760,
+      690,
+      1100,
+      1024
+    ],
+    "trim": [
+      19,
+      9,
+      310,
+      313
+    ],
+    "size": [
+      291,
+      304
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "sha256": "fc552d7a881ac3e49c0b57f914e4ed020fb6143cdcddafe0e2b141614915dd12"
   }
 ]

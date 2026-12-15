@@ -104,24 +104,35 @@ private fun MainSectionScaffold(
     navController: NavHostController,
     content: @Composable () -> Unit
 ) {
+    val openSettings = {
+        navController.navigate(AppDestination.Settings.route) { launchSingleTop = true }
+    }
     Scaffold(
         topBar = {
-            NavigationTopBar(
-                stringResource(tab.titleRes),
-                showTitle = tab != MainTab.Home,
-                isSettings = false,
-                onSettings = {
-                    navController.navigate(AppDestination.Settings.route) { launchSingleTop = true }
-                },
-                onBack = navController::returnToSource
-            )
+            if (tab != MainTab.Home) {
+                NavigationTopBar(
+                    stringResource(tab.titleRes),
+                    isSettings = false,
+                    onSettings = openSettings,
+                    onBack = navController::returnToSource
+                )
+            }
         },
         bottomBar = {
             Box(Modifier.windowInsetsPadding(WindowInsets.navigationBars)) {
                 BottomNavigationBar(tab, navController::selectTab)
             }
         }
-    ) { padding -> Box(Modifier.padding(padding)) { content() } }
+    ) { padding ->
+        Box(Modifier.padding(padding)) {
+            content()
+            if (tab == MainTab.Home) {
+                Box(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
+                    NavigationMenuAction(openSettings)
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -148,8 +159,8 @@ private fun HomeDestination(
     val openCreateHabit = {
         navController.navigate(AppDestination.CreateHabit.route) { launchSingleTop = true }
     }
-    Column(Modifier.fillMaxSize()) {
-        HomeScreen(condition, Modifier.weight(1f), reactions) {
+    HomeScreen(condition, Modifier.fillMaxSize(), reactions) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (habitManagement == null) {
                 AddHabitButton(openCreateHabit)
             } else {
@@ -165,10 +176,7 @@ private fun HomeDestination(
                     onSetSkip = habitManagement::setSkip
                 )
             }
+            DevelopmentHomeAction(navController, Modifier.padding(vertical = 8.dp))
         }
-        DevelopmentHomeAction(
-            navController,
-            Modifier.align(Alignment.CenterHorizontally).padding(16.dp)
-        )
     }
 }

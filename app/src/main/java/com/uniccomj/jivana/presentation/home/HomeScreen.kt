@@ -1,6 +1,5 @@
 package com.uniccomj.jivana.presentation.home
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -41,8 +40,7 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize().testTag(
             "home_scroll"
         ).verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         JiveRoomScene(Modifier.fillMaxWidth()) { characterModifier ->
             if (condition.hidden) {

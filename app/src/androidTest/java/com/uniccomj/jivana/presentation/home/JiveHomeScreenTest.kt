@@ -48,8 +48,11 @@ class JiveHomeScreenTest {
         val room = compose.onNodeWithTag("jive_room").fetchSemanticsNode().boundsInRoot
         assertTrue(abs(bounds.width - bounds.height) < 1f)
         assertTrue(abs(bounds.center.x - root.center.x) < 1f)
-        assertTrue(abs(bounds.width - room.width * 0.48f) < 1f)
-        assertTrue(abs(bounds.bottom - (room.top + room.height * 0.91f)) < 2f)
+        assertTrue(abs(bounds.width - room.width * RoomCharacterWidth) < 1f)
+        assertTrue(
+            abs(bounds.bottom - (room.top + room.width / RoomAspectRatio * RoomCharacterBottom)) <
+                2f
+        )
         assertTrue(bounds.top >= root.top && bounds.bottom <= root.bottom)
         saveBitmap("home_canvas.png", compose.onRoot().captureToImage().asAndroidBitmap())
     }

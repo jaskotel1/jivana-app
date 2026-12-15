@@ -1,50 +1,57 @@
-# JIV-85 Stage 1 — layered room, pending visual approval
+# JIV-85 Stage 1 � precise refinement, pending visual approval
 
-Owner-provided artwork: `home-brief.png`, `room-base.png`, `equipment-source.png`.
-Original PNG files stay in documentation, outside APK resources. The current owner
-request authorizes this limited scene integration for visual review; it does not
-complete the broader Home scope or the pending JIV-103/JIV-117 acceptance.
+Owner-provided sources: `home-brief.png`, `room-base.png`, `equipment-source.png`.
+Original PNGs stay outside APK resources. This limited room review does not complete
+Home functionality or the broader JIV-103/JIV-117 acceptance.
 
-## Assets and placement
+## Composition and assets
 
-The base is a lossless WebP at its original 1087 × 1446 aspect ratio. Eight separate
-RGBA WebP exports preserve the supplied artwork: lamp, bookshelf/books, two shelf
-plants, floor plant, sofa/pillows, pouf and rug. `exports.json` records source crops,
-trim bounds, dimensions, alpha extrema and SHA-256 values.
+Ten independent slots/assets: lamp, bookshelf/books, larger and smaller shelf
+plants, hanging plant, left floor plant, plant behind the sofa, sofa/pillows, pouf
+and rug. Window remains in the background. All equipment is lossless RGBA WebP.
+`exports.json` records source crops, trim bounds, dimensions, alpha and hashes.
+The hanging plant comes from the supplied equipment sheet. The left floor plant
+has its own WebP/slot, using the supplied floor plant artwork at a smaller scale.
+No generated/repainted assets or future shop decorations were added.
 
-Equipment was extracted mechanically from the original alpha channel. Connected
-object masks exclude neighboring objects and disconnected low-opacity color noise;
-edge pixels retain source alpha. The larger shelf plant uses its full leaf outline,
-rather than a rectangular crop that cuts adjacent leaves. No generated substitutes,
-repainting, hue changes or perspective transforms were used. Cream-background and
-emulator inspection found no visible neighboring fragments or objectionable halos
-at the requested standard configuration. Final artwork acceptance remains open.
+One 1087 x 1446 design frame holds every layer. A shorter viewport crops only the
+foreground floor, without stretching artwork or changing its aspect ratio.
+Slot widths: bookshelf 24.5%, sofa 40%, rug 82%, pouf 18%, lamp 24.5%, shelf plants
+17%/10.5%, rear plant 26%, hanging plant 19%, left floor plant 18%.
 
-`JiveRoomScene` uses the background's common coordinate space. Each stable slot has
-a normalized position/width, anchor, layer and default asset. Height derives from
-the asset aspect ratio; asset overrides do not require changing Home layout.
-Shelf plants are anchored to the bookshelf top; floor objects use bottom anchors.
-The provisional coordinates were adjusted to this background's floor perspective.
-Layers are base 0, lamp 10, rug 20, floor plant 30, furniture 40, shelf plants 50,
-pouf 60. The unchanged Jive renderer owns shadow/character/effects at 70–90;
-future foreground UI is reserved above them. No duplicate shadow or slot markers.
+Shelf plants reference the bookshelf surface rather than an independent Y value.
+Their anchors use visible alpha boundaries: larger pot 260/263, smaller 199/203;
+corresponding support heights are 5/408 and 6/408 of the bookshelf. This retains
+contact when bookshelf width changes. Floor objects retain depth-specific floor
+anchors. The left plant is in front of the bookshelf and behind the pouf; the
+rear plant remains behind the sofa. Original Jive shadow/character/effects remain
+in the unchanged renderer, with the full square animation canvas retained.
 
-## Focused verification — 2026-12-15
+Home's existing menu overlays the illustration, with the same Settings action
+and Back behavior. System insets and the accepted bottom navigation are unchanged.
+The DEV-only Playground action scrolls with the existing Home controls, instead
+of reserving a fixed panel below them. No new habit cards/actions were implemented.
 
-- API 35 / Jivana_API35, devDebug, 411 dp, 1080 × 2400 pixels, fontScale 1.0.
-- `assembleDevDebug` and Android test compilation: PASS.
-- Six distinct instrumentation tests: PASS (four existing Home/Jive tests, two new
-  room tests). Cover aspect ratio, centered square renderer, room layers, hidden
-  state, condition transitions and lifecycle pause/resume. Home evidence also
-  verifies that the existing create-habit action is reachable by scrolling.
-- Two real renders: [base component](verification/base-room.png) and
-  [MainActivity Home](verification/home-equipped.png). Configuration is recorded
-  alongside them. Capture-only reruns collected files before package cleanup.
-- Full regression, other Android versions, PROD/release builds and 320 dp/200%
-  were intentionally not run: this stage explicitly requests only a focused
-  API 35 visual review. Broader acceptance checks remain required before merging
-  the completed feature. Main remaining risk: layout at unverified configurations.
+## Focused verification � API 35, devDebug, 411 dp, font 100%
 
-Navigation, system-bar exception, domain rules, persistence, original Jive artwork
-and animation code are unchanged. Existing Home controls remain below the room in
-the same scroll container; target habit cards/actions/messages are deferred.
+- Basic application/Android-test compilation and Kotlin formatting: PASS.
+- Seven distinct focused instrumentation tests: PASS (four existing Jive/Home
+  tests, room composition/reachability, shelf contact across two bookshelf sizes,
+  and Settings return from each main tab). After final coordinate changes, the
+  affected geometry/contact/Home tests were retested successfully; unchanged
+  condition/lifecycle/menu results from the same iteration were reused.
+- Final render: scene height 59.6% of available Home height; visible Jive body fill
+  34.5% and silhouette including outline 35.8% of the 1080 px scene width.
+- Actual emulator inspection confirms all ten objects, pot/tabletop contact,
+  visible front rug edge, centered feet/shadow, hanging attachment and clear menu.
+  No objectionable color halos or unintended Jive/furniture overlap at this size.
+- [Current real Home screenshot](verification/home-equipped.png).
+  `configuration.txt` records the measured configuration/ratios. The earlier
+  `base-room.png` is retained as first-pass source evidence, not the current crop.
+
+Compared with the Home board, composition now includes both missing plants and
+places the hamburger on the scene. The supplied background and original Jive are
+retained exactly; target habit cards/messages from the board remain deferred.
+Full regression, other emulators, PROD/release builds and 320 dp/200% were not run,
+as explicitly scoped. Other layouts remain a regression risk and require later
+risk-based checks before feature acceptance. PR stays Draft; no merge.

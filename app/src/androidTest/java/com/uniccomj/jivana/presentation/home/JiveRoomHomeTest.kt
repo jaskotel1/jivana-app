@@ -2,8 +2,10 @@ package com.uniccomj.jivana.presentation.home
 
 import android.graphics.Bitmap
 import android.os.SystemClock
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performSemanticsAction
@@ -30,6 +32,18 @@ class JiveRoomHomeTest {
         ).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         DefaultRoomSlots.forEach { compose.onNodeWithTag("room_${it.id}").assertIsDisplayed() }
         assertTrue(room.contains(character.topLeft) && room.contains(character.bottomRight))
+        val available = compose.onNodeWithTag("home_scroll").fetchSemanticsNode().boundsInRoot
+        assertTrue(room.height / available.height in 0.55f..0.60f)
+        val drawing = compose.onNodeWithTag("home_jive").captureToImage().asAndroidBitmap()
+        // Measure the rendered body, excluding the canvas's transparent animation margins.
+        val bodyColumns = (0 until drawing.width).filter { x ->
+            (0 until drawing.height).count { y ->
+                drawing.getPixel(x, y) and 0xFFFFFF == 0xD2ABF0
+            } >
+                10
+        }
+        val visibleWidth = bodyColumns.last() - bodyColumns.first() + 1
+        assertTrue(visibleWidth / room.width in 0.34f..0.37f)
         SystemClock.sleep(500)
         val folder = File(compose.activity.getExternalFilesDir(null), "jiv85").apply { mkdirs() }
         val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
@@ -39,7 +53,10 @@ class JiveRoomHomeTest {
         bitmap.recycle()
         val config = compose.activity.resources.configuration
         File(folder, "configuration.txt").writeText(
-            "API=${android.os.Build.VERSION.SDK_INT} widthDp=${config.screenWidthDp} fontScale=${config.fontScale}"
+            "API=${android.os.Build.VERSION.SDK_INT} widthDp=${config.screenWidthDp} " +
+                "fontScale=${config.fontScale} " +
+                "sceneHeightRatio=${room.height / available.height} " +
+                "bodyWidthRatio=${visibleWidth / room.width}"
         )
         compose.onNodeWithTag("home_scroll").performSemanticsAction(SemanticsActions.ScrollBy) {
             it(0f, room.height)
