@@ -56,51 +56,56 @@ fun BottomNavigationBar(
                         }),
                     contentAlignment = Alignment.Center
                 ) {
-                    Surface(
-                        Modifier.widthIn(max = 88.dp).fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        color = if (active) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            Color.Transparent
-                        }
-                    ) {
-                        Column(
-                            Modifier.defaultMinSize(minHeight = 58.dp)
-                                .padding(horizontal = 4.dp, vertical = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(
-                                3.dp,
-                                Alignment.CenterVertically
-                            )
-                        ) {
-                            Icon(
-                                painterResource(tab.icon(active)),
-                                null,
-                                Modifier.size(23.dp),
-                                tint = if (active) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    NavigationInactive
-                                }
-                            )
-                            Text(
-                                stringResource(
-                                    when (tab) {
-                                        MainTab.Home -> R.string.home_title
-                                        MainTab.Progress -> R.string.ds_progress
-                                        MainTab.Jive -> R.string.ds_jive
-                                    }
-                                ),
-                                Modifier.fillMaxWidth(),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.labelMedium,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
+                    NavigationTabCapsule(tab, active)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun NavigationTabCapsule(tab: MainTab, active: Boolean) {
+    Surface(
+        Modifier.widthIn(max = 88.dp).fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = if (active) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            Color.Transparent
+        }
+    ) {
+        Column(
+            Modifier.defaultMinSize(minHeight = 58.dp)
+                .padding(horizontal = 4.dp, vertical = 6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(
+                3.dp,
+                Alignment.CenterVertically
+            )
+        ) {
+            Icon(
+                painterResource(tab.icon(active)),
+                null,
+                Modifier.size(23.dp),
+                tint = if (active) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    NavigationInactive
+                }
+            )
+            Text(
+                stringResource(
+                    when (tab) {
+                        MainTab.Home -> R.string.home_title
+                        MainTab.Progress -> R.string.ds_progress
+                        MainTab.Jive -> R.string.ds_jive
+                    }
+                ),
+                Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -156,7 +161,7 @@ fun AppTopBar(
             if (showTitle) {
                 Text(
                     title,
-                    Modifier.align(Alignment.Center).padding(horizontal = 54.dp)
+                    Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 54.dp)
                         .semantics { heading() },
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center

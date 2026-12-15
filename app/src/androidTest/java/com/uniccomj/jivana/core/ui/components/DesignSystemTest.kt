@@ -293,7 +293,11 @@ class DesignSystemTest {
                                 layout.getLineLeft(line) < -1f
                         }
                     assertFalse(
-                        "Clipped $locale/$scale/$section: ${layout.layoutInput.text}",
+                        "Clipped $locale/$scale/$section: ${layout.layoutInput.text} " +
+                            "size=${layout.size} heightOverflow=${layout.didOverflowHeight} " +
+                            "lines=${(0 until layout.lineCount).map {
+                                layout.getLineLeft(it) to layout.getLineRight(it)
+                            }}",
                         clipped
                     )
                 }
