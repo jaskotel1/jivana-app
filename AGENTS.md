@@ -353,7 +353,7 @@ Use [the testing strategy](docs/development/testing-strategy.md) to select and r
 verification. Story acceptance criteria and explicit owner requirements remain mandatory;
 this policy never weakens them.
 
-* API 35 / `devDebug` is the default development emulator and variant.
+* API 35 / `devDebug`, standard screen width and 100% text are the development defaults.
 * During implementation, batch coherent changes and run tests for the changed behavior
   and its immediate dependencies. Do not run full instrumentation regression after each
   small fix. Rerun a wider suite only when new scope, failures or remaining risk justify it.
@@ -367,8 +367,10 @@ this policy never weakens them.
   multi-version tests for platform compatibility, SDK/dependency changes, notifications,
   permissions, system navigation/insets, lifecycle, platform-dependent rendering and
   existing platform exceptions. Select affected versions and boundaries explicitly.
-* New screens and significant layout changes require PL/EN checks at 320 dp and 200%
-  text, with reachable primary actions, scrolling, focus and accessibility semantics.
+* Temporary screens/placeholders need basic functional and accessibility-semantics checks.
+  Target screens, significant layout changes or a concrete accessibility risk require
+  PL/EN checks at 320 dp / 200% text. Do not repeat the full visual matrix for small fixes.
+  Existing story criteria remain binding; propose any criterion change for owner approval.
 * Run the full compatibility matrix before MVP release and subsequent production
   releases, including required accessibility and actual-render checks.
 * Never delete tests, weaken assertions, disable failing checks or skip story acceptance
