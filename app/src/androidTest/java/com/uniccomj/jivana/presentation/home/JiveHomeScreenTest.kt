@@ -34,7 +34,7 @@ class JiveHomeScreenTest {
     val compose = createComposeRule()
 
     @Test
-    fun homeDisplaysCenteredCanvasInTheExistingSquareContainer() {
+    fun homeDisplaysCenteredSquareCharacterOnTheRoomRug() {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             JivanaTheme {
@@ -45,9 +45,11 @@ class JiveHomeScreenTest {
         val character = compose.onNodeWithTag("home_jive").assertIsDisplayed()
         val bounds = character.fetchSemanticsNode().boundsInRoot
         val root = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val room = compose.onNodeWithTag("jive_room").fetchSemanticsNode().boundsInRoot
         assertTrue(abs(bounds.width - bounds.height) < 1f)
         assertTrue(abs(bounds.center.x - root.center.x) < 1f)
-        assertTrue(abs(bounds.width - root.width * 0.72f) < 1f)
+        assertTrue(abs(bounds.width - room.width * 0.48f) < 1f)
+        assertTrue(abs(bounds.bottom - (room.top + room.height * 0.91f)) < 2f)
         assertTrue(bounds.top >= root.top && bounds.bottom <= root.bottom)
         saveBitmap("home_canvas.png", compose.onRoot().captureToImage().asAndroidBitmap())
     }

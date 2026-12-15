@@ -8,10 +8,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -31,8 +29,6 @@ import com.uniccomj.jivana.presentation.jiveplayground.JiveVisualStateResolver
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
-private const val JiveWidthFraction = 0.72f
-
 @Composable
 fun HomeScreen(
     condition: JiveCondition,
@@ -48,20 +44,21 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        val characterModifier = Modifier.fillMaxWidth(JiveWidthFraction).widthIn(max = 280.dp)
-        if (condition.hidden) {
-            Box(
-                modifier = characterModifier.aspectRatio(1f).testTag("home_jive_hidden"),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(stringResource(R.string.home_jive_hidden))
+        JiveRoomScene(Modifier.fillMaxWidth()) { characterModifier ->
+            if (condition.hidden) {
+                Box(
+                    modifier = characterModifier.aspectRatio(1f).testTag("home_jive_hidden"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(stringResource(R.string.home_jive_hidden))
+                }
+            } else {
+                JiveHomeCharacter(
+                    visualState = visualState,
+                    reactions = reactions,
+                    modifier = characterModifier
+                )
             }
-        } else {
-            JiveHomeCharacter(
-                visualState = visualState,
-                reactions = reactions,
-                modifier = characterModifier
-            )
         }
         Spacer(modifier = Modifier.height(16.dp))
         habitControls()
