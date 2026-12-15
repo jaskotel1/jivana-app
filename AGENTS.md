@@ -378,6 +378,16 @@ this policy never weakens them.
   Record the commit/configuration and distinguish PASS, FAIL, BLOCKED and NOT RUN;
   never claim an unexecuted or historical test as a new PASS.
 
+## Context and token efficiency
+
+Follow [Context & Token Efficiency](docs/development/context-token-efficiency.md).
+Read only story-relevant files, reuse unchanged findings, use targeted searches and
+bounded output, and keep full build/test logs local. Batch related work and avoid
+frequent process/CI polling. Apply Risk-Based Testing and record a short handoff
+when context becomes large. Functional, architecture, safety and acceptance
+requirements retain priority. For documentation-only changes, validate content,
+links and diff scope; run executable checks only when the change affects them.
+
 ## Coroutines
 
 Use structured concurrency.

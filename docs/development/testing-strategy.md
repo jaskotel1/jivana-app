@@ -69,7 +69,14 @@ can still be high risk. The matrix is guidance, not a way to waive an acceptance
 
 ### Before opening a PR
 
-Run once on the final coherent change, then rerun only what a later correction affects:
+For documentation-only changes, validate content, links, examples and diff scope,
+including git diff --check. Run executable checks only when executable behavior,
+build configuration or specific acceptance criteria are affected. Existing CI remains
+the configured PR gate. Apply [Context & Token Efficiency](context-token-efficiency.md)
+to log output, batching and status checks.
+
+For executable changes, run once on the final coherent change, then rerun only what
+a later correction affects:
 
 1. `qualityCheck`.
 2. DEV and PROD debug unit tests.
