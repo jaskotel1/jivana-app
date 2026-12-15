@@ -1,13 +1,13 @@
 package com.uniccomj.jivana.core.ui.components
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -15,17 +15,16 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -33,9 +32,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
-import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
-
-/** Visual contract only. Routes, Settings menu contents and back stacks belong to JIV-130. */
 
 @Composable
 fun BottomNavigationBar(
@@ -43,45 +39,34 @@ fun BottomNavigationBar(
     onSelect: (MainTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Surface(modifier, color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(modifier, color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
-                .selectableGroup().padding(JivanaSpacing.ExtraSmall),
-            horizontalArrangement = Arrangement.spacedBy(JivanaSpacing.ExtraSmall)
+                .selectableGroup().padding(horizontal = 12.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             MainTab.entries.forEach { tab ->
-                val interactions = remember { MutableInteractionSource() }
                 val active = tab == selected
-                val colors = MaterialTheme.colorScheme
                 Surface(
-                    Modifier.weight(1f).actionFocus(interactions).selectable(
-                        selected = active,
-                        role = Role.Tab,
-                        interactionSource = interactions,
-                        indication = ripple(),
-                        onClick = { onSelect(tab) }
-                    ),
-                    shape = MaterialTheme.shapes.medium,
-                    color = if (active) colors.primaryContainer else colors.surfaceContainer,
-                    contentColor = if (active) {
-                        colors.onPrimaryContainer
+                    Modifier.weight(1f).selectable(selected = active, role = Role.Tab, onClick = {
+                        onSelect(tab)
+                    }),
+                    shape = RoundedCornerShape(22.dp),
+                    color = if (active) {
+                        MaterialTheme.colorScheme.primaryContainer
                     } else {
-                        colors.onSurfaceVariant
+                        MaterialTheme.colorScheme.surfaceContainerLowest
                     },
-                    border = if (active) BorderStroke(1.dp, colors.primary) else null
+                    contentColor = MaterialTheme.colorScheme.primary
                 ) {
                     Column(
-                        Modifier.defaultMinSize(minHeight = 80.dp).padding(
-                            horizontal = JivanaSpacing.ExtraSmall,
-                            vertical = JivanaSpacing.Small
-                        ),
+                        Modifier.defaultMinSize(
+                            minHeight = 62.dp
+                        ).padding(horizontal = 4.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(
-                            JivanaSpacing.ExtraSmall,
-                            Alignment.CenterVertically
-                        )
+                        verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically)
                     ) {
-                        TabSymbol(tab)
+                        Icon(painterResource(tab.icon(active)), null, Modifier.size(25.dp))
                         Text(
                             stringResource(
                                 when (tab) {
@@ -90,8 +75,8 @@ fun BottomNavigationBar(
                                     MainTab.Jive -> R.string.ds_jive
                                 }
                             ),
-                            modifier = Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.labelMedium,
+                            Modifier.fillMaxWidth(),
+                            style = MaterialTheme.typography.labelLarge,
                             textAlign = TextAlign.Center
                         )
                     }
@@ -101,58 +86,34 @@ fun BottomNavigationBar(
     }
 }
 
-/** Small decorative symbols; accessible names are supplied once by the visible labels. */
-@Suppress("MagicNumber") // Decorative icon geometry in a fixed 24dp box.
+private fun MainTab.icon(active: Boolean): Int = when (this) {
+    MainTab.Home -> if (active) R.drawable.ic_nav_home_filled else R.drawable.ic_nav_home
+
+    MainTab.Progress -> if (active) {
+        R.drawable.ic_nav_progress_filled
+    } else {
+        R.drawable.ic_nav_progress
+    }
+
+    MainTab.Jive -> if (active) R.drawable.ic_nav_heart_filled else R.drawable.ic_nav_heart
+}
+
 @Composable
-private fun TabSymbol(tab: MainTab) {
-    val color = androidx.compose.material3.LocalContentColor.current
-    androidx.compose.foundation.layout.Box(
-        Modifier.size(24.dp).drawBehind {
-            val stroke = 2.dp.toPx()
-            when (tab) {
-                MainTab.Home -> {
-                    drawLine(color, Offset(size.width / 2, 0f), Offset(0f, size.height / 2), stroke)
-                    drawLine(
-                        color,
-                        Offset(size.width / 2, 0f),
-                        Offset(size.width, size.height / 2),
-                        stroke
-                    )
-                    drawRect(
-                        color,
-                        Offset(size.width / 4, size.height / 2),
-                        androidx.compose.ui.geometry.Size(size.width / 2, size.height / 2),
-                        style = Stroke(stroke)
-                    )
-                }
-
-                MainTab.Progress -> {
-                    for (bar in 1..3) {
-                        val x = size.width * bar / 4
-                        drawLine(
-                            color,
-                            Offset(x, size.height),
-                            Offset(
-                                x,
-                                size.height * (1f - bar / 4f)
-                            ),
-                            stroke
-                        )
-                    }
-                }
-
-                MainTab.Jive -> {
-                    drawCircle(color, size.minDimension / 3, style = Stroke(stroke))
-                    drawLine(
-                        color,
-                        Offset(size.width / 2, 0f),
-                        Offset(size.width / 2, size.height),
-                        stroke
-                    )
-                }
-            }
+fun NavigationAction(isDetail: Boolean, onClick: () -> Unit) {
+    Surface(
+        shape = RoundedCornerShape(15.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shadowElevation = 2.dp
+    ) {
+        IconButton(onClick, Modifier.size(48.dp)) {
+            Icon(
+                painterResource(if (isDetail) R.drawable.ic_nav_back else R.drawable.ic_nav_menu),
+                stringResource(if (isDetail) R.string.ds_back else R.string.ds_menu),
+                Modifier.size(26.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
         }
-    )
+    }
 }
 
 @Composable
@@ -160,28 +121,31 @@ fun AppTopBar(
     title: String,
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
-    isDetail: Boolean = false
+    isDetail: Boolean = false,
+    showTitle: Boolean = true,
+    actionSlot: (@Composable () -> Unit)? = null
 ) {
     Surface(
         modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars),
         color = MaterialTheme.colorScheme.surface
     ) {
-        Column(
-            Modifier.defaultMinSize(minHeight = 56.dp).padding(horizontal = JivanaSpacing.Large),
-            verticalArrangement = Arrangement.spacedBy(JivanaSpacing.ExtraSmall)
+        Box(
+            Modifier.fillMaxWidth().heightIn(
+                min = 72.dp
+            ).padding(horizontal = 20.dp, vertical = 12.dp)
         ) {
-            SecondaryButton(
-                stringResource(if (isDetail) R.string.ds_back else R.string.ds_menu),
-                onAction,
-                textOnly = true
-            )
-            Text(
-                title,
-                Modifier.semantics {
-                    heading()
-                },
-                style = MaterialTheme.typography.headlineSmall
-            )
+            if (showTitle) {
+                Text(
+                    title,
+                    Modifier.align(Alignment.Center).padding(horizontal = 54.dp)
+                        .semantics { heading() },
+                    style = MaterialTheme.typography.titleLarge,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Box(Modifier.align(Alignment.CenterStart)) {
+                if (actionSlot != null) actionSlot() else NavigationAction(isDetail, onAction)
+            }
         }
     }
 }

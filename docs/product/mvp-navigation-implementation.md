@@ -95,3 +95,27 @@ oznaczone poniżej.
 Poza zakresem dowodów pozostaje audyt TalkBack, pominięty zgodnie z uzgodnionym
 planem, oraz pełne zestawy instrumentalne na dodatkowych API. Przed wydaniem
 pozostaje pełna macierz zgodności, w tym dostępność z rzeczywistą usługą.
+
+
+## Akceptacja wizualna — 2026-12-15
+
+Referencja została zapisana jako [oryginalny Playful Cozy](design-references/playful-cozy-approved.webp).
+Powłoka ma biały pasek na pełną szerokość, lawendową kapsułę bez obramowania,
+wektorowe ikony domu/słupków/serca, hamburger i strzałkę oraz zakotwiczone menu Ustawienia.
+Ikony mają warianty konturowe i wypełnione, przyciski górnego paska mają cel dotyku 48 dp.
+
+Weryfikacja obejmuje wyłącznie API 35, devDebug, 411 dp i tekst 100%.
+Kompilacja i 7/7 testów nawigacji przeszły. Po synchronizacji animacji menu
+ponowiony test pięciu zrzutów przeszedł 1/1. Pełne logi pozostają lokalnie
+w app/build/jiv130-visual-*.log. Akceptacja wizualna właściciela pozostaje otwarta.
+
+[Home](screenshots/2026-12-15-navigation/pl/home.png) ·
+[Progress](screenshots/2026-12-15-navigation/pl/progress.png) ·
+[Jive](screenshots/2026-12-15-navigation/pl/jive.png) ·
+[Menu](screenshots/2026-12-15-navigation/pl/menu.png) ·
+[Settings](screenshots/2026-12-15-navigation/pl/settings.png).
+
+Pozostałe różnice względem grafiki obejmują płaskie wypełnienie ikon i kapsuły
+z zatwierdzonej palety zamiast ilustracyjnych gradientów oraz systemowy krój
+bezszeryfowy. Kształty wektorów są przybliżeniem konturów rastrowej referencji.
+Treść ekranów pozostaje tymczasowa. Dalsze kryteria akceptacji obowiązują przed scaleniem.

@@ -108,6 +108,7 @@ private fun MainSectionScaffold(
         topBar = {
             NavigationTopBar(
                 stringResource(tab.titleRes),
+                showTitle = tab != MainTab.Home,
                 isSettings = false,
                 onSettings = {
                     navController.navigate(AppDestination.Settings.route) { launchSingleTop = true }

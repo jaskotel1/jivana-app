@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -102,7 +103,11 @@ class NavigationRecreationTest {
     }
 
     private fun clickText(id: Int) {
-        compose.onNodeWithText(text(id)).performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNode(
+            hasText(text(id)) or hasContentDescription(text(id))
+        ).performSemanticsAction(SemanticsActions.OnClick) {
+            it()
+        }
         settle()
     }
 

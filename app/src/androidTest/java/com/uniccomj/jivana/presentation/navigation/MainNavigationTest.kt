@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -180,7 +181,9 @@ class MainNavigationTest {
     }
 
     private fun clickText(label: Int) {
-        compose.onNodeWithText(text(label)).performSemanticsAction(SemanticsActions.OnClick) {
+        compose.onNode(
+            hasText(text(label)) or hasContentDescription(text(label))
+        ).performSemanticsAction(SemanticsActions.OnClick) {
             it()
         }
         settle()

@@ -8,6 +8,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -35,7 +36,7 @@ class NavigationEvidenceTest {
         compose.onNodeWithText(text(R.string.navigation_jive_intro)).assertIsDisplayed()
         capture("jive")
         click(R.string.ds_menu)
-        compose.onNodeWithText(text(R.string.navigation_menu_description)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.settings_title)).assertIsDisplayed()
         capture("menu")
         click(R.string.settings_title)
         compose.onNodeWithText(text(R.string.navigation_settings_intro)).assertIsDisplayed()
@@ -46,6 +47,8 @@ class NavigationEvidenceTest {
 
     private fun capture(name: String) {
         // The Compose clock settles composition. The emulator compositor needs its own frames.
+        compose.mainClock.advanceTimeBy(500)
+        compose.waitForIdle()
         SystemClock.sleep(500)
         val activity = compose.activity
         val config = activity.resources.configuration
@@ -73,7 +76,11 @@ class NavigationEvidenceTest {
     }
 
     private fun click(id: Int) {
-        compose.onNodeWithText(text(id)).performSemanticsAction(SemanticsActions.OnClick) { it() }
+        compose.onNode(
+            hasText(text(id)) or hasContentDescription(text(id))
+        ).performSemanticsAction(SemanticsActions.OnClick) {
+            it()
+        }
         settle()
     }
 
