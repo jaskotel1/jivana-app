@@ -25,6 +25,8 @@ internal const val RoomViewportFraction = .81f
 internal const val RoomViewportAspectRatio = RoomAspectRatio / RoomViewportFraction
 internal const val RoomCharacterWidth = .72f
 internal const val RoomCharacterBottom = .782f
+private const val RoomCharacterCenterX = .5f
+private const val RoomCharacterLayer = 80f
 
 internal data class RoomSupport(val slotId: String, val surfaceY: Float)
 
@@ -113,10 +115,10 @@ private fun RoomFrame(
         val characterWidth = maxWidth * RoomCharacterWidth
         Box(
             Modifier.offset(
-                maxWidth * .5f - characterWidth / 2,
+                maxWidth * RoomCharacterCenterX - characterWidth / 2,
                 maxHeight * RoomCharacterBottom - characterWidth
             )
-                .width(characterWidth).aspectRatio(1f).zIndex(80f)
+                .width(characterWidth).aspectRatio(1f).zIndex(RoomCharacterLayer)
         ) { character(Modifier.fillMaxSize()) }
     }
 }
