@@ -2,12 +2,34 @@
 
 ## Existing write and observation paths
 
-Habit completion is written through `HabitHistoryRepository.setHabitCompleted` →
-`RoomHabitHistoryRepository` → the Room transaction in `HabitHistoryDao`.
-There is currently no completion UseCase, habit ViewModel, or working habit screen;
-the Habits navigation destination is a placeholder. The production write method
-previously had no UI callers. The integration is ready for that future screen to
-use the same repository path, without introducing another completion operation.
+Habit completion and corrections use the same desired-state command.
+`SetHabitCompletionUseCase` calls `HabitHistoryRepository.setHabitCompletedWithSchedule`
+to materialize matching day-based plans through the requested date when needed.
+The existing `setHabitCompleted` entry point requires a materialized plan for
+day-based schedules and keeps its `UNSCHEDULED` result for a missing plan.
+
+`RoomHabitHistoryRepository` reads the habit, cycle, pauses, schedule and observation
+boundary inside the write transaction. Domain validation reuses the cycle calendar
+and weekday rules. The 60th active day is inclusive. A pause excludes dates from
+its start through the day before resume and shifts the date of the 60th active day. Earlier
+eligible dates remain editable during an open pause, including settled daily and
+weekly periods. Weekly targets allow one completion on each eligible active day.
+
+`COMPLETED` and `ARCHIVED` reject both addition and removal. Cycle status uses the
+later of today and the persisted observation date. Future dates use the current
+local date, even after a clock or time-zone change. Legacy plans without a habit
+definition and migrated habits without a cycle retain their existing eligibility
+rules. Once a cycle exists, a plan or completion predating its actual start
+remains readable and cannot be changed through the completion command.
+
+Validation precedes schedule generation, cursor advancement, cycle observation
+and settlement. All changes commit in one Room transaction. A failure during
+materialization, write or settlement rolls back the transaction. Existing
+settlement, point revisions and failure reconciliation handle accepted
+corrections, including historical RESET without refund. A Skip and a completion
+can coexist on the same eligible date. A completion counts toward success and
+leaves the Skip and its allowance usage in place. Undo exposes the retained Skip
+again. JIV-131 uses the existing Room version 8 schema.
 
 Room history flows through `ObserveJiveConditionUseCase` and `JiveConditionScorer`
 to `JiveConditionViewModel`, then `JiveConditionController.condition`.
@@ -17,9 +39,9 @@ continues to ignore the legacy `JiveCondition.reaction` field.
 
 ## Event path
 
-The DAO transaction now reports whether a completion was newly inserted. Room's
-`INSERT IGNORE` result distinguishes a new completion from an idempotent repeat
-atomically, including concurrent writes. After the transaction returns successfully,
+The DAO reports whether the requested state changed. The composite habit/date
+key and `INSERT IGNORE` distinguish a new completion from an idempotent repeat,
+including concurrent writes. After the transaction returns successfully,
 the existing repository publishes a notification on the shared, in-memory
 `HabitCompletionEvents` instance. Failed or rolled-back writes, duplicate writes,
 undo, scheduling, check-ins and history reads do not emit completion events.

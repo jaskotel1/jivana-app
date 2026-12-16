@@ -13,7 +13,6 @@ import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
-import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import com.uniccomj.jivana.domain.usecase.SetHabitCompletionUseCase
@@ -235,8 +234,8 @@ class FailureRecoveryRepositoryTest {
             val habit = first.create()
             val friday = monday.plusDays(4)
             first.history.scheduleHabit(habit.id, setOf(friday))
-            db.habitHistoryDao().setHabitCompleted(habit.id, monday.toEpochDay(), true)
-            db.habitHistoryDao().setHabitCompleted(habit.id, friday.toEpochDay(), true)
+            db.habitHistoryDao().writeHabitCompletion(habit.id, monday.toEpochDay(), true)
+            db.habitHistoryDao().writeHabitCompletion(habit.id, friday.toEpochDay(), true)
             val cycle = first.cycleId(habit.id)
             val later = Store(db, monday.plusWeeks(1))
             val state = later.state(cycle)
@@ -403,12 +402,7 @@ class FailureRecoveryRepositoryTest {
         private val failures = RoomFailureRecoveryRepository(db, clock)
         private val ledger = RoomCyclePointsRepository(db, clock)
         val complete =
-            SetHabitCompletionUseCase(
-                habits,
-                history,
-                EnsureHabitSchedulesUseCase(habits, clock),
-                clock
-            )
+            SetHabitCompletionUseCase(history)
 
         suspend fun create(
             schedule: HabitSchedule = HabitSchedule.Daily,

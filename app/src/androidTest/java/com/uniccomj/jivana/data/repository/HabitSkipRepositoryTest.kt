@@ -282,7 +282,7 @@ class HabitSkipRepositoryTest {
         val cycles = RoomHabitCycleRepository(db)
         private val skips = RoomHabitSkipRepository(db)
         val ensure = EnsureHabitSchedulesUseCase(habits, clock)
-        val complete = SetHabitCompletionUseCase(habits, history, ensure, clock)
+        val complete = SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule) = CreateHabitUseCase(
             habits,

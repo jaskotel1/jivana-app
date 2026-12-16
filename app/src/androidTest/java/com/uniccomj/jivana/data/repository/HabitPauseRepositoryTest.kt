@@ -275,7 +275,7 @@ class HabitPauseRepositoryTest {
         private val cycles = RoomHabitCycleRepository(db)
         val track = TrackHabitCycleUseCase(cycles, clock, HabitPausePolicy.Default)
         val ensure = EnsureHabitSchedulesUseCase(habits, clock)
-        val complete = SetHabitCompletionUseCase(habits, history, ensure, clock)
+        val complete = SetHabitCompletionUseCase(history)
 
         suspend fun create(start: LocalDate, schedule: HabitSchedule): Habit =
             CreateHabitUseCase(habits, clock)

@@ -7,12 +7,15 @@ import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCycleStatus
+import com.uniccomj.jivana.domain.model.HabitPeriodId
+import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitWeekOutcome
 import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
-import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import com.uniccomj.jivana.domain.usecase.SetHabitCompletionUseCase
 import com.uniccomj.jivana.domain.usecase.SettleWeeklyHabitUseCase
@@ -35,6 +38,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -132,6 +136,10 @@ class DatedHabitCompletionTest {
         store.setCompletion(habit.id, friday, true)
         assertRejected(HabitCompletionRejection.UNSCHEDULED) {
             store.setCompletion(habit.id, tuesday, true)
+        }
+        store.history.scheduleHabit(habit.id, setOf(tuesday))
+        assertRejected(HabitCompletionRejection.UNSCHEDULED) {
+            store.history.setHabitCompleted(habit.id, tuesday, true)
         }
         assertEquals(listOf(friday), store.completedDates(habit.id, monday, sunday))
         assertEquals(2, store.cycle(habit.id).progressOn(tuesday).activeDays)
@@ -342,6 +350,243 @@ class DatedHabitCompletionTest {
         }
     }
 
+    @Test
+    fun daySixtyIsEditableAndDaySixtyOneIsReadOnlyWithAndWithoutPause() = runTest {
+        val schedules = listOf(HabitSchedule.Daily, weekly)
+        for (schedule in schedules) {
+            for (pauseDays in listOf(0L, 7L)) {
+                val name = "cycle-boundary-${UUID.randomUUID()}.db"
+                try {
+                    withDatabase(name) { db ->
+                        val initial = CompletionStore(db, clockOn(monday))
+                        val habit = initial.create(schedule, monday)
+                        if (pauseDays != 0L) {
+                            val pause = monday.plusDays(3)
+                            val resume = pause.plusDays(pauseDays)
+                            val paused = CompletionStore(db, clockOn(pause))
+                            paused.cycles.pause(habit.id, pause)
+                            paused.cycles.resume(habit.id, pause, resume)
+                        }
+                        val daySixty = monday.plusDays(59 + pauseDays)
+                        val lastDay = CompletionStore(db, clockOn(daySixty))
+                        val cycle = lastDay.cycle(habit.id)
+                        assertEquals(daySixty, cycle.calendar.endDate)
+                        assertEquals(HabitCycleStatus.ACTIVE, cycle.progressOn(daySixty).status)
+                        lastDay.setCompletion(habit.id, daySixty, true)
+                        lastDay.history.setHabitCompleted(habit.id, daySixty, false)
+                        lastDay.history.setHabitCompleted(habit.id, daySixty, true)
+                        assertEquals(
+                            listOf(daySixty),
+                            lastDay.completedDates(habit.id, monday, daySixty)
+                        )
+
+                        val daySixtyOne = daySixty.plusDays(1)
+                        assertEquals(
+                            HabitCycleStatus.COMPLETED,
+                            cycle.progressOn(daySixtyOne).status
+                        )
+                        val finished = CompletionStore(db, clockOn(daySixtyOne))
+                        val before = completionTables(db)
+                        for (completed in listOf(true, false)) {
+                            assertRejected(HabitCompletionRejection.AFTER_END) {
+                                finished.setCompletion(habit.id, daySixtyOne, completed)
+                            }
+                            assertRejected(HabitCompletionRejection.COMPLETED) {
+                                finished.history.setHabitCompleted(habit.id, daySixty, completed)
+                            }
+                        }
+                        assertEquals(before, completionTables(db))
+                    }
+                } finally {
+                    context.deleteDatabase(name)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun completedObservationAndArchiveStayReadOnlyAfterReopenAndClockRollback() = runTest {
+        val name = "read-only-cycle-${UUID.randomUUID()}.db"
+        val daySixtyOne = monday.plusDays(60)
+        try {
+            val (completedId, archivedId) = withDatabase(name) { db ->
+                val initial = CompletionStore(db, clockOn(monday))
+                val archived = initial.create(HabitSchedule.Daily, monday)
+                initial.setCompletion(archived.id, monday, true)
+                initial.habits.archive(archived.id, monday.atStartOfDay(ZoneOffset.UTC))
+                val completed = initial.create(HabitSchedule.Daily, monday)
+                initial.setCompletion(completed.id, monday, true)
+                val cycleId = initial.cycle(completed.id).id
+                RoomCyclePointsRepository(
+                    db,
+                    clockOn(daySixtyOne)
+                ).synchronize(cycleId, daySixtyOne)
+                completed.id to archived.id
+            }
+            withDatabase(name) { db ->
+                val backdated = CompletionStore(db, clockOn(monday.plusDays(3)))
+                val before = completionTables(db)
+                for (completed in listOf(true, false)) {
+                    assertRejected(HabitCompletionRejection.COMPLETED) {
+                        backdated.history.setHabitCompleted(completedId, monday, completed)
+                    }
+                    assertRejected(HabitCompletionRejection.FUTURE_DATE) {
+                        backdated.setCompletion(completedId, monday.plusDays(4), completed)
+                    }
+                    assertRejected(HabitCompletionRejection.ARCHIVED) {
+                        backdated.history.setHabitCompleted(archivedId, monday, completed)
+                    }
+                }
+                assertEquals(before, completionTables(db))
+            }
+        } finally {
+            context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun closedDailyAndWeeklyPeriodsCanBeCorrectedDuringAnOpenPause() = runTest {
+        val scenarios = listOf(
+            Triple(HabitSchedule.Daily, monday.plusDays(2), 10L),
+            Triple(HabitSchedule.WeeklyTarget(1), monday.plusWeeks(1), 50L)
+        )
+        for ((schedule, pause, reward) in scenarios) {
+            val habit = store.create(schedule, monday)
+            val paused = CompletionStore(database, clockOn(pause))
+            paused.cycles.pause(habit.id, pause)
+            val cycle = paused.cycle(habit.id)
+            val before = database.habitPeriodDao().periods(cycle.id).first()
+            val ledger = RoomCyclePointsRepository(database, clockOn(pause))
+            assertEquals(HabitCycleStatus.PAUSED, cycle.progressOn(pause).status)
+            assertEquals(null, cycle.calendar.endDate)
+            val beforeRejected = completionTables(database)
+            for (completed in listOf(true, false)) {
+                assertRejected(HabitCompletionRejection.PAUSED) {
+                    paused.setCompletion(habit.id, pause, completed)
+                }
+            }
+            assertEquals(beforeRejected, completionTables(database))
+
+            paused.history.setHabitCompleted(habit.id, monday, true)
+            val corrected = database.habitPeriodDao().periods(cycle.id).first()
+            assertEquals(before.revision + 1, corrected.revision)
+            assertEquals(before.settledEpochDay, corrected.settledEpochDay)
+            assertEquals(reward, ledger.observe(cycle.id, pause).first().balance)
+            paused.setCompletion(habit.id, monday, false)
+            val undone = database.habitPeriodDao().periods(cycle.id).first()
+            assertEquals(before.revision + 2, undone.revision)
+            assertEquals(before.settledEpochDay, undone.settledEpochDay)
+            assertEquals(0L, ledger.observe(cycle.id, pause).first().balance)
+            paused.habits.archive(habit.id, pause.atStartOfDay(ZoneOffset.UTC))
+        }
+    }
+
+    @Test
+    fun dailyCompletionAndUndoLeaveSkipAttachedToTheSameDate() = runTest {
+        val today = monday.plusDays(2)
+        val current = CompletionStore(database, clockOn(today))
+        val habit = current.create(HabitSchedule.Daily, monday)
+        val cycle = current.cycle(habit.id)
+        val skips = RoomHabitSkipRepository(database)
+        val skip = HabitSkip(HabitPeriodId(cycle.id, monday), 1)
+        skips.setSkip(skip, true, "same-date-skip", today)
+        val skipped = checkNotNull(skips.observe(habit.id, today).first())
+        assertEquals(HabitPeriodOutcome.CONDITIONAL_SUCCESS, skipped.periods.first().outcome)
+        assertFalse(
+            current.history.observeDailyPerformance(today).first().any {
+                it.date == monday
+            }
+        )
+
+        current.setCompletion(habit.id, monday, true)
+        val full = checkNotNull(skips.observe(habit.id, today).first())
+        assertEquals(HabitPeriodOutcome.FULL_SUCCESS, full.periods.first().outcome)
+        assertEquals(listOf(skip), full.activeSkips)
+        assertEquals(skipped.remaining, full.remaining)
+        val activity = current.history.observeDailyPerformance(today).first().single()
+        assertEquals(1, activity.completedHabitCount)
+        val ledger = RoomCyclePointsRepository(database, clockOn(today))
+        assertEquals(10L, ledger.observe(cycle.id, today).first().balance)
+
+        current.setCompletion(habit.id, monday, false)
+        val undone = checkNotNull(skips.observe(habit.id, today).first())
+        assertEquals(HabitPeriodOutcome.CONDITIONAL_SUCCESS, undone.periods.first().outcome)
+        assertEquals(full.history, undone.history)
+        assertEquals(full.remaining, undone.remaining)
+        assertFalse(
+            current.history.observeDailyPerformance(today).first().any {
+                it.date == monday
+            }
+        )
+        assertEquals(0L, ledger.observe(cycle.id, today).first().balance)
+    }
+
+    @Test
+    fun rejectedOrFailedWriteDoesNotAdvanceThePlanOrObservationAndRetryCommitsOnce() = runTest {
+        val wednesday = monday.plusDays(2)
+        val current = CompletionStore(database, clockOn(wednesday))
+        val habit = current.create(HabitSchedule.Daily, monday)
+        val cycle = current.cycle(habit.id)
+        var reactions = 0
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            current.events.completions.collect { reactions++ }
+        }
+        val before = completionTables(database)
+        assertRejected(HabitCompletionRejection.FUTURE_DATE) {
+            current.setCompletion(habit.id, wednesday.plusDays(1), true)
+        }
+        assertRejected(HabitCompletionRejection.UNSCHEDULED) {
+            current.history.setHabitCompleted(habit.id, wednesday, true)
+        }
+        assertEquals(before, completionTables(database))
+
+        database.openHelper.writableDatabase.execSQL(
+            """
+            CREATE TRIGGER reject_interaction BEFORE INSERT ON habit_day_interactions
+            BEGIN SELECT RAISE(ABORT, 'after plan materialization'); END
+            """.trimIndent()
+        )
+        val failure = runCatching {
+            current.setCompletion(habit.id, wednesday, true)
+        }.exceptionOrNull()
+        assertTrue(failure is SQLiteException)
+        assertEquals(before, completionTables(database))
+        assertEquals(0, reactions)
+        database.openHelper.writableDatabase.execSQL("DROP TRIGGER reject_interaction")
+
+        List(2) { async { current.setCompletion(habit.id, wednesday, true) } }.awaitAll()
+        assertEquals(listOf(wednesday), current.completedDates(habit.id, monday, wednesday))
+        val savedHabit = checkNotNull(database.habitDao().getById(habit.id))
+        assertEquals(wednesday.toEpochDay(), savedHabit.scheduledThroughEpochDay)
+        assertEquals(wednesday.toEpochDay(), database.habitPeriodDao().observedThrough(cycle.id))
+        val plannedDays = current.history.observeDailyPerformance(wednesday).first().map { it.date }
+        assertEquals(listOf(monday, monday.plusDays(1), wednesday), plannedDays)
+        assertEquals(1, reactions)
+        val committed = completionTables(database)
+        current.setCompletion(habit.id, wednesday, true)
+        assertEquals(committed, completionTables(database))
+        assertEquals(1, reactions)
+    }
+
+    private fun clockOn(date: LocalDate): Clock =
+        Clock.fixed(date.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+
+    // Raw reads avoid the settlement side effects of the public observers.
+    private fun completionTables(db: JivanaDatabase) = listOf(
+        "habits", "habit_schedules", "habit_completions", "habit_day_interactions",
+        "habit_cycle_observations", "habit_periods", "habit_skip_changes",
+        "cycle_points_events", "cycle_points_periods", "cycle_points_epochs",
+        "failure_effects", "failure_reconciliations"
+    ).associateWith { table ->
+        db.openHelper.readableDatabase.query("SELECT * FROM $table ORDER BY rowid").use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(List(cursor.columnCount) { column -> cursor.getString(column) })
+                }
+            }
+        }
+    }
+
     private inline fun <T> withDatabase(name: String, block: (JivanaDatabase) -> T): T {
         val opened = Room.databaseBuilder(context, JivanaDatabase::class.java, name).build()
         try {
@@ -363,13 +608,8 @@ class DatedHabitCompletionTest {
         val events = HabitCompletionEvents()
         val history = RoomHabitHistoryRepository(database, JiveScoringConfig(), events, clock)
         val habits = RoomHabitRepository(database, history)
-        private val cycles = RoomHabitCycleRepository(database)
-        val setCompletion = SetHabitCompletionUseCase(
-            habits,
-            history,
-            EnsureHabitSchedulesUseCase(habits, clock),
-            clock
-        )
+        val cycles = RoomHabitCycleRepository(database)
+        val setCompletion = SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule, date: LocalDate): Habit =
             CreateHabitUseCase(habits, clock)

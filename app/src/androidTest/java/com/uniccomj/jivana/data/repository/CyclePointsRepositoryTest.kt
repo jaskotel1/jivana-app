@@ -15,7 +15,6 @@ import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.repository.CyclePointsException
 import com.uniccomj.jivana.domain.repository.CyclePointsRejection
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
-import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import com.uniccomj.jivana.domain.usecase.SetHabitCompletionUseCase
@@ -324,12 +323,7 @@ class CyclePointsRepositoryTest {
         val skips = RoomHabitSkipRepository(db, pointsPolicy = policy)
         val ledger = RoomCyclePointsRepository(db, clock, policy)
         val complete =
-            SetHabitCompletionUseCase(
-                habits,
-                history,
-                EnsureHabitSchedulesUseCase(habits, clock),
-                clock
-            )
+            SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule, start: LocalDate = monday) = CreateHabitUseCase(
             habits,

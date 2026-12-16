@@ -21,7 +21,9 @@ enum class HabitCompletionRejection {
     ARCHIVED,
     NOT_FOUND,
     UNSCHEDULED,
-    PAUSED
+    PAUSED,
+    AFTER_END,
+    COMPLETED
 }
 
 enum class HabitPauseRejection {
