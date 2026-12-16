@@ -1,4 +1,14 @@
-# JIV-85 Stage 1 — precise refinement, pending visual approval
+# JIV-85 Stage 1 - visually accepted
+
+## Owner acceptance - 2026-12-16
+
+The owner visually accepted the layered room at commit `ffcc5e2`.
+Stage 1 is complete. Preserve its composition, all 10 replaceable slots,
+equipment proportions, Jive position and scene height as the approved baseline.
+No additional tests or visual changes were made to record this decision.
+PR #55 remains Draft, without merge; the overall JIV-85 is not Done.
+The active-habit card is a separate next stage, pending detailed requirements
+and a new owner instruction.
 
 Owner-provided sources: `home-brief.png`, `room-base.png`, `equipment-source.png`.
 Original PNGs stay outside APK resources. This limited room review does not complete
