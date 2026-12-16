@@ -1,9 +1,19 @@
 # Home — końcowy handoff wizualny JIV-103
 
-**DO AKCEPTACJI WIZUALNEJ — 2026-12-16.** Sześć pełnoekranowych makiet,
+**AKCEPTACJA WARUNKOWA — POPRAWKI DO POTWIERDZENIA — 2026-12-16.** Sześć pełnoekranowych makiet,
 bez implementacji Compose. [HOME_SPEC](../../HOME_SPEC.md) pozostaje źródłem
 kontraktów i macierzy stanów. 17 decyzji produktowych, kontrakty oraz JIV-131/132
-zaakceptowane po review `29da106`; nowe obrazy wymagają osobnego review.
+zaakceptowane po review `29da106`. Źródło akceptacji wizualnej: Marek Janczak,
+właściciel produktu, czat „JIV-103 — akceptacja wizualna”, 2026-12-16:
+wszystkie sześć makiet zaakceptowane pod warunkiem usunięcia powielonych
+liczników; brak pozostałych uwag wizualnych.
+
+Usunięto powtórne podsumowanie „Pozostałe jednostki: Pauza 2 · Skip 3”
+w DAILY przed, WEEKLY_TARGET i HIDDEN. Liczniki pozostały przy przyciskach.
+Empty, DAILY po i PAUSED bez zmian. Pozostawiono informację o przyczynie
+niedostępności pauzy/Skip; nie jest licznikiem. Brak innych zmian wizualnych
+lub funkcjonalnych. JIV-131/132 zachowane. JIV-103 pozostaje In Review
+do potwierdzenia poprawek, bez merge.
 
 | Empty | DAILY przed wykonaniem | DAILY po wykonaniu |
 | --- | --- | --- |
@@ -49,3 +59,9 @@ Weryfikacja dokumentacyjna: oglądnięto wszystkie sześć eksportów pod kątem
 czytelności, kolizji, ciągłości sceny, braku Jive’a w hidden, kompletności kart,
 kontrolek i nawigacji; sprawdzono wymiary, odnośniki i zakres diffu.
 Bez buildów, emulatorów, instrumentacji ani zmian PR #55. JIV-103 In Review.
+
+
+Weryfikacja poprawki liczników: porównanie pikselowe z poprzednim commitem
+wykazało zmiany wyłącznie w podpisie pod przyciskami (5958 pikseli na makietę):
+DAILY przed i HIDDEN x=98–688, y=2511–2545; WEEKLY_TARGET x=98–688,
+y=2619–2653. Współrzędne eksportu 1233×3000. Pozostałe trzy obrazy identyczne.

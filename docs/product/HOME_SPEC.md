@@ -1,6 +1,6 @@
 # HOME_SPEC — JIV-103
 
-Status: **17 decyzji produktowych APPROVED; nowe makiety do review**, 2026-12-16. Specyfikacja projektowa; bez implementacji UI.
+Status: **17 decyzji produktowych APPROVED; makiety zaakceptowane warunkowo, poprawki do potwierdzenia**, 2026-12-16. Specyfikacja projektowa; bez implementacji UI.
 Baza kodu: develop `6dd58e4a93a03c5e98856d5bdfa3ff974eefbfdf`.
 Właściciel implementacji: JIV-85, dopiero po osobnym zleceniu Stage 2.
 
@@ -81,7 +81,7 @@ również przy systemowym night mode. Bez lokalnej nowej palety i gradientów.
 | Karta nawyku | Pełna nazwa (`titleMedium`), DAILY / WEEKLY_TARGET, lokalna data, opis statusu, ⋮ w osobnym celu 48 dp. DAILY: stan dzisiejszej daty. Weekly: dodatkowo zakres pn–nd, cel, próg i postęp | Okrągły przycisk wykonania po prawej, około 54 dp, cel ≥48 dp; osobna Korekta. Nie czynić całej karty przełącznikiem. Aktywacja wykonania zapisuje `completed=true`, nigdy toggle |
 | Wskaźnik tygodniowy | Tyle segmentów, ile rzeczywisty próg `T` (1–7), nie siedem przypisanych dni. Wypełnione `min(C,T)`; puste pozostałe; neutralne jednostki Skip mają odrębny wzór/oznaczenie. Tekst zawsze podaje prawdziwe `C`, także ponad T | Nieinteraktywny, jedna semantyczna grupa. „Wykonania 2, próg 3, cel ustawiony 4 w tygodniu; po Skip wymagane 2”. Segmenty nie są checkboxami ani datami; brak fałszywego wykonania za Skip |
 | Postęp cyklu + punkty | „Dzień N z 60”, „Pozostało 60−N aktywnych dni”, pasek 8 dp, saldo „Punkty cyklu: P” (`titleLarge`). W pauzie „Osiągnięto N z 60”. Przyszły start: 0/60 | Odczyt `HabitCycleProgress` i salda tego samego cycleId. Punkty nie są walutą sklepu ani globalnym saldem. Brak akcji resetowania punktów. Szczegóły kierują do Progress wyłącznie po dostępności docelowej trasy |
-| Pauza / Pomiń / Korekta | Osobne podpisane SecondaryButton, ikona pomocnicza; limity „Pozostało pauz: {remainingPause} z {pauseLimit}”, „Pozostało Skip: {remainingSkip} z {skipLimit}” | Priorytet poniżej wykonania. Przy braku miejsca pionowo, min. 48 dp każda. W PAUSED głównym CTA jest „Wznów”; blokady i powody według sekcji 5 |
+| Pauza / Pomiń / Korekta | Osobne podpisane SecondaryButton, ikona pomocnicza; limity „Pozostało pauz: {remainingPause} z {pauseLimit}”, „Pozostało Skip: {remainingSkip} z {skipLimit}” | Każdy licznik limitu występuje tylko raz, przy właściwej akcji; bez powtórnego podsumowania liczbowego pod rzędem przycisków. Priorytet poniżej wykonania. Przy braku miejsca pionowo, min. 48 dp każda. W PAUSED głównym CTA jest „Wznów”; blokady i powody według sekcji 5 |
 | Menu ⋮ | „Więcej opcji nawyku: {nazwa}”; pozycja „Zarchiwizuj nawyk” z ikoną | Otwiera ConfirmationDialog. Bez natychmiastowej archiwizacji, bez opcji przywrócenia archiwum |
 | Dymek | Powierzchnia DS, tekst rośnie i zawija się, bez tekstu w bitmapie. Przekazuje sukces zapisu / status / wyjaśnienie ukrycia | Katalog zdarzeń i tekstów należy do JIV-83. Brak własnego algorytmu intensywności i rotacji. JIV-103 definiuje miejsce i wymagane wejścia: empty, ready, recorded, paused, Skip, hidden, return, completed; błąd techniczny pozostaje przy akcji |
 
@@ -324,7 +324,7 @@ potwierdzenia odzyskanego dialogu. Kontynuacja cyklu nie jest skutkiem Back.
 | --- | --- | --- |
 | O1 | **RESOLVED / APPROVED**, decyzja 10 | Zachować semantykę 25 w pauzie → 26 przy wznowieniu → 27 następnej aktywnej daty |
 | O2 | **RESOLVED PRODUCT / APPROVED**, decyzje 11–14 | Kontrakt korekt ustalony; luka walidacji pozostaje technicznym blockerem JIV-131 |
-| R1 | **OPEN — visual review** | Nowe makiety nie są automatycznie zatwierdzone. Pokój ffcc5e2 i 17 decyzji są zatwierdzone; JIV-103 pozostaje In Review |
+| R1 | **Akceptacja wizualna warunkowa — poprawki do potwierdzenia** | Właściciel zaakceptował sześć makiet pod warunkiem usunięcia powielonych liczników, bez pozostałych uwag wizualnych. Podpisy usunięto; JIV-103 pozostaje In Review do potwierdzenia |
 
 Następny cykl/ocena/podsumowanie należą do JIV-107/80; Home definiuje jedynie
 punkt wejścia i bezpieczny stan zakończenia. Nie dodawać procentu skuteczności,
@@ -382,7 +382,7 @@ JIV-109, JIV-124 i JIV-125. Dodano dwie zależności zakresu Stage 2: **JIV-131 
 
 | Kryterium akceptacji JIV-103 | Pokrycie / dowód | Status |
 | --- | --- | --- |
-| Approved mockups pokazują pełną primary loop | Referencje sekcji 1, sześć pełnoekranowych PNG w galerii poniżej, macierz sekcji 4 i kontrakt sekcji 5–7 | Projekt opisany; akceptacja nowych stanów R1 otwarta, nie zaznaczać AC jako Done |
+| Approved mockups pokazują pełną primary loop | Referencje sekcji 1, sześć pełnoekranowych PNG w galerii poniżej, macierz sekcji 4 i kontrakt sekcji 5–7 | Sześć makiet zaakceptowanych warunkowo; potwierdzenie usunięcia duplikatów R1 pozostaje otwarte, bez Done |
 | Cel skonfigurowany oddzielony od progu | G/A/T/C/K/R, przykład 3×4/7→2, osobny PENDING/wynik; sekcje 2–4 | Spełnione dokumentacyjnie |
 | Pierwszy dzień pauzy 1→0 wyjaśniony | Sekcja 6 i treść dialogu; bez zmiany dat. O1 rozstrzygnięte: 26 przy wznowieniu, 27 następnej daty | Spełnione dokumentacyjnie, kalendarz bez zmian |
 | Wszystkie assety lub zatwierdzone fallbacki nazwane | Sekcja 9, manifest i zakres Stage 1; wyraźnie wydzielone JIV-83/119 | Nazwane; pokój i fallback dymku zatwierdzone produktowo. Review nowych widoków i zależności JIV-83/119 nadal otwarte |
@@ -408,7 +408,17 @@ Przykładowe copy motywacyjne służy wyłącznie review kompozycji, bez katalog
 
 Źródło: review właściciela „JIV-103 — final visual handoff”, 2026-12-16,
 HOME_SPEC `29da106`: **17 decyzji, kontrakty domenowe i zakres JIV-131/132
-zaakceptowane**. Nowe makiety PNG pozostają **DO AKCEPTACJI WIZUALNEJ**.
+zaakceptowane**. Następnie właściciel w czacie „JIV-103 — akceptacja wizualna”
+(2026-12-16) zaakceptował wszystkie sześć makiet pod warunkiem usunięcia
+powielonych liczników, bez pozostałych uwag wizualnych.
+
+Poprawka: w DAILY przed wykonaniem, WEEKLY_TARGET i HIDDEN usunięto powtórny
+podpis „Pozostałe jednostki: Pauza 2 · Skip 3” spod przycisków. Liczniki
+pozostają tylko przy Pauzie i Pomiń; informacje o powodach blokady w DAILY po
+i PAUSED pozostają. Empty, DAILY po i PAUSED bez zmian. Punkty cyklu i liczba
+pozostałych dni opisują inne wielkości i pozostają w jednej wspólnej karcie.
+Makiety są przedstawione **DO POTWIERDZENIA POPRAWEK**; brak dodatkowych zmian
+kompozycji, kolorów, pokoju, funkcji lub zależności JIV-131/132.
 JIV-103 pozostaje In Review. Nie są to zrzuty wdrożonej aplikacji ani nowe wyniki
 testów Android. Dotychczasowa [plansza schematyczna](design-references/home-final-review.svg)
 i macierz sekcji 4 zachowują przypadki brzegowe jako materiał pomocniczy.
