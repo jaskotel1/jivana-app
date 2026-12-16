@@ -1,6 +1,6 @@
 # HOME_SPEC — JIV-103
 
-Status: **do review**, 2026-12-16. Specyfikacja projektowa; bez implementacji UI.
+Status: **17 decyzji produktowych APPROVED; nowe makiety do review**, 2026-12-16. Specyfikacja projektowa; bez implementacji UI.
 Baza kodu: develop `6dd58e4a93a03c5e98856d5bdfa3ff974eefbfdf`.
 Właściciel implementacji: JIV-85, dopiero po osobnym zleceniu Stage 2.
 
@@ -13,7 +13,30 @@ Skip i archiwizacji; (6) archiwizacja przez trzy kropki na karcie nawyku;
 (7) ukryty Jive = ten sam pokój bez maskotki; (8) zachować pokój, nawigację
 oraz kolorystykę; (9) błąd zapisu lokalny, bez usuwania zawartości Home.
 Źródło: formalne polecenie właściciela „JIV-103 — Home Design Specification”.
-Te decyzje są zaakceptowane; nowe szczegóły tego dokumentu czekają na review.
+Te dziewięć decyzji pozostaje zaakceptowane.
+
+### Formalna akceptacja końcowa — 2026-12-16
+
+Zatwierdzający: **Marek Janczak, właściciel produktu**. Źródło: jawne polecenie
+w tym czacie „JIV-103 — Final product approval”, po review HOME_SPEC z commita
+`7b8a7b1` w PR #56. Zakres: osiem decyzji poniżej, łącznie **17 zatwierdzonych
+decyzji produktowych**. Akceptacja nie obejmuje nowych, nieoglądniętych makiet,
+wdrożenia UI ani wykonania przyszłych testów.
+
+10. Dzień wznowienia aktywny: 25/60 → 26/60 już przy wznowieniu → 27/60 następnej aktywnej daty.
+11. Korekty wcześniejszych rozliczonych okresów dozwolone w niezakończonym cyklu,
+    również podczas pauzy dla wcześniejszej uprawnionej daty.
+12. Zakończone i zarchiwizowane cykle tylko do odczytu, bez korekt.
+13. Dopisywanie wykonań poza granicami cyklu niedozwolone.
+14. Dopisanie przez Korektę: jawne kliknięcie zapisu, bez dodatkowego dialogu;
+    cofnięcie wykonania wymaga potwierdzenia.
+15. Dymek nad Jive’em wewnątrz sceny, fallback pod pokojem przy braku miejsca/dużym tekście.
+16. Okrągły przycisk wykonania zgodny z zaakceptowanym mockupem.
+17. Wyczerpanie Skip/Pause blokuje kolejne użycie danej funkcji.
+
+O1/O2 zamknięte produktowo. Walidacja wymaga przyszłego [JIV-131](https://linear.app/jivana/issue/JIV-131).
+Historia: wersja 7b8a7b1 wskazywała te kwestie jako otwarte i proponowała dymek
+pod pokojem. Powyższa akceptacja zastępuje te zapisy; historia pozostaje w Git.
 
 Referencje oglądnięte przy przygotowaniu specyfikacji:
 
@@ -38,8 +61,13 @@ Jive i lawendowa kapsuła aktywnej sekcji pozostają jak w zaakceptowanej powło
 Menu na pokoju nadal prowadzi do Settings. Trzy kropki należą do nawyku, nie do
 menu aplikacji. Pokój zachowuje wszystkie **10 slotów**, warstwy, kadr, proporcje,
 wysokość i położenie Jive’a z ffcc5e2; kontrolki nie nakładają się na postać.
-Nowy dymek umieścić w części treści pod pokojem, z wizualnym odwołaniem do Jive’a;
-nie przesuwać pokoju, by zrobić miejsce na copy. Nie zmieniać renderera i animacji.
+Dymek domyślnie nad Jive’em wewnątrz sceny, w wolnej bezpiecznej przestrzeni;
+nie zasłaniać postaci, hamburgera ani istotnego wyposażenia. Natywny komponent
+Compose, tekst PL/EN z elastyczną wysokością i zawijaniem. Gdy zmierzona treść
+nie mieści się w bezpiecznej przestrzeni (w tym przy dużym tekście), cały dymek
+przenieść pod pokój, bez obcinania tekstu lub zmniejszania czcionki. W hidden
+komunikat neutralny bez ogonka sugerującego niewidoczną postać. Nie przesuwać
+pokoju ani wyposażenia. Nie zmieniać renderera i animacji.
 
 Treść pod pokojem: kolumna do 600 dp, margines 16 dp, odstępy sekcji 24 dp,
 karty radius 24 dp / padding 16 dp / odstępy 12 dp. Cała treść pomiędzy paskami
@@ -50,12 +78,23 @@ również przy systemowym night mode. Bez lokalnej nowej palety i gradientów.
 
 | Komponent | Wygląd i dane | Interakcja / semantyka |
 | --- | --- | --- |
-| Karta nawyku | Pełna nazwa (`titleMedium`), DAILY / WEEKLY_TARGET, lokalna data, opis statusu, ⋮ w osobnym celu 48 dp. DAILY: stan dzisiejszej daty. Weekly: dodatkowo zakres pn–nd, cel, próg i postęp | PrimaryButton „Wykonaj” albo czytelny status „Wykonano” ze znakiem ✓; osobna Korekta. Nie czynić całej karty przełącznikiem. Aktywacja wykonania zapisuje `completed=true`, nigdy toggle |
+| Karta nawyku | Pełna nazwa (`titleMedium`), DAILY / WEEKLY_TARGET, lokalna data, opis statusu, ⋮ w osobnym celu 48 dp. DAILY: stan dzisiejszej daty. Weekly: dodatkowo zakres pn–nd, cel, próg i postęp | Okrągły przycisk wykonania po prawej, około 54 dp, cel ≥48 dp; osobna Korekta. Nie czynić całej karty przełącznikiem. Aktywacja wykonania zapisuje `completed=true`, nigdy toggle |
 | Wskaźnik tygodniowy | Tyle segmentów, ile rzeczywisty próg `T` (1–7), nie siedem przypisanych dni. Wypełnione `min(C,T)`; puste pozostałe; neutralne jednostki Skip mają odrębny wzór/oznaczenie. Tekst zawsze podaje prawdziwe `C`, także ponad T | Nieinteraktywny, jedna semantyczna grupa. „Wykonania 2, próg 3, cel ustawiony 4 w tygodniu; po Skip wymagane 2”. Segmenty nie są checkboxami ani datami; brak fałszywego wykonania za Skip |
 | Postęp cyklu + punkty | „Dzień N z 60”, „Pozostało 60−N aktywnych dni”, pasek 8 dp, saldo „Punkty cyklu: P” (`titleLarge`). W pauzie „Osiągnięto N z 60”. Przyszły start: 0/60 | Odczyt `HabitCycleProgress` i salda tego samego cycleId. Punkty nie są walutą sklepu ani globalnym saldem. Brak akcji resetowania punktów. Szczegóły kierują do Progress wyłącznie po dostępności docelowej trasy |
-| Pauza / Pomiń / Korekta | Osobne podpisane SecondaryButton, ikona pomocnicza; limity „Pozostało pauz: R z 2”, „Pozostało Skip: S z 3” | Priorytet poniżej wykonania. Przy braku miejsca pionowo, min. 48 dp każda. W PAUSED głównym CTA jest „Wznów”; blokady i powody według sekcji 5 |
+| Pauza / Pomiń / Korekta | Osobne podpisane SecondaryButton, ikona pomocnicza; limity „Pozostało pauz: {remainingPause} z {pauseLimit}”, „Pozostało Skip: {remainingSkip} z {skipLimit}” | Priorytet poniżej wykonania. Przy braku miejsca pionowo, min. 48 dp każda. W PAUSED głównym CTA jest „Wznów”; blokady i powody według sekcji 5 |
 | Menu ⋮ | „Więcej opcji nawyku: {nazwa}”; pozycja „Zarchiwizuj nawyk” z ikoną | Otwiera ConfirmationDialog. Bez natychmiastowej archiwizacji, bez opcji przywrócenia archiwum |
 | Dymek | Powierzchnia DS, tekst rośnie i zawija się, bez tekstu w bitmapie. Przekazuje sukces zapisu / status / wyjaśnienie ukrycia | Katalog zdarzeń i tekstów należy do JIV-83. Brak własnego algorytmu intensywności i rotacji. JIV-103 definiuje miejsce i wymagane wejścia: empty, ready, recorded, paused, Skip, hidden, return, completed; błąd techniczny pozostaje przy akcji |
+
+
+Przycisk wykonania używa istniejących tokenów DS. Przed zapisem: jasna powierzchnia,
+lawendowy obrys i znacznik; po zapisie: Success zielone wypełnienie i biały ✓.
+DAILY i WEEKLY_TARGET mają tę samą formę. Po dzisiejszym wpisie disabled dla
+kolejnego zapisu; cofnięcie wyłącznie przez Korektę. Saving: wskaźnik wewnątrz
+okręgu i blokada duplikatu, bez zmiany rozmiaru. Dostępna nazwa „Wykonaj {nazwa}
+za {data} / Complete {name} for {date}”, potem „Wykonano / Completed”; opis
+saving i disabled. Wciśnięcie nie przełącza true/false. Przy długiej nazwie tekst
+zawija się obok odrębnego celu. Osiągnięty cel weekly nie blokuje kolejnych
+kwalifikujących się dat.
 
 ### Artefakt pętli do review
 
@@ -68,7 +107,7 @@ EMPTY                    DAILY — PRZED              DAILY — PO COMMIT
 [dymek: empty]           [dymek: ready]             [dymek: recorded]
 [Twój pierwszy nawyk]    [Spacer                 ⋮] [Spacer                 ⋮]
 [Utwórz nawyk]           [Codziennie · dziś]        [Codziennie · dziś]
-                        [Wykonaj]                 [✓ Wykonano]
+                        [○ po prawej: Wykonaj]    [●✓ po prawej: Wykonano]
                         [Dzień 25/60 | 35 zostało] [Dzień 25/60 | 35 zostało]
                         [Punkty cyklu: P]         [Punkty cyklu: P]
                         [Pauza][Pomiń][Korekta]    [Pauza*][Pomiń][Korekta]
@@ -147,14 +186,14 @@ od statusu nawyku, loading i błędów; nie wyłącza dostępnych działań.
 | Dzień bez obowiązku / SCHEDULED | „Start {data}” lub „Dziś bez obowiązku” / “No obligation today”; bez porażki. Przyszły cykl 0/60 | Wykonanie i nowy Skip disabled z powodem; korekta wcześniejszej kwalifikującej się daty możliwa. Weekly nie przypisuje dni obowiązku: osiągnięty cel sam w sobie nie blokuje wykonania |
 | Skip aktywny | DAILY: „Pominięto neutralnie”, weekly: konkretna jednostka okresu, K i R; widoczna lista aktywnych Skip z datą okresu/jednostką | Potwierdzone Pomiń dodaje jednostkę, nie wykonanie. Cofnij Skip dla konkretnej jednostki zwalnia limit. Prawdziwe wykonanie nadal możliwe; nie usuwa Skip |
 | PAUSED | Status, data rozpoczęcia, osiągnięte N/60, 60−N, saldo, brak prognozowanej daty końca otwartej pauzy. Jive zachowuje stan | Wznów enabled również przy 0 pozostałych startów; bez nowego potwierdzenia. Dziś Wykonaj i nowy Skip disabled. Dostępne wcześniejsze korekty i cofnięcie Skip według sekcji 5; ⋮ dostępne |
-| Limit Pause/Skip = 0 | Kontrolka widoczna disabled, obok „Wykorzystano 2 pauzy w tym cyklu” / “All 2 pauses used this cycle” lub „Wykorzystano 3 Skip” / “All 3 Skips used” | Brak obejścia, opłaty, automatycznej kary lub archiwizacji. Wznowienie i uprawnione cofnięcie Skip nadal działają; cofnięcie Skip przywraca jednostkę, wznowienie nie zwraca startu pauzy |
+| Limit Pause/Skip = 0 | Kontrolka widoczna disabled, obok „Wykorzystano limit pauz: {pauseLimit}” / “Pause limit reached: {pauseLimit}” lub analogiczny tekst z {skipLimit} | Brak obejścia, opłaty, automatycznej kary lub archiwizacji. Wznowienie i uprawnione cofnięcie Skip nadal działają; cofnięcie Skip przywraca jednostkę, wznowienie nie zwraca startu pauzy |
 | Archiwizacja | Dialog ze skutkiem zachowania historii. Stara karta pozostaje podczas zapisu | Po potwierdzonym zapisie i odczycie → empty, możliwość nowego nawyku. Back nie przywraca archiwizacji; archiwum tylko do odczytu |
 | Jive hidden | Dokładnie ten sam wyposażony pokój bez postaci, jej cienia i efektów; wyjaśnienie tekstowe poza ilustracją | Wszystkie uprawnione działania nawyku i zakładki pozostają. Brak ręcznego „Pokaż Jive’a”. Powrót według projekcji domenowej po FULL_SUCCESS, weekly dopiero po rozliczeniu |
 | Jive wraca | Ten sam renderer, pozycja i pokój; komunikat return z JIV-83 | Nie odtwarzać starych reakcji po wejściu/restartach. Widoczność nie oznacza maksymalnego nastroju/energii |
 | Saving | Zachować dane i wysokość akcji, wskaźnik oraz „Zapisywanie…” / “Saving…” przy operacji | Blokada równoległych mutacji nawyku, także z dialogu; nawigacja dostępna. Wynik dopiero z zatwierdzonego odczytu Room |
 | Błąd zapisu | Lokalny ErrorState przy źródłowej akcji/dialogu; nazwa, pokój, postęp i saldo pozostają. „Nie udało się zapisać” / “Could not save” | Bez sukcesu i reakcji. Odczyt stanu przed retry niepewnego zapisu, ponowna walidacja; „Spróbuj ponownie” / “Try again” dla nadal dopuszczonej operacji |
 | Błąd odczytu | Z ostatnimi danymi: opis odświeżania/błędu przy sekcji. Bez danych: ErrorState zamiast empty | Retry odczytu, Menu/zakładki; mutacje zależne od nieznanych danych disabled. Nie kasować pokoju ani pozostałych poprawnych sekcji |
-| Dzień 60 i COMPLETED | W dniu 60 jeszcze aktywny 60/60, 0 pozostało. Po jego końcu „Cykl zakończony”, 60/60 i saldo po finalnym rozliczeniu | Brak nowego obowiązku i nowego Skip/Pause. Podsumowanie po dostępności JIV-107/80; bez martwego CTA. ⋮ → archiwizacja. Bez autostartu, nowego cycleId lub drugiego nawyku. Historyczna korekta: rozbieżność w sekcji 8 |
+| Dzień 60 i COMPLETED | W dniu 60 jeszcze aktywny 60/60, 0 pozostało. Po jego końcu „Cykl zakończony”, 60/60 i saldo po finalnym rozliczeniu | Brak nowego obowiązku i nowego Skip/Pause. Podsumowanie po dostępności JIV-107/80; bez martwego CTA. ⋮ → archiwizacja. Bez autostartu, nowego cycleId lub drugiego nawyku. Korekta disabled: zakończony cykl tylko do odczytu (wdrożenie JIV-131) |
 | Konflikt starszych aktywnych nawyków | Czytelny istniejący wybór zachowanego nawyku; nie wybierać automatycznie | Użyć kontraktu JIV-52, odświeżyć po konflikcie; nie umożliwiać utworzenia kolejnego |
 
 ## 5. Dokładne uprawnienia — zweryfikowane w kodzie
@@ -172,7 +211,7 @@ objętą pauzą; DAILY/legacy wymaga zaplanowanej daty, weekly nie wymaga dnia
 przypisanego w harmonogramie. Brak limitu „ostatnich 7/30 dni”, brak blokady samego
 zamknięcia okresu. Aktualna pauza nie zabrania korekty wcześniejszej aktywnej daty.
 Brak globalnego sprawdzenia ACTIVE/COMPLETED i granicy 60 dni w zapisie wykonania;
-weekly może przyjąć także datę poza końcem cyklu. To luka/rozbieżność do decyzji,
+weekly może przyjąć także datę poza końcem cyklu. To potwierdzona luka implementacji do naprawy w JIV-131,
 nie zgoda na dodawanie wykonań poza cyklem przez Home. Nie utożsamiać tego API
 z bardziej restrykcyjnymi uprawnieniami Skip.
 
@@ -181,8 +220,11 @@ wybiera się przez Progress (ten sam S5 i ten sam zapis). Pokazać datę i stan,
 „Oznacz jako wykonane” / “Mark completed” albo „Cofnij wykonanie” / “Undo completion”.
 Nie autozapisywać przy otwarciu lub zmianie daty. Zamknięty okres może zmienić
 wynik, punkty i kondycję; pokazać tę informację przed zapisem. Cofnięcie wymaga
-potwierdzenia zgodnie z F04 JIV-99; szczegół potwierdzania dopisania i zakres
-zakończonego cyklu pozostają w JIV-106/107. Niedostępna data ma widoczny powód
+potwierdzenia. Dopisanie wymaga jawnego kliknięcia zapisującego, bez dodatkowego
+dialogu. Aktywny lub wstrzymany niezakończony cykl pozwala poprawiać wcześniejsze
+uprawnione daty, także rozliczone okresy. COMPLETED/ARCHIVED tylko do odczytu;
+daty poza granicami cyklu niedozwolone. To zatwierdzony kontrakt do egzekwowania
+w domenie/persystencji przez JIV-131, nie deklaracja gotowej walidacji. Niedostępna data ma widoczny powód
 bez aktywnej mutacji. Zapis wraca do konkretnego źródła, z odświeżonym wynikiem.
 
 **Pause:** dwa starty na cykl, również przy wznowieniu tego samego dnia. Repozytorium
@@ -220,13 +262,11 @@ Licznik to liczba aktywnych dat ≤ dziś, nie liczba wykonań.
   kliknięciem było już zaliczone jako 26. aktywna data, rozpoczęcie pauzy dziś
   daje 26→25. Pauza rozpoczęta w samej 25. aktywnej dacie daje 25→24; nie ukrywać
   tej konsekwencji zmiany kalendarza.
-- **Rozbieżność kontraktu:** JIV-56/59/85 wymagają „po wznowieniu 25/60, kolejny
-  aktywny dzień 26/60”. Kod i test `pauses freeze progress...` zwracają **26/60
-  już w dniu wznowienia**, ponieważ jest pierwszą kolejną aktywną datą; następna
-  data da 27/60. Restart po wznowieniu odtwarza tę samą projekcję.
-- Nie wprowadzać jednodniowego opóźnienia lub innej etykiety licznika w UI,
-  by zamaskować różnicę. Potrzebne rozstrzygnięcie O1 przed Stage 2: potwierdzenie
-  obecnej semantyki lub osobno zatwierdzona zmiana kontraktu/implementacji.
+- **O1 rozstrzygnięte:** dzień wznowienia jest pierwszą kolejną aktywną datą:
+  **26/60 i 34 pozostałe już przy wznowieniu**, następna aktywna data 27/60
+  i 33 pozostałe. Restart odtwarza tę samą projekcję. Zachować obecny kalendarz
+  i test `pauses freeze progress...`. Poprzedni zapis „25 po wznowieniu” jest
+  zastąpiony akceptacją 2026-12-16, także w JIV-56/59/85.
 
 ## 7. Dialogi, zapis, dostępność i Back/Up
 
@@ -282,9 +322,9 @@ potwierdzenia odzyskanego dialogu. Kontynuacja cyklu nie jest skutkiem Back.
 
 | ID | Do rozstrzygnięcia / właściciel | Wpływ |
 | --- | --- | --- |
-| O1 | Właściciel produktu: semantyka dnia wznowienia, rozbieżność sekcji 6 (JIV-56/59/85 kontra kod/test) | Nie można jednocześnie obiecać 25 po wznowieniu i zachować obecną projekcję 26. Blokuje implementację tego zachowania |
-| O2 | JIV-106/107 + właściciel: dokładne uprawnienia historycznej korekty COMPLETED i granica dat po dniu 60, oraz potwierdzanie dopisania w korekcie | Aktualne API nie blokuje COMPLETED, weekly nie sprawdza końca cyklu. Bez nowej reguły UI/obchodzenia domeny; blokuje wdrożenie spornego zakresu korekty |
-| R1 | Review nowych makiet stanów, copy i handoffu w tym dokumencie | Zatwierdzone 9 decyzji oraz pokój nie są akceptacją nieoglądniętych stanów. JIV-103 pozostaje In Review |
+| O1 | **RESOLVED / APPROVED**, decyzja 10 | Zachować semantykę 25 w pauzie → 26 przy wznowieniu → 27 następnej aktywnej daty |
+| O2 | **RESOLVED PRODUCT / APPROVED**, decyzje 11–14 | Kontrakt korekt ustalony; luka walidacji pozostaje technicznym blockerem JIV-131 |
+| R1 | **OPEN — visual review** | Nowe makiety nie są automatycznie zatwierdzone. Pokój ffcc5e2 i 17 decyzji są zatwierdzone; JIV-103 pozostaje In Review |
 
 Następny cykl/ocena/podsumowanie należą do JIV-107/80; Home definiuje jedynie
 punkt wejścia i bezpieczny stan zakończenia. Nie dodawać procentu skuteczności,
@@ -331,21 +371,30 @@ Snapshot Linear 2026-12-16 (odczyt relacji, nie tylko opisów):
 
 | Story | Status | Zależności i następny krok |
 | --- | --- | --- |
-| JIV-103 | Backlog przy rozpoczęciu; przekazanie do In Review z tym PR | blockedBy JIV-99 i JIV-101 — oba Done. Nadal blocks JIV-85 oraz JIV-117. Review i O1/O2 pozostają jawne |
+| JIV-103 | Backlog przy rozpoczęciu; przekazanie do In Review z tym PR | blockedBy JIV-99 i JIV-101 — oba Done. Nadal blocks JIV-85 oraz JIV-117. Review nowych makiet pozostaje otwarte; O1/O2 rozstrzygnięte |
 | JIV-117 | Backlog | blockedBy JIV-100 (Done) i JIV-103 (otwarte); related JIV-101 (Done); blocks JIV-85. Stage 1 tylko częściowo spełnia zakres |
 | JIV-85 | In Review | blockedBy JIV-54/58/59/76/102/130 (wszystkie Done), JIV-83 (Backlog), JIV-103 i JIV-117 (otwarte). PR #55 Draft, Stage 1 zaakceptowany; Stage 2 niezlecony |
 
 JIV-52/54/55/56/57/58/59/76/78/79 mają status Done; ich kontrakty pozostają
 źródłem reguł. Nie usuwać żadnych istniejących relacji ani nie oznaczać całych
 JIV-85/117 jako Done na podstawie akceptacji pokoju. JIV-85 nadal blocks
-JIV-109, JIV-124 i JIV-125. Ten PR nie zmienia grafu zależności.
+JIV-109, JIV-124 i JIV-125. Dodano wyłącznie JIV-131 → JIV-85 dla walidacji wykonania/korekty Stage 2; pozostałe relacje zachowane.
 
 | Kryterium akceptacji JIV-103 | Pokrycie / dowód | Status |
 | --- | --- | --- |
 | Approved mockups pokazują pełną primary loop | Referencje sekcji 1, makiety sekcji 2, macierz sekcji 4, akcje/korekta i Back sekcji 5–7 | Projekt opisany; akceptacja nowych stanów R1 otwarta, nie zaznaczać AC jako Done |
-| Cel skonfigurowany oddzielony od progu | G/A/T/C/K/R, przykład 3×4/7→2, osobny PENDING/wynik; sekcje 2–4 | Specyfikacja kompletna, do review |
-| Pierwszy dzień pauzy 1→0 wyjaśniony | Sekcja 6 i treść dialogu; bez zmiany dat. Osobno ujawniona rozbieżność 25/26 | Pokryte dokumentacyjnie; O1 otwarte |
-| Wszystkie assety lub zatwierdzone fallbacki nazwane | Sekcja 9, manifest i zakres Stage 1; wyraźnie wydzielone JIV-83/119 | Nazwane; nowe widoki i niezatwierdzone fallbacki wymagają review, bez deklaracji pełnego AC |
+| Cel skonfigurowany oddzielony od progu | G/A/T/C/K/R, przykład 3×4/7→2, osobny PENDING/wynik; sekcje 2–4 | Spełnione dokumentacyjnie |
+| Pierwszy dzień pauzy 1→0 wyjaśniony | Sekcja 6 i treść dialogu; bez zmiany dat. O1 rozstrzygnięte: 26 przy wznowieniu, 27 następnej daty | Spełnione dokumentacyjnie, kalendarz bez zmian |
+| Wszystkie assety lub zatwierdzone fallbacki nazwane | Sekcja 9, manifest i zakres Stage 1; wyraźnie wydzielone JIV-83/119 | Nazwane; pokój i fallback dymku zatwierdzone produktowo. Review nowych widoków i zależności JIV-83/119 nadal otwarte |
+
+### Dodatkowe referencje stanów do końcowego review
+
+[Plansza makiet wszystkich stanów](design-references/home-final-review.svg) jest
+schematem kontrolek, nie nową ilustracją pokoju ani zrzutem aplikacji. Każdy panel
+używa bez zmian rzeczywistego pokoju ffcc5e2 z referencji sekcji 1; schematyczny
+nagłówek wskazuje jego miejsce, nie zastępuje assetów. Makiety wymagają review,
+nie są objęte akceptacją 17 decyzji. Macierz sekcji 4 określa pełne dane i akcje.
+Dymek w scenie i fallback pokazane osobno; ukrycie nie sugeruje niewidocznej postaci.
 
 ## 11. Weryfikacja dokumentacyjna
 
@@ -364,3 +413,32 @@ ukierunkowane testy kalendarza, korekt/uprawnień, limitów, zapisu/rollback/ret
 restartu i Back, rzeczywiste renderowanie PL/EN 320 dp / 200%, duże okno i oba
 stany night mode, dostępność oraz uzgodniona regresja według ryzyka. Żaden z tych
 przyszłych wyników nie jest tu deklarowany jako PASS. Bez automatycznego merge.
+
+
+## 12. Parametry mechaniki — decyzja właściciela 2026-12-16
+
+Źródło: Marek Janczak, czat „Konfigurowalność parametrów mechaniki MVP”.
+Uzupełnienie 17 decyzji, bez ich cofania: aktualny balans pozostaje **3 neutralne
+jednostki Skip i 2 rozpoczęcia pauzy na cykl**. Są to parametry początkowe, możliwe
+do zmiany po praktycznych testach. Liczby 2/3 w przykładach i opisie aktualnej
+implementacji nie są stałymi docelowych komponentów UI. Wszystkie etykiety,
+plurale PL/EN, pozostałe jednostki, dostępność i komunikaty czerpią limit,
+wykorzystanie i uprawnienia z konfiguracji oraz stanu domenowego danego cyklu.
+Przykład: „Pozostało {remaining} z {limit}”, bez zaszytego mianownika.
+
+Zweryfikowana architektura: [HabitPausePolicy](../../app/src/main/java/com/uniccomj/jivana/domain/model/HabitPausePolicy.kt)
+(maxStartsPerCycle) i [HabitSkipPolicy](../../app/src/main/java/com/uniccomj/jivana/domain/model/HabitPeriod.kt)
+(neutralLimit) centralizują wartości; [HabitModule](../../app/src/main/java/com/uniccomj/jivana/di/HabitModule.kt)
+dostarcza je do domeny/repozytoriów. Centralna zmiana wartości jest możliwa,
+ale pełny kontrakt nie jest zapewniony: [HabitCycleEntity](../../app/src/main/java/com/uniccomj/jivana/data/local/entity/HabitCycleEntity.kt)
+nie zapisuje snapshotu/wersji limitów. HabitPeriodPersistence ma także własny
+domyślny HabitSkipPolicy(), więc nie wszystkie ścieżki dostają jawnie tę samą
+konfigurację. Stan prezentacyjny nie udostępnia obu pełnych limitów.
+
+Preferowany przyszły kontrakt: nowe parametry dotyczą **nowych cykli**; trwające
+zachowują własne zasady, także po restarcie i aktualizacji. Luka i bezpieczna
+migracja/snapshot oraz testy dwóch konfiguracji są przypisane do
+[JIV-132](https://linear.app/jivana/issue/JIV-132), zależności konfiguracji limitów
+w JIV-85. To osobny zakres od walidacji korekt JIV-131. Bez implementacji kodu,
+remote config i panelu administratora w tym PR. Brak nowej decyzji o konkretnej
+wartości balansu lub terminie jej zmiany.
