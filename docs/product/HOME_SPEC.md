@@ -373,28 +373,45 @@ Snapshot Linear 2026-12-16 (odczyt relacji, nie tylko opisów):
 | --- | --- | --- |
 | JIV-103 | Backlog przy rozpoczęciu; przekazanie do In Review z tym PR | blockedBy JIV-99 i JIV-101 — oba Done. Nadal blocks JIV-85 oraz JIV-117. Review nowych makiet pozostaje otwarte; O1/O2 rozstrzygnięte |
 | JIV-117 | Backlog | blockedBy JIV-100 (Done) i JIV-103 (otwarte); related JIV-101 (Done); blocks JIV-85. Stage 1 tylko częściowo spełnia zakres |
-| JIV-85 | In Review | blockedBy JIV-54/58/59/76/102/130 (wszystkie Done), JIV-83 (Backlog), JIV-103 i JIV-117 (otwarte). PR #55 Draft, Stage 1 zaakceptowany; Stage 2 niezlecony |
+| JIV-85 | In Review | blockedBy JIV-54/58/59/76/102/130 (wszystkie Done), JIV-83 (Backlog), JIV-103 i JIV-117 (otwarte), a także JIV-131 i JIV-132 (Backlog, zakresy opisane poniżej). PR #55 Draft, Stage 1 zaakceptowany; Stage 2 niezlecony |
 
 JIV-52/54/55/56/57/58/59/76/78/79 mają status Done; ich kontrakty pozostają
 źródłem reguł. Nie usuwać żadnych istniejących relacji ani nie oznaczać całych
 JIV-85/117 jako Done na podstawie akceptacji pokoju. JIV-85 nadal blocks
-JIV-109, JIV-124 i JIV-125. Dodano wyłącznie JIV-131 → JIV-85 dla walidacji wykonania/korekty Stage 2; pozostałe relacje zachowane.
+JIV-109, JIV-124 i JIV-125. Dodano dwie zależności zakresu Stage 2: **JIV-131 → JIV-85** (walidacja wykonania/korekty i granic cyklu) oraz **JIV-132 → JIV-85** (konfiguracja i trwały snapshot polityki limitów cyklu). Pozostałe relacje zachowane.
 
 | Kryterium akceptacji JIV-103 | Pokrycie / dowód | Status |
 | --- | --- | --- |
-| Approved mockups pokazują pełną primary loop | Referencje sekcji 1, makiety sekcji 2, macierz sekcji 4, akcje/korekta i Back sekcji 5–7 | Projekt opisany; akceptacja nowych stanów R1 otwarta, nie zaznaczać AC jako Done |
+| Approved mockups pokazują pełną primary loop | Referencje sekcji 1, sześć pełnoekranowych PNG w galerii poniżej, macierz sekcji 4 i kontrakt sekcji 5–7 | Projekt opisany; akceptacja nowych stanów R1 otwarta, nie zaznaczać AC jako Done |
 | Cel skonfigurowany oddzielony od progu | G/A/T/C/K/R, przykład 3×4/7→2, osobny PENDING/wynik; sekcje 2–4 | Spełnione dokumentacyjnie |
 | Pierwszy dzień pauzy 1→0 wyjaśniony | Sekcja 6 i treść dialogu; bez zmiany dat. O1 rozstrzygnięte: 26 przy wznowieniu, 27 następnej daty | Spełnione dokumentacyjnie, kalendarz bez zmian |
 | Wszystkie assety lub zatwierdzone fallbacki nazwane | Sekcja 9, manifest i zakres Stage 1; wyraźnie wydzielone JIV-83/119 | Nazwane; pokój i fallback dymku zatwierdzone produktowo. Review nowych widoków i zależności JIV-83/119 nadal otwarte |
 
-### Dodatkowe referencje stanów do końcowego review
+### Pełnoekranowe makiety do końcowej akceptacji wizualnej
 
-[Plansza makiet wszystkich stanów](design-references/home-final-review.svg) jest
-schematem kontrolek, nie nową ilustracją pokoju ani zrzutem aplikacji. Każdy panel
-używa bez zmian rzeczywistego pokoju ffcc5e2 z referencji sekcji 1; schematyczny
-nagłówek wskazuje jego miejsce, nie zastępuje assetów. Makiety wymagają review,
-nie są objęte akceptacją 17 decyzji. Macierz sekcji 4 określa pełne dane i akcje.
-Dymek w scenie i fallback pokazane osobno; ukrycie nie sugeruje niewidocznej postaci.
+[Galeria 6 makiet Home](design-references/home-mockups/README.md):
+[Empty](design-references/home-mockups/01-empty.png),
+[DAILY przed](design-references/home-mockups/02-daily-before.png),
+[DAILY po](design-references/home-mockups/03-daily-after.png),
+[WEEKLY_TARGET](design-references/home-mockups/04-weekly-target.png),
+[PAUSED](design-references/home-mockups/05-paused.png),
+[HIDDEN](design-references/home-mockups/06-hidden.png).
+
+Eksporty PNG 1233×3000 (artboard 411×1000, 3×), pełny ekran z dolną nawigacją.
+Pokój w pięciu wariantach pochodzi bezpośrednio z rzeczywistego renderu ffcc5e2;
+HIDDEN składa te same 10 assetów według niezmienionych współrzędnych tego commita,
+bez Jive’a i cienia. Nie generowano nowego pokoju ani maskotki.
+Dymek nad Jive’em, karty, okrągła akcja, segmenty weekly, wspólne punkty/postęp,
+⋮ i stany akcji są widoczne w rzeczywistym układzie graficznym. Empty nie pokazuje
+fikcyjnego cyklu, PAUSED eksponuje Wznów; HIDDEN zachowuje dostępne akcje.
+Przykładowe copy motywacyjne służy wyłącznie review kompozycji, bez katalogu JIV-83.
+
+Źródło: review właściciela „JIV-103 — final visual handoff”, 2026-12-16,
+HOME_SPEC `29da106`: **17 decyzji, kontrakty domenowe i zakres JIV-131/132
+zaakceptowane**. Nowe makiety PNG pozostają **DO AKCEPTACJI WIZUALNEJ**.
+JIV-103 pozostaje In Review. Nie są to zrzuty wdrożonej aplikacji ani nowe wyniki
+testów Android. Dotychczasowa [plansza schematyczna](design-references/home-final-review.svg)
+i macierz sekcji 4 zachowują przypadki brzegowe jako materiał pomocniczy.
 
 ## 11. Weryfikacja dokumentacyjna
 
