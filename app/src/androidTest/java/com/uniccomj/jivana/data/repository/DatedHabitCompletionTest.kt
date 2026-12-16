@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
@@ -607,8 +608,8 @@ class DatedHabitCompletionTest {
     private class CompletionStore(database: JivanaDatabase, private val clock: Clock) {
         val events = HabitCompletionEvents()
         val history = RoomHabitHistoryRepository(database, JiveScoringConfig(), events, clock)
-        val habits = RoomHabitRepository(database, history)
-        val cycles = RoomHabitCycleRepository(database)
+        val habits = RoomHabitRepository(database, history, HabitCyclePolicyDefaults.newCycle)
+        val cycles = RoomHabitCycleRepository(database, HabitCyclePolicyDefaults.newCycle)
         val setCompletion = SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule, date: LocalDate): Habit =

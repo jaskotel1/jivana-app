@@ -3,6 +3,7 @@ package com.uniccomj.jivana.domain.usecase
 import com.uniccomj.jivana.domain.model.FailureMoodDirective
 import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCyclePause
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitPeriod
 import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
@@ -99,7 +100,7 @@ class CalculateFailureRecoveryUseCaseTest {
 
     @Test
     fun `a weekly failure counts once even when several completions are missing`() {
-        val cycle = HabitCycle("cycle", "habit", monday)
+        val cycle = HabitCycle("cycle", "habit", monday, HabitCyclePolicyDefaults.newCycle)
         val weekly = SettleHabitPeriodsUseCase()(
             cycle,
             HabitSchedule.WeeklyTarget(7),
@@ -115,7 +116,13 @@ class CalculateFailureRecoveryUseCaseTest {
     @Test
     fun `daily and legacy schedules exclude paused unplanned and out of cycle dates`() {
         val pause = HabitCyclePause(monday.plusDays(2), monday.plusDays(9))
-        val cycle = HabitCycle("cycle", "habit", monday, pauses = listOf(pause))
+        val cycle = HabitCycle(
+            "cycle",
+            "habit",
+            monday,
+            HabitCyclePolicyDefaults.newCycle,
+            pauses = listOf(pause)
+        )
         val settle = SettleHabitPeriodsUseCase()
         val daily =
             settle(cycle, HabitSchedule.Daily, emptyList(), emptyList(), monday.plusDays(10))

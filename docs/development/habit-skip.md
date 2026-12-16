@@ -1,9 +1,27 @@
-# Cycle Skip
+# Cycle Skip and Pause allowances
 
 JIV-58 records a neutral allowance independently of habit completions.
-The default policy allows three units per cycle and rejects excess use.
-`HabitSkipPolicy` configures this allowance and explicitly names the excess policy.
-The default rejection is an MVP choice that can be reviewed as the product evolves.
+JIV-132 snapshots the Skip and Pause limits when a cycle is created.
+
+## Changing limits for future cycles
+
+Edit `HabitCyclePolicyDefaults.newCycle` in
+[`HabitCyclePolicySnapshot.kt`](../../app/src/main/java/com/uniccomj/jivana/domain/model/HabitCyclePolicySnapshot.kt).
+The initial configuration is three neutral Skip units and two pause starts.
+Both limits accept zero and reject negative values.
+
+`HabitModule` supplies the configuration to habit creation and explicit first-cycle
+creation. Both paths use the same insert and store the two values in `habit_cycles`
+with the cycle ID. A retry returns the saved cycle with its original limits.
+An existing habit without a cycle captures the current configuration when the
+user explicitly starts its first cycle. Pause and resume update pause rows.
+Archiving updates only the cycle's archive date.
+
+Room migration 8 to 9 adds the two non-null columns and pins the historical SQL
+defaults to Skip 3 and Pause 2 for every existing cycle. These defaults belong
+to the migration and schema. New inserts explicitly supply the effective values.
+The migration leaves existing IDs, histories, revisions, observation dates,
+point events and failure records intact.
 
 ## Units and corrections
 
@@ -28,6 +46,13 @@ periods while the same cycle is active. Archived and completed cycles reject
 changes. New uses during a pause are rejected. A pause that would invalidate an
 existing Skip is rejected until the user undoes that Skip.
 
+The UI reads the full allowance, usage, remaining units and action permissions
+from the cycle state. Both actions reject new uses at the limit. An eligible
+undo releases a Skip unit, including during a pause and with an exhausted
+allowance. Resume closes the existing pause, including when all starts have
+been used. A same-day resume still counts as a used pause start.
+The repositories re-evaluate the same permissions in the write transaction.
+
 ## Settlement and time
 
 `habit_periods` stores closed daily and weekly results under stable period keys.
@@ -50,5 +75,6 @@ inventing prior uses or prior settlement events.
 Daily and legacy neutral skips remove the missed obligation from the existing
 Jive performance input. A real completion for that date still contributes its
 actual performance. Weekly outcomes expose conditional success separately.
-Skip changes emit no completion reactions. Future cycle points and period-based
-Jive integrations can consume the persisted results and revisions.
+Skip changes emit no completion reactions. Period settlement reads saved Skip
+events and the same cycle snapshot used by validation. Full success rewards,
+point revisions, historical RESET and Jive recovery keep their existing rules.

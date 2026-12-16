@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSchedule
@@ -278,8 +279,8 @@ class HabitSkipRepositoryTest {
         )
         val events = HabitCompletionEvents()
         val history = RoomHabitHistoryRepository(db, JiveScoringConfig(), events, clock)
-        private val habits = RoomHabitRepository(db, history)
-        val cycles = RoomHabitCycleRepository(db)
+        private val habits = RoomHabitRepository(db, history, HabitCyclePolicyDefaults.newCycle)
+        val cycles = RoomHabitCycleRepository(db, HabitCyclePolicyDefaults.newCycle)
         private val skips = RoomHabitSkipRepository(db)
         val ensure = EnsureHabitSchedulesUseCase(habits, clock)
         val complete = SetHabitCompletionUseCase(history)

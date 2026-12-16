@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
@@ -27,8 +28,10 @@ import com.uniccomj.jivana.core.ui.components.LoadingState
 import com.uniccomj.jivana.core.ui.components.PrimaryButton
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.domain.model.Habit
+import com.uniccomj.jivana.domain.model.HabitAllowance
 import com.uniccomj.jivana.domain.model.HabitCycleLengthDays
 import com.uniccomj.jivana.domain.model.HabitCycleProgress
+import com.uniccomj.jivana.domain.model.HabitCycleState
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.repository.HabitPauseRejection
@@ -88,7 +91,7 @@ internal fun HabitManagementPanel(
                 color = MaterialTheme.colorScheme.error
             )
         }
-        state.pauseError?.let { PauseErrorText(it) }
+        if (state.cycle == null) state.pauseError?.let { PauseErrorText(it) }
     }
     confirmation?.let { choice ->
         HabitConfirmationDialog(
@@ -109,14 +112,14 @@ internal fun HabitManagementPanel(
 
 @Composable
 private fun PauseErrorText(reason: HabitPauseRejection) {
-    val error = when (reason) {
+    val message = when (reason) {
         HabitPauseRejection.INACTIVE_CYCLE -> R.string.habit_pause_inactive
         HabitPauseRejection.COMPLETION_EXISTS -> R.string.habit_pause_completion_exists
         HabitPauseRejection.DATE_CONFLICT -> R.string.habit_pause_date_conflict
-        HabitPauseRejection.LIMIT_REACHED -> R.string.habit_pause_limit_reached
+        HabitPauseRejection.LIMIT_REACHED -> R.string.habit_pause_limit_changed
         HabitPauseRejection.SKIP_CONFLICT -> R.string.habit_pause_skip_conflict
     }
-    Text(stringResource(error), color = MaterialTheme.colorScheme.error)
+    Text(stringResource(message), color = MaterialTheme.colorScheme.error)
 }
 
 @Composable
@@ -129,23 +132,23 @@ private fun ActiveHabit(
     onArchive: (Habit) -> Unit
 ) {
     val enabled = !state.working
-    val progress = state.cycleProgress
+    val cycle = state.cycle
     Text(
         habit.name,
         modifier = Modifier.testTag("habit_active_name"),
         style = MaterialTheme.typography.titleMedium
     )
     Text(stringResource(R.string.habit_active_limit))
-    if (progress == null) {
+    if (cycle == null) {
         TextButton(onClick = { onStartCycle(habit.id) }, enabled = enabled) {
             Text(stringResource(R.string.habit_cycle_start))
         }
     } else {
-        CycleProgressText(progress)
+        CycleProgressText(cycle.progress)
         HabitPauseActions(
-            progress = progress,
+            cycle = cycle,
             enabled = enabled,
-            habitId = habit.id,
+            error = state.pauseError,
             onPause = { onPause(habit.id) },
             onResume = { onResume(habit.id, it) }
         )
@@ -160,21 +163,22 @@ private fun ActiveHabit(
 
 @Composable
 private fun HabitPauseActions(
-    progress: HabitCycleProgress,
+    cycle: HabitCycleState,
     enabled: Boolean,
-    habitId: String,
+    error: HabitPauseRejection?,
     onPause: () -> Unit,
     onResume: (LocalDate) -> Unit
 ) {
-    var confirming by rememberSaveable(habitId) { mutableStateOf(false) }
-    when (progress.status) {
+    var confirming by rememberSaveable(cycle.cycleId) { mutableStateOf(false) }
+    when (cycle.progress.status) {
         HabitCycleStatus.ACTIVE -> {
+            val canStart = enabled && cycle.canStartPause
             val pauseLabel = stringResource(R.string.habit_pause)
-            Text(stringResource(R.string.habit_pause_remaining, progress.remainingPauses))
+            PauseAllowanceText(cycle.pauseAllowance)
             SecondaryButton(
                 label = pauseLabel,
                 onClick = { confirming = true },
-                enabled = enabled && progress.remainingPauses > 0,
+                enabled = canStart,
                 modifier = Modifier.testTag("habit_pause_open")
             )
             if (confirming) {
@@ -188,13 +192,21 @@ private fun HabitPauseActions(
                         confirming = false
                         onPause()
                     },
-                    enabled = enabled && progress.remainingPauses > 0,
+                    enabled = canStart,
                     confirmModifier = Modifier.testTag("habit_pause_confirm")
                 )
             }
+            val reason = error ?: cycle.pauseStartRejection
+            if (reason != null && (
+                    reason != HabitPauseRejection.LIMIT_REACHED ||
+                        cycle.pauseAllowance.remaining > 0
+                    )
+            ) {
+                PauseErrorText(reason)
+            }
         }
 
-        HabitCycleStatus.PAUSED -> progress.pause?.let { pause ->
+        HabitCycleStatus.PAUSED -> cycle.progress.pause?.let { pause ->
             Text(stringResource(R.string.habit_paused))
             Text(
                 stringResource(
@@ -206,13 +218,32 @@ private fun HabitPauseActions(
             PrimaryButton(
                 label = stringResource(R.string.habit_resume),
                 onClick = { onResume(pause.startDate) },
-                enabled = enabled && pause.canResume,
+                enabled = enabled && cycle.canResume,
                 modifier = Modifier.testTag("habit_resume")
             )
+            (error ?: cycle.resumeRejection)?.let { PauseErrorText(it) }
         }
 
         else -> Unit
     }
+}
+
+@Composable
+private fun PauseAllowanceText(allowance: HabitAllowance) {
+    val message = when {
+        allowance.limit == 0 -> stringResource(R.string.habit_pause_zero_limit, allowance.limit)
+
+        allowance.remaining == 0 ->
+            stringResource(R.string.habit_pause_limit_reached, allowance.limit)
+
+        else -> pluralStringResource(
+            R.plurals.habit_pause_remaining,
+            allowance.remaining,
+            allowance.remaining,
+            allowance.limit
+        )
+    }
+    Text(message)
 }
 
 @Composable

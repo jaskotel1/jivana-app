@@ -5,9 +5,7 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
-import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitSkip
-import com.uniccomj.jivana.domain.model.HabitSkipPolicy
 import com.uniccomj.jivana.domain.model.HabitSkipState
 import com.uniccomj.jivana.domain.repository.HabitSkipException
 import com.uniccomj.jivana.domain.repository.HabitSkipRejection
@@ -20,7 +18,6 @@ import kotlinx.coroutines.flow.map
 
 class RoomHabitSkipRepository @Inject constructor(
     private val database: JivanaDatabase,
-    private val policy: HabitSkipPolicy = HabitSkipPolicy(),
     private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
 ) : HabitSkipRepository {
     private val dao get() = database.habitPeriodDao()
@@ -36,7 +33,7 @@ class RoomHabitSkipRepository @Inject constructor(
             "habit_cycle_observations"
         ).map {
             database.withTransaction {
-                HabitPeriodPersistence(database, pointsPolicy).refresh(habitId, onDate, policy)
+                HabitPeriodPersistence(database, pointsPolicy).refresh(habitId, onDate)
             }
         }.distinctUntilChanged()
 
@@ -48,25 +45,13 @@ class RoomHabitSkipRepository @Inject constructor(
     ) = database.withTransaction {
         require(requestId.isNotBlank())
         if (isRepeatedRequest(requestId, skip, enabled)) return@withTransaction
-        val cycle = database.habitCycleDao().getById(skip.periodId.cycleId)?.toDomain()
+        val cycle = database.habitCycleDao().getById(skip.periodId.cycleId)?.cycle
             ?: throw HabitSkipException(HabitSkipRejection.INACTIVE_CYCLE)
-        val state =
-            HabitPeriodPersistence(database, pointsPolicy).refresh(cycle.habitId, onDate, policy)
-                ?: throw HabitSkipException(HabitSkipRejection.INACTIVE_CYCLE)
-        if (!state.canChange) throw HabitSkipException(HabitSkipRejection.INACTIVE_CYCLE)
-        if (enabled && cycle.progressOn(onDate).status == HabitCycleStatus.PAUSED) {
-            throw HabitSkipException(HabitSkipRejection.INELIGIBLE_PERIOD)
-        }
-        val period = state.periods.firstOrNull { it.id == skip.periodId }
-        if (period == null || onDate < skip.periodId.startDate ||
-            skip.unit !in 1..period.effectiveTarget
-        ) {
-            throw HabitSkipException(HabitSkipRejection.INELIGIBLE_PERIOD)
-        }
+        val persistence = HabitPeriodPersistence(database, pointsPolicy)
+        val state = persistence.refresh(cycle.habitId, onDate)
+            ?: throw HabitSkipException(HabitSkipRejection.INACTIVE_CYCLE)
+        state.rejection(skip, enabled)?.let { throw HabitSkipException(it) }
         val currentlyEnabled = skip in state.activeSkips
-        if (enabled && !currentlyEnabled && state.remaining == 0) {
-            throw HabitSkipException(HabitSkipRejection.LIMIT_REACHED)
-        }
         dao.insertChange(
             HabitSkipChangeEntity(
                 requestId = requestId,
@@ -78,10 +63,9 @@ class RoomHabitSkipRepository @Inject constructor(
             )
         )
         if (currentlyEnabled != enabled) {
-            HabitPeriodPersistence(database, pointsPolicy).refresh(
+            persistence.refresh(
                 cycle.habitId,
                 onDate,
-                policy,
                 correctedDate = skip.periodId.startDate
             )
         }

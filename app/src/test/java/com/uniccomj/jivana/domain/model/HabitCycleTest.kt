@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test
 
 class HabitCycleTest {
     private val start = LocalDate.of(2027, 12, 29)
-    private val cycle = HabitCycle("cycle", "habit", start)
+    private val cycle = HabitCycle("cycle", "habit", start, HabitCyclePolicyDefaults.newCycle)
 
     @Test
     fun `progress crosses the new year and finishes only after day sixty`() {
