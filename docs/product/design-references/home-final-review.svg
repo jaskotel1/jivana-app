@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2360" viewBox="0 0 1440 2360">
 <rect width="1440" height="2360" fill="#FFF8EF"/>
 <g font-family="sans-serif" fill="#30243A">
-<text x="24" y="36" font-size="24">HOME_SPEC — makiety stanów do review, 2026-12-16</text>
+<text x="24" y="36" font-size="24">HOME_SPEC — pomocnicze schematy stanów, 2026-12-16</text>
 <text x="24" y="65" font-size="16">Schemat kontrolek. Pokój: rzeczywisty ffcc5e2 (referencja w HOME_SPEC), bez zmian i nowej ilustracji.</text>
 <g transform="translate(24,90)">
 <rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>

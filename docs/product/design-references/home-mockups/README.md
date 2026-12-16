@@ -1,6 +1,6 @@
 # Home — końcowy handoff wizualny JIV-103
 
-**AKCEPTACJA WARUNKOWA — POPRAWKI DO POTWIERDZENIA — 2026-12-16.** Sześć pełnoekranowych makiet,
+**APPROVED — OSTATECZNA AKCEPTACJA WIZUALNA — 2026-12-16.** Sześć pełnoekranowych makiet,
 bez implementacji Compose. [HOME_SPEC](../../HOME_SPEC.md) pozostaje źródłem
 kontraktów i macierzy stanów. 17 decyzji produktowych, kontrakty oraz JIV-131/132
 zaakceptowane po review `29da106`. Źródło akceptacji wizualnej: Marek Janczak,
@@ -12,8 +12,14 @@ Usunięto powtórne podsumowanie „Pozostałe jednostki: Pauza 2 · Skip 3”
 w DAILY przed, WEEKLY_TARGET i HIDDEN. Liczniki pozostały przy przyciskach.
 Empty, DAILY po i PAUSED bez zmian. Pozostawiono informację o przyczynie
 niedostępności pauzy/Skip; nie jest licznikiem. Brak innych zmian wizualnych
-lub funkcjonalnych. JIV-131/132 zachowane. JIV-103 pozostaje In Review
-do potwierdzenia poprawek, bez merge.
+lub funkcjonalnych. JIV-131/132 zachowane.
+
+Marek Janczak, właściciel produktu, w czacie „JIV-103 — końcowa akceptacja”
+2026-12-16 ostatecznie zaakceptował wszystkie sześć poprawionych makiet z
+commita `87ecb00` oraz HOME_SPEC, bez dodatkowych uwag. Poprzedni warunek
+usunięcia liczników został potwierdzony; nie pozostaje oczekiwanie na review.
+Zakres: Empty, DAILY przed, DAILY po, WEEKLY_TARGET, PAUSED i HIDDEN.
+Merge PR #56 autoryzowany po kontrolach; JIV-103 Done po potwierdzonym merge.
 
 | Empty | DAILY przed wykonaniem | DAILY po wykonaniu |
 | --- | --- | --- |
@@ -58,7 +64,7 @@ Pozostałe stany i fallback dymku przy dużym tekście pozostają w HOME_SPEC.
 Weryfikacja dokumentacyjna: oglądnięto wszystkie sześć eksportów pod kątem
 czytelności, kolizji, ciągłości sceny, braku Jive’a w hidden, kompletności kart,
 kontrolek i nawigacji; sprawdzono wymiary, odnośniki i zakres diffu.
-Bez buildów, emulatorów, instrumentacji ani zmian PR #55. JIV-103 In Review.
+Bez buildów, emulatorów, instrumentacji ani zmian PR #55. Akceptacja JIV-103 zakończona.
 
 
 Weryfikacja poprawki liczników: porównanie pikselowe z poprzednim commitem

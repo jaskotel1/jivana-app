@@ -1,6 +1,6 @@
 # HOME_SPEC — JIV-103
 
-Status: **17 decyzji produktowych APPROVED; makiety zaakceptowane warunkowo, poprawki do potwierdzenia**, 2026-12-16. Specyfikacja projektowa; bez implementacji UI.
+Status: **APPROVED — HOME_SPEC i wszystkie sześć makiet zaakceptowane ostatecznie**, 2026-12-16. Specyfikacja projektowa; bez implementacji UI.
 Baza kodu: develop `6dd58e4a93a03c5e98856d5bdfa3ff974eefbfdf`.
 Właściciel implementacji: JIV-85, dopiero po osobnym zleceniu Stage 2.
 
@@ -20,8 +20,8 @@ Te dziewięć decyzji pozostaje zaakceptowane.
 Zatwierdzający: **Marek Janczak, właściciel produktu**. Źródło: jawne polecenie
 w tym czacie „JIV-103 — Final product approval”, po review HOME_SPEC z commita
 `7b8a7b1` w PR #56. Zakres: osiem decyzji poniżej, łącznie **17 zatwierdzonych
-decyzji produktowych**. Akceptacja nie obejmuje nowych, nieoglądniętych makiet,
-wdrożenia UI ani wykonania przyszłych testów.
+decyzji produktowych**. Akceptacja produktowa nie oznacza wdrożenia UI ani wykonania przyszłych testów.
+Ostateczna akceptacja sześciu poprawionych makiet jest zapisana poniżej.
 
 10. Dzień wznowienia aktywny: 25/60 → 26/60 już przy wznowieniu → 27/60 następnej aktywnej daty.
 11. Korekty wcześniejszych rozliczonych okresów dozwolone w niezakończonym cyklu,
@@ -51,7 +51,8 @@ Referencje oglądnięte przy przygotowaniu specyfikacji:
 Render ma pierwszeństwo przed ilustracyjnymi uproszczeniami boardu w zakresie
 pokoju/Jive’a. Board nie zatwierdza sklepu, dzwonka, dodatkowych slotów ani nowej
 maskotki. Nie przenosić ich do Home. Akceptacja Stage 1 nie zatwierdza jeszcze
-wszystkich nowych stanów i kontrolek opisanych poniżej.
+wdrożenia nowych stanów i kontrolek opisanych poniżej; ich projekt został
+ostatecznie zaakceptowany w ramach JIV-103.
 
 ## 2. Układ i komponenty
 
@@ -96,7 +97,7 @@ saving i disabled. Wciśnięcie nie przełącza true/false. Przy długiej nazwie
 zawija się obok odrębnego celu. Osiągnięty cel weekly nie blokuje kolejnych
 kwalifikujących się dat.
 
-### Artefakt pętli do review
+### Pomocniczy schemat zaakceptowanej pętli
 
 Poniższe makiety strukturalne uzupełniają zatwierdzony board i render. Każdy
 wariant dziedziczy **ten sam pokój, Menu i dolną nawigację** z referencji.
@@ -289,7 +290,7 @@ Wszystkie etykiety w Android resources PL/EN; daty lokalizowane, liczby i plural
 formatowane zasobami. Przykłady: „Wykonaj / Complete”, „Korekta / Correct entry”,
 „Pauza / Pause”, „Pomiń / Skip”, „Wznów / Resume”, „Punkty cyklu / Cycle points”,
 „Cel ustawiony / Configured target”, „Próg tego okresu / This period’s threshold”.
-To copy funkcjonalne do review; motywacyjne teksty, fallbacki i ograniczanie
+To zaakceptowane copy funkcjonalne HOME_SPEC; motywacyjne teksty, fallbacki i ograniczanie
 powtórzeń pozostają wyłącznie w JIV-83. Brak sieci nie jest błędem lokalnej funkcji.
 
 Długa nazwa zawija się w całości; ⋮ zachowuje osobny cel, nie ściska tekstu.
@@ -324,7 +325,7 @@ potwierdzenia odzyskanego dialogu. Kontynuacja cyklu nie jest skutkiem Back.
 | --- | --- | --- |
 | O1 | **RESOLVED / APPROVED**, decyzja 10 | Zachować semantykę 25 w pauzie → 26 przy wznowieniu → 27 następnej aktywnej daty |
 | O2 | **RESOLVED PRODUCT / APPROVED**, decyzje 11–14 | Kontrakt korekt ustalony; luka walidacji pozostaje technicznym blockerem JIV-131 |
-| R1 | **Akceptacja wizualna warunkowa — poprawki do potwierdzenia** | Właściciel zaakceptował sześć makiet pod warunkiem usunięcia powielonych liczników, bez pozostałych uwag wizualnych. Podpisy usunięto; JIV-103 pozostaje In Review do potwierdzenia |
+| R1 | **RESOLVED / APPROVED — 2026-12-16** | Właściciel ostatecznie zaakceptował sześć poprawionych makiet z 87ecb00 i HOME_SPEC, bez dodatkowych uwag |
 
 Następny cykl/ocena/podsumowanie należą do JIV-107/80; Home definiuje jedynie
 punkt wejścia i bezpieczny stan zakończenia. Nie dodawać procentu skuteczności,
@@ -360,9 +361,9 @@ Stan JIV-117 względem Stage 1:
 
 | Wymaganie | Już dostarczone / zaakceptowane | Pozostaje otwarte |
 | --- | --- | --- |
-| Jeden Playful Cozy, istniejący Jive | Pokój i 10 slotów, render ffcc5e2 zaakceptowany; brak nowej postaci/ekonomii | Integracja z pełnym HOME_SPEC po review; PR #55 nadal Draft poza develop |
+| Jeden Playful Cozy, istniejący Jive | Pokój i 10 slotów, render ffcc5e2 zaakceptowany; brak nowej postaci/ekonomii | Integracja z zaakceptowanym HOME_SPEC; PR #55 nadal Draft poza develop |
 | Źródła i metadata użycia | Źródła, manifest z wymiarami/alpha/hash, opis geometrii i warstw | Sprawdzenie kompletności przy docelowej integracji; nie tworzyć nowych eksportów bez potrzeby |
-| Assets/fallback zgodne z HOME_SPEC | Dostępna baza zachowanego pokoju | Akceptacja ukrytego/powrotnego widoku i nowych safe areas dymku/kontrolek; brak dowodu finalnego renderu tych stanów |
+| Assets/fallback zgodne z HOME_SPEC | Baza pokoju oraz projekt sześciu widoków, w tym hidden i safe areas dymku, zaakceptowane; kontrakt return opisany | Weryfikacja rzeczywistego renderu przyszłej implementacji hidden/return i kontrolek; nie jest brakującą akceptacją HOME_SPEC |
 | Małe/duże ekrany, night on/off i czytelność | Historyczne sprawdzenie API35 / 411 dp / 100%, wyposażenie i menu | Małe/szerokie układy, PL/EN 320 dp / 200%, systemowy night on/off z pełnymi kontrolkami; nie oznaczać całego AC jako spełnionego |
 
 ## 10. Zależności i pokrycie JIV-103
@@ -371,9 +372,9 @@ Snapshot Linear 2026-12-16 (odczyt relacji, nie tylko opisów):
 
 | Story | Status | Zależności i następny krok |
 | --- | --- | --- |
-| JIV-103 | Backlog przy rozpoczęciu; przekazanie do In Review z tym PR | blockedBy JIV-99 i JIV-101 — oba Done. Nadal blocks JIV-85 oraz JIV-117. Review nowych makiet pozostaje otwarte; O1/O2 rozstrzygnięte |
-| JIV-117 | Backlog | blockedBy JIV-100 (Done) i JIV-103 (otwarte); related JIV-101 (Done); blocks JIV-85. Stage 1 tylko częściowo spełnia zakres |
-| JIV-85 | In Review | blockedBy JIV-54/58/59/76/102/130 (wszystkie Done), JIV-83 (Backlog), JIV-103 i JIV-117 (otwarte), a także JIV-131 i JIV-132 (Backlog, zakresy opisane poniżej). PR #55 Draft, Stage 1 zaakceptowany; Stage 2 niezlecony |
+| JIV-103 | Akceptacja końcowa zakończona; Done po potwierdzonym merge PR #56 | blockedBy JIV-99 i JIV-101 — oba Done. Relacje do JIV-85/JIV-117 zachowane; O1/O2/R1 rozstrzygnięte |
+| JIV-117 | Backlog | blockedBy JIV-100 (Done) i JIV-103 (akceptacja zakończona; zamknięcie po merge); related JIV-101 (Done); blocks JIV-85. Stage 1 tylko częściowo spełnia zakres |
+| JIV-85 | In Review | blockedBy JIV-54/58/59/76/102/130 (wszystkie Done), JIV-83 (Backlog), JIV-103 (akceptacja zakończona; zamknięcie po merge) i JIV-117 (otwarte), a także JIV-131 i JIV-132 (Backlog, zakresy opisane poniżej). PR #55 Draft, Stage 1 zaakceptowany; Stage 2 niezlecony |
 
 JIV-52/54/55/56/57/58/59/76/78/79 mają status Done; ich kontrakty pozostają
 źródłem reguł. Nie usuwać żadnych istniejących relacji ani nie oznaczać całych
@@ -382,12 +383,12 @@ JIV-109, JIV-124 i JIV-125. Dodano dwie zależności zakresu Stage 2: **JIV-131 
 
 | Kryterium akceptacji JIV-103 | Pokrycie / dowód | Status |
 | --- | --- | --- |
-| Approved mockups pokazują pełną primary loop | Referencje sekcji 1, sześć pełnoekranowych PNG w galerii poniżej, macierz sekcji 4 i kontrakt sekcji 5–7 | Sześć makiet zaakceptowanych warunkowo; potwierdzenie usunięcia duplikatów R1 pozostaje otwarte, bez Done |
+| Approved mockups pokazują pełną primary loop | Referencje sekcji 1, sześć pełnoekranowych PNG w galerii poniżej, macierz sekcji 4 i kontrakt sekcji 5–7 | Spełnione: sześć poprawionych makiet i HOME_SPEC zaakceptowane ostatecznie 2026-12-16 |
 | Cel skonfigurowany oddzielony od progu | G/A/T/C/K/R, przykład 3×4/7→2, osobny PENDING/wynik; sekcje 2–4 | Spełnione dokumentacyjnie |
 | Pierwszy dzień pauzy 1→0 wyjaśniony | Sekcja 6 i treść dialogu; bez zmiany dat. O1 rozstrzygnięte: 26 przy wznowieniu, 27 następnej daty | Spełnione dokumentacyjnie, kalendarz bez zmian |
-| Wszystkie assety lub zatwierdzone fallbacki nazwane | Sekcja 9, manifest i zakres Stage 1; wyraźnie wydzielone JIV-83/119 | Nazwane; pokój i fallback dymku zatwierdzone produktowo. Review nowych widoków i zależności JIV-83/119 nadal otwarte |
+| Wszystkie assety lub zatwierdzone fallbacki nazwane | Sekcja 9, manifest i zakres Stage 1; wyraźnie wydzielone JIV-83/119 | Spełnione dla HOME_SPEC: assety i fallbacki nazwane, sześć widoków zaakceptowane; produkcja katalogu JIV-83 i ikon JIV-119 pozostaje w ich własnym zakresie |
 
-### Pełnoekranowe makiety do końcowej akceptacji wizualnej
+### Pełnoekranowe makiety — ostatecznie zaakceptowane
 
 [Galeria 6 makiet Home](design-references/home-mockups/README.md):
 [Empty](design-references/home-mockups/01-empty.png),
@@ -404,7 +405,7 @@ bez Jive’a i cienia. Nie generowano nowego pokoju ani maskotki.
 Dymek nad Jive’em, karty, okrągła akcja, segmenty weekly, wspólne punkty/postęp,
 ⋮ i stany akcji są widoczne w rzeczywistym układzie graficznym. Empty nie pokazuje
 fikcyjnego cyklu, PAUSED eksponuje Wznów; HIDDEN zachowuje dostępne akcje.
-Przykładowe copy motywacyjne służy wyłącznie review kompozycji, bez katalogu JIV-83.
+Przykładowe copy motywacyjne ilustruje zaakceptowaną kompozycję; nie zastępuje katalogu JIV-83.
 
 Źródło: review właściciela „JIV-103 — final visual handoff”, 2026-12-16,
 HOME_SPEC `29da106`: **17 decyzji, kontrakty domenowe i zakres JIV-131/132
@@ -417,9 +418,14 @@ podpis „Pozostałe jednostki: Pauza 2 · Skip 3” spod przycisków. Liczniki
 pozostają tylko przy Pauzie i Pomiń; informacje o powodach blokady w DAILY po
 i PAUSED pozostają. Empty, DAILY po i PAUSED bez zmian. Punkty cyklu i liczba
 pozostałych dni opisują inne wielkości i pozostają w jednej wspólnej karcie.
-Makiety są przedstawione **DO POTWIERDZENIA POPRAWEK**; brak dodatkowych zmian
-kompozycji, kolorów, pokoju, funkcji lub zależności JIV-131/132.
-JIV-103 pozostaje In Review. Nie są to zrzuty wdrożonej aplikacji ani nowe wyniki
+**Ostateczna akceptacja wizualna i dokumentacyjna — 2026-12-16:**
+Marek Janczak, właściciel produktu, w czacie „JIV-103 — końcowa akceptacja”
+zaakceptował poprawione makiety z commita `87ecb00` oraz HOME_SPEC bez dalszych
+uwag. Obejmuje wszystkie sześć: Empty, DAILY przed wykonaniem, DAILY po wykonaniu,
+WEEKLY_TARGET, PAUSED i HIDDEN. Warunek usunięcia powielonych liczników spełniony
+i potwierdzony. Nie pozostaje oczekiwanie na akceptację właściciela dla JIV-103.
+Zachowano kompozycję, kolory, pokój, funkcje i zależności JIV-131/132. Właściciel
+upoważnił merge PR #56 po poprawnych kontrolach i ustawienie Done po potwierdzeniu merge. Nie są to zrzuty wdrożonej aplikacji ani nowe wyniki
 testów Android. Dotychczasowa [plansza schematyczna](design-references/home-final-review.svg)
 i macierz sekcji 4 zachowują przypadki brzegowe jako materiał pomocniczy.
 
@@ -439,7 +445,8 @@ Istniejący CI zachowuje konfigurację. Przed akceptacją późniejszej implemen
 ukierunkowane testy kalendarza, korekt/uprawnień, limitów, zapisu/rollback/retry,
 restartu i Back, rzeczywiste renderowanie PL/EN 320 dp / 200%, duże okno i oba
 stany night mode, dostępność oraz uzgodniona regresja według ryzyka. Żaden z tych
-przyszłych wyników nie jest tu deklarowany jako PASS. Bez automatycznego merge.
+przyszłych wyników nie jest tu deklarowany jako PASS. Merge PR #56 jest autoryzowany przez właściciela po poprawnych kontrolach;
+nie upoważnia do implementacji następnych zadań ani zmian PR #55.
 
 
 ## 12. Parametry mechaniki — decyzja właściciela 2026-12-16
