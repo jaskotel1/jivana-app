@@ -10,6 +10,8 @@ import com.uniccomj.jivana.data.local.database.JivanaMigrations
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
+import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
@@ -255,11 +257,25 @@ class HabitMigrationTest {
                 val repository = RoomHabitCycleRepository(db)
                 assertEquals(8, db.openHelper.writableDatabase.version)
                 assertNull(repository.observeCycle("weekly").first())
+                history.setHabitCompleted("weekly", start, false)
+                assertTrue(
+                    history.observeCompletedDates("weekly", start, optInDate).first().isEmpty()
+                )
+                history.setHabitCompleted("weekly", start, true)
                 val starts = List(3) {
                     async { repository.startFirstCycle("weekly", optInDate) }
                 }.awaitAll()
                 assertEquals(1, starts.toSet().size)
                 assertEquals(optInDate, starts.first().startDate)
+                for (completed in listOf(true, false)) {
+                    val error = runCatching {
+                        history.setHabitCompleted("weekly", start, completed)
+                    }.exceptionOrNull()
+                    assertEquals(
+                        HabitCompletionRejection.BEFORE_START,
+                        (error as? HabitOperationException.CompletionRejected)?.reason
+                    )
+                }
                 assertEquals(
                     listOf(start),
                     history.observeCompletedDates("weekly", start, optInDate).first()

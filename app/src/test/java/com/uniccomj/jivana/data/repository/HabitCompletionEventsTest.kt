@@ -2,8 +2,8 @@ package com.uniccomj.jivana.data.repository
 
 import androidx.room.withTransaction
 import com.uniccomj.jivana.data.local.dao.HabitCycleDao
+import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
-import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
@@ -37,11 +37,12 @@ class HabitCompletionEventsTest {
         val database = mockk<JivanaDatabase>()
         every { database.habitHistoryDao() } returns dao
         val cycles = mockk<HabitCycleDao>()
-        val periods = mockk<HabitPeriodDao>()
+        val habits = mockk<HabitDao>()
         every { database.habitCycleDao() } returns cycles
-        every { database.habitPeriodDao() } returns periods
+        every { database.habitDao() } returns habits
         coEvery { cycles.getCycle(any()) } returns null
-        coEvery { periods.completedDates(any()) } returns emptyList()
+        coEvery { habits.getById("habit") } returns null
+        coEvery { dao.hasPlannedDate(eq("habit"), any()) } returns true
         mockkStatic("androidx.room.RoomDatabaseKt")
         coEvery { database.withTransaction(any<suspend () -> Boolean>()) } coAnswers {
             secondArg<suspend () -> Boolean>().invoke()
@@ -54,16 +55,16 @@ class HabitCompletionEventsTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             events.completions.collect { completions++ }
         }
-        coEvery { dao.setHabitCompleted("habit", date.toEpochDay(), true) } returnsMany
+        coEvery { dao.writeHabitCompletion("habit", date.toEpochDay(), true) } returnsMany
             listOf(true, false)
-        coEvery { dao.setHabitCompleted("habit", date.toEpochDay(), false) } returns false
+        coEvery { dao.writeHabitCompletion("habit", date.toEpochDay(), false) } returns true
 
         repository.setHabitCompleted("habit", date, true)
         repository.setHabitCompleted("habit", date, true)
         repository.setHabitCompleted("habit", date, false)
         assertEquals(1, completions)
 
-        coEvery { dao.setHabitCompleted("habit", date.toEpochDay(), true) } throws
+        coEvery { dao.writeHabitCompletion("habit", date.toEpochDay(), true) } throws
             IOException("Write failed")
         var failed = false
         try {

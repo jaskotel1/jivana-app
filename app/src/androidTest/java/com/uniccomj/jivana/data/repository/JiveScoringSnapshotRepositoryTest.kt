@@ -276,7 +276,7 @@ class JiveScoringSnapshotRepositoryTest {
             val dates = List(365) { monday.plusYears(10).plusDays(it.toLong()) }
             first.history.scheduleHabit("legacy", dates.toSet())
             for (date in dates) {
-                db.habitHistoryDao().setHabitCompleted("legacy", date.toEpochDay(), true)
+                db.habitHistoryDao().writeHabitCompletion("legacy", date.toEpochDay(), true)
             }
             val snapshot = Store(db, dates.last()).snapshot()
             val full = db.habitHistoryDao().observeDailyPerformance(
@@ -386,7 +386,7 @@ class JiveScoringSnapshotRepositoryTest {
         val cycles = RoomHabitCycleRepository(db)
         val points = RoomCyclePointsRepository(db, clock)
         val ensure = EnsureHabitSchedulesUseCase(habits, clock)
-        val complete = SetHabitCompletionUseCase(habits, history, ensure, clock)
+        val complete = SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule = HabitSchedule.Daily) = CreateHabitUseCase(
             habits,

@@ -9,9 +9,6 @@ import androidx.room.Transaction
 import com.uniccomj.jivana.data.local.entity.HabitCompletionEntity
 import com.uniccomj.jivana.data.local.entity.HabitDayInteractionEntity
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
-import com.uniccomj.jivana.data.local.entity.HabitScheduleType
-import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
-import com.uniccomj.jivana.domain.repository.HabitOperationException
 import kotlinx.coroutines.flow.Flow
 
 private const val IsPausedDate = """
@@ -233,34 +230,30 @@ abstract class HabitHistoryDao {
     )
     abstract suspend fun deleteUncompletedSchedulesAfter(habitId: String, lastActiveEpochDay: Long)
 
+    @Query(
+        """
+        SELECT EXISTS (
+            SELECT 1 FROM habit_schedules WHERE habitId = :habitId AND dateEpochDay = :dateEpochDay
+        )
+        """
+    )
+    abstract suspend fun hasPlannedDate(habitId: String, dateEpochDay: Long): Boolean
+
+    /** Writes a validated completion and returns whether its stored state changed. */
     @Transaction
-    open suspend fun setHabitCompleted(
+    internal open suspend fun writeHabitCompletion(
         habitId: String,
         dateEpochDay: Long,
         completed: Boolean
     ): Boolean {
-        val context = completionContext(habitId, dateEpochDay)
-        val beforeStart = context.startEpochDay?.let { dateEpochDay < it } ?: false
-        // Older databases can have planned dates and completions without a habit definition.
-        val rejection = when {
-            context.archivedAtEpochMillis != null -> HabitCompletionRejection.ARCHIVED
-            beforeStart -> HabitCompletionRejection.BEFORE_START
-            context.isPaused -> HabitCompletionRejection.PAUSED
-            context.scheduleType == HabitScheduleType.WEEKLY_TARGET -> null
-            context.hasPlannedDate -> null
-            context.scheduleType == null -> HabitCompletionRejection.NOT_FOUND
-            else -> HabitCompletionRejection.UNSCHEDULED
-        }
-        if (rejection != null) throw HabitOperationException.CompletionRejected(rejection)
-
-        val newlyCompleted = if (completed) {
-            insertCompletion(HabitCompletionEntity(habitId, dateEpochDay)) != -1L
+        val entry = HabitCompletionEntity(habitId, dateEpochDay)
+        val changed = if (completed) {
+            insertCompletion(entry) != -1L
         } else {
-            deleteCompletion(HabitCompletionEntity(habitId, dateEpochDay))
-            false
+            deleteCompletion(entry) != 0
         }
         insertInteraction(HabitDayInteractionEntity(dateEpochDay))
-        return newlyCompleted
+        return changed
     }
 
     @Transaction
@@ -268,38 +261,12 @@ abstract class HabitHistoryDao {
         insertInteraction(HabitDayInteractionEntity(dateEpochDay))
     }
 
-    @Query(
-        """
-        SELECT habit.startEpochDay, habit.archivedAtEpochMillis, habit.scheduleType,
-            EXISTS(
-                SELECT 1 FROM habit_schedules AS planned
-                WHERE planned.habitId = schedule.habitId
-                  AND planned.dateEpochDay = schedule.dateEpochDay
-            ) AS hasPlannedDate,
-            $IsPausedDate AS isPaused
-        FROM (SELECT :habitId AS habitId, :dateEpochDay AS dateEpochDay) AS schedule
-        LEFT JOIN habits AS habit ON habit.id = schedule.habitId
-        """
-    )
-    protected abstract suspend fun completionContext(
-        habitId: String,
-        dateEpochDay: Long
-    ): HabitCompletionContext
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     protected abstract suspend fun insertCompletion(completion: HabitCompletionEntity): Long
 
     @Delete
-    protected abstract suspend fun deleteCompletion(completion: HabitCompletionEntity)
+    protected abstract suspend fun deleteCompletion(completion: HabitCompletionEntity): Int
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     protected abstract suspend fun insertInteraction(interaction: HabitDayInteractionEntity)
-
-    data class HabitCompletionContext(
-        val startEpochDay: Long?,
-        val archivedAtEpochMillis: Long?,
-        val scheduleType: HabitScheduleType?,
-        val hasPlannedDate: Boolean,
-        val isPaused: Boolean
-    )
 }
