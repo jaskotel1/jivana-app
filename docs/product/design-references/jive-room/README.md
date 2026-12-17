@@ -1,4 +1,35 @@
-# JIV-85 Stage 1 - visually accepted
+# JIV-85 Stage 1 - integration accepted
+
+## Final integration acceptance - 2026-12-17
+
+The owner accepted the integration of the Stage 1 room with develop `2207d1c`
+and authorized merging [PR #55](https://github.com/jaskotel1/jivana-app/pull/55)
+after the verification gates pass. JIV-85 Stage 2 remains open.
+
+The application tree tested at `fe9753b` retains the accepted composition,
+the original Jive renderer and animation timings, all ten slots, and the domain
+and Room v9 behavior from develop. All ten equipment files match their manifest
+hashes. The [integrated Home capture](verification/home-integrated.png) matches
+the [approved reference](verification/home-equipped.png) pixel for pixel below
+the status bar at API 35, 411 dp and 100% font scale.
+
+- Full, unfiltered instrumented suites on API 35 at 411 dp and 100% font scale:
+  DEV 151/151 and PROD 147/147 passed. Both builds exercised navigation, the
+  Room 8 to 9 migration, cycle policies, dated corrections and Jive behavior.
+- The first DEV run failed the live system navigation color assertion and the
+  Skip dialog recreation journey. The latter stopped before archiving its habit,
+  leaving later empty-Home checks without their precondition. The test now waits
+  for Skip to be enabled and for the dialog to open before recreation, while
+  retaining the restoration assertion. Full DEV passed after that change and
+  a clean start in gesture mode. The same changed journey passed on PROD (1/1).
+- The earlier local quality gate, both debug builds and 442 JVM tests per flavor
+  cover the same application tree. The final patch changes instrumentation and
+  this record. The full release matrix remains a release gate.
+
+JIV-117 has the approved room assets, a single color variant and a verified
+source-to-export manifest. Its remaining evidence covers the complete hidden
+and return compositions and legibility on small and wide layouts with system
+night mode on and off. See the [HOME_SPEC asset handoff](../../HOME_SPEC.md#9-asset-handoff-i-jiv-117).
 
 ## Owner acceptance - 2026-12-16
 
@@ -6,7 +37,7 @@ The owner visually accepted the layered room at commit `ffcc5e2`.
 Stage 1 is complete. Preserve its composition, all 10 replaceable slots,
 equipment proportions, Jive position and scene height as the approved baseline.
 No additional tests or visual changes were made to record this decision.
-PR #55 remains Draft, without merge; the overall JIV-85 is not Done.
+PR #55 was a Draft at the time of this visual approval.
 The active-habit card is a separate next stage, pending detailed requirements
 and a new owner instruction.
 

@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -132,8 +133,13 @@ class CreateHabitNavigationTest {
     }
 
     private fun verifySkipSurvivesActivityRecreation() {
+        compose.waitUntil(10_000) {
+            compose.mainClock.advanceTimeBy(32)
+            compose.onAllNodes(hasTestTag("habit_skip_open") and isEnabled())
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         click("habit_skip_open")
-        compose.mainClock.advanceTimeBy(500)
+        waitForTag("habit_skip_confirm")
         compose.activityRule.scenario.recreate()
         compose.mainClock.advanceTimeBy(700)
         waitForTag("habit_skip_confirm")
