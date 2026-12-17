@@ -40,7 +40,7 @@ import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
         FailureEffectEntity::class,
         FailureReconciliationEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {

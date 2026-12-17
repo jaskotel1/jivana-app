@@ -5,12 +5,16 @@ import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.HabitCycleEntity
 import com.uniccomj.jivana.data.local.entity.HabitCyclePauseEntity
+import com.uniccomj.jivana.data.local.entity.HabitEntity
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
+import com.uniccomj.jivana.domain.model.HabitAllowance
 import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCyclePause
+import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
+import com.uniccomj.jivana.domain.model.HabitCycleState
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
-import com.uniccomj.jivana.domain.model.HabitPausePolicy
+import com.uniccomj.jivana.domain.model.activeSkipChanges
 import com.uniccomj.jivana.domain.repository.HabitCycleRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException.ActiveHabitsChanged
 import com.uniccomj.jivana.domain.repository.HabitOperationException.PauseChangeRejected
@@ -25,21 +29,49 @@ import kotlinx.coroutines.flow.map
 
 class RoomHabitCycleRepository @Inject constructor(
     private val database: JivanaDatabase,
-    private val pausePolicy: HabitPausePolicy = HabitPausePolicy.Default,
+    private val newCyclePolicy: HabitCyclePolicySnapshot,
     private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
 ) : HabitCycleRepository {
     private val cycles get() = database.habitCycleDao()
     private val habits get() = database.habitDao()
+    private val periods get() = database.habitPeriodDao()
 
     override fun observeCycle(habitId: String): Flow<HabitCycle?> =
         cycles.observeCycle(habitId).map { it?.toDomain() }.distinctUntilChanged()
+
+    override fun observeProgress(habitId: String, onDate: LocalDate): Flow<HabitCycleState?> =
+        database.invalidationTracker.createFlow(
+            "habits",
+            "habit_cycles",
+            "habit_cycle_pauses",
+            "habit_completions",
+            "habit_skip_changes",
+            "habit_cycle_observations"
+        ).map {
+            database.withTransaction {
+                val cycle = cycles.getCycle(habitId)?.toDomain() ?: return@withTransaction null
+                val habit = checkNotNull(habits.getById(habitId))
+                val progress = cycle.progressOn(onDate)
+                HabitCycleState(
+                    cycle.id,
+                    progress,
+                    cycle.pauseAllowance(),
+                    pauseRejection(cycle, habit, onDate),
+                    progress.pause?.let { resumeRejection(cycle, it.startDate, onDate) }
+                )
+            }
+        }.distinctUntilChanged()
 
     override suspend fun startFirstCycle(habitId: String, onDate: LocalDate): HabitCycle =
         database.withTransaction {
             cycles.getCycle(habitId)?.let { return@withTransaction it.toDomain() }
             val habit = habits.getById(habitId)?.takeIf { it.archivedAtEpochMillis == null }
                 ?: throw ActiveHabitsChanged()
-            cycles.insertCycle(habitId, maxOf(onDate, LocalDate.ofEpochDay(habit.startEpochDay)))
+            cycles.insertCycle(
+                habitId,
+                maxOf(onDate, LocalDate.ofEpochDay(habit.startEpochDay)),
+                newCyclePolicy
+            )
         }
 
     override suspend fun pause(habitId: String, onDate: LocalDate) = database.withTransaction {
@@ -47,31 +79,10 @@ class RoomHabitCycleRepository @Inject constructor(
             ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
         val cycle = cycles.getCycle(habitId)?.toDomain()
             ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
-        if (cycle.pauses.any { it.resumeDate == null || it.startDate == onDate }) {
-            return@withTransaction
-        }
-        val epochDay = onDate.toEpochDay()
-        val observed = database.habitPeriodDao().observedThrough(cycle.id)
-        val rejection = when {
-            cycle.progressOn(onDate).status != HabitCycleStatus.ACTIVE ->
-                HabitPauseRejection.INACTIVE_CYCLE
-
-            cycles.hasCompletionOnOrAfter(
-                habitId,
-                epochDay
-            ) -> HabitPauseRejection.COMPLETION_EXISTS
-
-            epochDay < maxOf(habit.scheduledThroughEpochDay, observed ?: Long.MIN_VALUE) ||
-                cycle.pauses.any { it.resumeDate != null && it.resumeDate >= onDate } ->
-                HabitPauseRejection.DATE_CONFLICT
-
-            pausePolicy.remainingStarts(cycle) == 0 -> HabitPauseRejection.LIMIT_REACHED
-
-            else -> null
-        }
-        if (rejection != null) throw PauseChangeRejected(rejection)
-        validateSkipCompatibility(cycle, onDate)
-        cycles.insertPause(HabitCyclePauseEntity(cycle.id, epochDay, null))
+        if (cycle.hasPauseAlready(onDate)) return@withTransaction
+        pauseRejection(cycle, habit, onDate)?.let { throw PauseChangeRejected(it) }
+        HabitPeriodPersistence(database, pointsPolicy).refresh(habitId, onDate)
+        cycles.insertPause(HabitCyclePauseEntity(cycle.id, onDate.toEpochDay(), null))
     }
 
     override suspend fun resume(habitId: String, pauseStart: LocalDate, onDate: LocalDate) =
@@ -79,42 +90,93 @@ class RoomHabitCycleRepository @Inject constructor(
             val cycle = cycles.getCycle(habitId)?.toDomain() ?: return@withTransaction
             val open = cycle.pauses.any { it.startDate == pauseStart && it.resumeDate == null }
             if (!open) return@withTransaction
-            if (cycle.archivedOn != null) {
-                throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
-            }
-            val observed = database.habitPeriodDao().observedThrough(cycle.id)
-            if (onDate < pauseStart || (observed != null && onDate.toEpochDay() < observed)) {
-                throw PauseChangeRejected(HabitPauseRejection.DATE_CONFLICT)
-            }
+            resumeRejection(cycle, pauseStart, onDate)?.let { throw PauseChangeRejected(it) }
             cycles.closePause(cycle.id, pauseStart.toEpochDay(), onDate.toEpochDay())
         }
 
-    private suspend fun validateSkipCompatibility(cycle: HabitCycle, onDate: LocalDate) {
-        val state = HabitPeriodPersistence(database, pointsPolicy)
-            .refresh(cycle.habitId, onDate) ?: return
-        val latest = state.history.groupBy {
-            it.skip
-        }.values.map { it.last() }.filter { it.enabled }
-        val habit = checkNotNull(habits.getById(cycle.habitId)).toDomain()
+    private suspend fun pauseRejection(
+        cycle: HabitCycle,
+        habit: HabitEntity,
+        onDate: LocalDate
+    ): HabitPauseRejection? {
+        val epochDay = onDate.toEpochDay()
+        return when {
+            habit.archivedAtEpochMillis != null || cycle.archivedOn != null ||
+                cycle.progressOn(onDate).status != HabitCycleStatus.ACTIVE ->
+                HabitPauseRejection.INACTIVE_CYCLE
+
+            cycle.hasPauseAlready(onDate) -> HabitPauseRejection.DATE_CONFLICT
+
+            cycles.hasCompletionOnOrAfter(
+                cycle.habitId,
+                epochDay
+            ) -> HabitPauseRejection.COMPLETION_EXISTS
+
+            epochDay < maxOf(
+                habit.scheduledThroughEpochDay,
+                periods.observedThrough(cycle.id) ?: Long.MIN_VALUE
+            ) ||
+                cycle.pauses.any { it.resumeDate != null && it.resumeDate >= onDate } ->
+                HabitPauseRejection.DATE_CONFLICT
+
+            cycle.pauseAllowance().remaining == 0 -> HabitPauseRejection.LIMIT_REACHED
+
+            hasSkipConflict(cycle, habit, onDate) -> HabitPauseRejection.SKIP_CONFLICT
+
+            else -> null
+        }
+    }
+
+    private suspend fun resumeRejection(
+        cycle: HabitCycle,
+        pauseStart: LocalDate,
+        onDate: LocalDate
+    ): HabitPauseRejection? {
+        if (cycle.archivedOn != null) return HabitPauseRejection.INACTIVE_CYCLE
+        val observed = periods.observedThrough(cycle.id)
+        return if (onDate < pauseStart || (observed != null && onDate.toEpochDay() < observed)) {
+            HabitPauseRejection.DATE_CONFLICT
+        } else {
+            null
+        }
+    }
+
+    private suspend fun hasSkipConflict(
+        cycle: HabitCycle,
+        habit: HabitEntity,
+        onDate: LocalDate
+    ): Boolean {
+        val latest = periods.changes(cycle.id).map { it.toDomain() }.activeSkipChanges()
+        if (latest.isEmpty()) return false
         val paused = cycle.copy(pauses = cycle.pauses + HabitCyclePause(onDate))
-        val periods = SettleHabitPeriodsUseCase()(
+        val projected = SettleHabitPeriodsUseCase()(
             paused,
-            habit.schedule,
+            habit.toDomain().schedule,
             emptyList(),
-            state.activeSkips,
+            latest.map { it.skip },
             onDate
         )
-        val invalid = latest.any { change ->
-            change.date >= onDate || periods.none {
+        return latest.any { change ->
+            change.date >= onDate || projected.none {
                 it.id == change.skip.periodId && change.skip.unit <= it.effectiveTarget
             }
         }
-        if (invalid) throw PauseChangeRejected(HabitPauseRejection.SKIP_CONFLICT)
     }
 }
 
-internal suspend fun HabitCycleDao.insertCycle(habitId: String, start: LocalDate): HabitCycle {
+private fun HabitCycle.pauseAllowance() = HabitAllowance(policy.pauseStartLimit, pauses.size)
+
+private fun HabitCycle.hasPauseAlready(onDate: LocalDate): Boolean =
+    pauses.any { it.resumeDate == null || it.startDate == onDate }
+
+internal suspend fun HabitCycleDao.insertCycle(
+    habitId: String,
+    start: LocalDate,
+    policy: HabitCyclePolicySnapshot
+): HabitCycle {
     val id = UUID.randomUUID().toString()
-    insert(HabitCycleEntity(id, habitId, start.toEpochDay()))
-    return HabitCycle(id, habitId, start)
+    insert(
+        HabitCycleEntity(id, habitId, start.toEpochDay(), policy.skipLimit, policy.pauseStartLimit)
+    )
+    return HabitCycle(id, habitId, start, policy)
 }

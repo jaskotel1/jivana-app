@@ -18,4 +18,20 @@ data class Habit(
 }
 
 /** Cursor for materializing the dates of a day-based schedule. */
-data class HabitScheduleProgress(val habit: Habit, val scheduledThrough: LocalDate)
+data class HabitScheduleProgress(val habit: Habit, val scheduledThrough: LocalDate) {
+    internal fun nextBatchEnd(throughDate: LocalDate): LocalDate {
+        val remainingDays = throughDate.toEpochDay() - scheduledThrough.toEpochDay()
+        return scheduledThrough.plusDays(remainingDays.coerceAtMost(BatchDays))
+    }
+
+    internal fun plannedDatesThrough(throughDate: LocalDate): Set<LocalDate> {
+        val firstDay = maxOf(habit.startDate, scheduledThrough.plusDays(1))
+        return generateSequence(firstDay.takeIf { it <= throughDate }) { date ->
+            if (date < throughDate) date.plusDays(1) else null
+        }.filter { habit.schedule.isPlannedOn(it.dayOfWeek) }.toSet()
+    }
+
+    private companion object {
+        const val BatchDays = 366L
+    }
+}

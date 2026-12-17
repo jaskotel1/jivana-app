@@ -10,6 +10,7 @@ data class HabitCycle(
     val id: String,
     val habitId: String,
     val startDate: LocalDate,
+    val policy: HabitCyclePolicySnapshot,
     val archivedOn: LocalDate? = null,
     val pauses: List<HabitCyclePause> = emptyList()
 ) {
@@ -48,8 +49,7 @@ data class HabitCycleProgress(
     val activeDays: Int,
     val startDate: LocalDate,
     val endDate: LocalDate?,
-    val pause: HabitPauseProgress? = null,
-    val remainingPauses: Int = 0
+    val pause: HabitPauseProgress? = null
 )
 
 data class HabitPauseProgress(val startDate: LocalDate, val days: Long, val canResume: Boolean)

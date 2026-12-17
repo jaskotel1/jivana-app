@@ -7,8 +7,8 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.model.HabitCyclePause
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
-import com.uniccomj.jivana.domain.model.HabitPausePolicy
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitWeekOutcome
 import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
@@ -271,11 +271,11 @@ class HabitPauseRepositoryTest {
     private class Store(db: JivanaDatabase, private val clock: Clock) {
         val history =
             RoomHabitHistoryRepository(db, JiveScoringConfig(), HabitCompletionEvents(), clock)
-        val habits = RoomHabitRepository(db, history)
-        private val cycles = RoomHabitCycleRepository(db)
-        val track = TrackHabitCycleUseCase(cycles, clock, HabitPausePolicy.Default)
+        val habits = RoomHabitRepository(db, history, HabitCyclePolicyDefaults.newCycle)
+        private val cycles = RoomHabitCycleRepository(db, HabitCyclePolicyDefaults.newCycle)
+        val track = TrackHabitCycleUseCase(cycles, clock)
         val ensure = EnsureHabitSchedulesUseCase(habits, clock)
-        val complete = SetHabitCompletionUseCase(habits, history, ensure, clock)
+        val complete = SetHabitCompletionUseCase(history)
 
         suspend fun create(start: LocalDate, schedule: HabitSchedule): Habit =
             CreateHabitUseCase(habits, clock)

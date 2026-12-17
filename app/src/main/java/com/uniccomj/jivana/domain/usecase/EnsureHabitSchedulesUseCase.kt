@@ -16,25 +16,15 @@ class EnsureHabitSchedulesUseCase(
             if (pending.isNotEmpty()) hadPendingSchedules = true
             for (progress in pending) {
                 // Bounded transactions also allow cancellation during a long absence.
-                val batchEnd = minOf(
-                    throughDate,
-                    LocalDate.now(clock),
-                    progress.scheduledThrough.plusDays(BatchDays)
-                )
+                val batchEnd = progress.nextBatchEnd(minOf(throughDate, LocalDate.now(clock)))
                 if (batchEnd <= progress.scheduledThrough) continue
-                val firstDay =
-                    maxOf(progress.habit.startDate, progress.scheduledThrough.plusDays(1))
-                val dates = generateSequence(firstDay) { it.plusDays(1) }
-                    .takeWhile { it <= batchEnd }
-                    .filter { progress.habit.schedule.isPlannedOn(it.dayOfWeek) }
-                    .toSet()
-                repository.advanceSchedule(progress, batchEnd, dates)
+                repository.advanceSchedule(
+                    progress,
+                    batchEnd,
+                    progress.plannedDatesThrough(batchEnd)
+                )
             }
         } while (pending.isNotEmpty())
         return hadPendingSchedules
-    }
-
-    private companion object {
-        const val BatchDays = 366L
     }
 }

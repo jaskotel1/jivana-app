@@ -7,6 +7,7 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.mapper.toEntity
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
@@ -74,7 +75,8 @@ class RoomActiveHabitTest {
     fun differentTokensCompetingForTheLastSlotCommitExactlyOneHabitAndPlan() = runTest {
         inMemoryDatabase().useDatabase { database ->
             val history = history(database)
-            val repository = RoomHabitRepository(database, history)
+            val repository =
+                RoomHabitRepository(database, history, HabitCyclePolicyDefaults.newCycle)
             val create = CreateHabitUseCase(repository, clockOn(start))
             val startTogether = CompletableDeferred<Unit>()
             val requests = listOf("Water", "Read").map { name ->
@@ -126,7 +128,8 @@ class RoomActiveHabitTest {
     fun archivePreservesHistoryAndScoringButCancelsOutstandingFuturePlans() = runTest {
         inMemoryDatabase().useDatabase { database ->
             val history = history(database)
-            val repository = RoomHabitRepository(database, history)
+            val repository =
+                RoomHabitRepository(database, history, HabitCyclePolicyDefaults.newCycle)
             val create = CreateHabitUseCase(repository, clockOn(start))
             val habit = create.createWithSchedule("Water", "", HabitSchedule.Daily)
             val manage = ManageActiveHabitsUseCase(
@@ -247,7 +250,7 @@ class RoomActiveHabitTest {
     }
 
     private fun repository(database: JivanaDatabase) =
-        RoomHabitRepository(database, history(database))
+        RoomHabitRepository(database, history(database), HabitCyclePolicyDefaults.newCycle)
 
     private fun history(database: JivanaDatabase) = RoomHabitHistoryRepository(
         database,

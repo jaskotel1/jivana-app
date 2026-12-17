@@ -2,6 +2,7 @@ package com.uniccomj.jivana.domain.usecase
 
 import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCyclePause
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitPeriod
 import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.JiveCondition
@@ -168,7 +169,7 @@ class JivePeriodConditionAdapterTest {
 
     @JvmName("sourcePeriods")
     private fun source(periods: List<HabitPeriod>, id: String = "cycle") = JiveCycleCondition(
-        HabitCycle(id, id, start),
+        HabitCycle(id, id, start, HabitCyclePolicyDefaults.newCycle),
         CalculateFailureRecoveryUseCase()(periods)
     )
 

@@ -1,0 +1,248 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="2360" viewBox="0 0 1440 2360">
+<rect width="1440" height="2360" fill="#FFF8EF"/>
+<g font-family="sans-serif" fill="#30243A">
+<text x="24" y="36" font-size="24">HOME_SPEC — pomocnicze schematy stanów, 2026-12-16</text>
+<text x="24" y="65" font-size="16">Schemat kontrolek. Pokój: rzeczywisty ffcc5e2 (referencja w HOME_SPEC), bez zmian i nowej ilustracji.</text>
+<g transform="translate(24,90)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Loading</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Wczytywanie…</text>
+<text x="16" y="180" font-size="14">mutacje niedostępne</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(496,90)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Empty</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Twój pierwszy nawyk</text>
+<text x="16" y="180" font-size="14">Utwórz nawyk</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(968,90)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">DAILY przed</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Spacer   ○ Wykonaj</text>
+<text x="16" y="180" font-size="14">Dzisiaj · 25/60 · punkty P</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(24,370)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">DAILY po</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Spacer   ●✓ Wykonano</text>
+<text x="16" y="180" font-size="14">Korekta · bez kolejnego zapisu</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(496,370)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Weekly przed</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Cel 3 · próg 3 · C=2</text>
+<text x="16" y="180" font-size="14">■ ■ □ · ○ jeśli brak wpisu dziś</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(968,370)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Weekly cel</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Cel 3 · próg 3 · C=3</text>
+<text x="16" y="180" font-size="14">■ ■ ■ · dalsze daty dozwolone</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(24,650)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Częściowy tydzień</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Cel 3 · A=4 · próg 2</text>
+<text x="16" y="180" font-size="14">■ □ · wynik nadal PENDING</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(496,650)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Bez obowiązku</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Start {data} / brak obowiązku</text>
+<text x="16" y="180" font-size="14">Wykonaj disabled + przyczyna</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(968,650)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Skip</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">K=1 · próg po Skip R</text>
+<text x="16" y="180" font-size="14">Pomiń → potwierdź / Cofnij</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(24,930)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Pauza</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">25/60 · 35 pozostało</text>
+<text x="16" y="180" font-size="14">Wznów · korekta wcześniejszej daty</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(496,930)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Wznowienie</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">26/60 · 34 pozostało</text>
+<text x="16" y="180" font-size="14">Kolejna aktywna data: 27/60</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(968,930)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Limity</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Pozostało 0 z {limit}</text>
+<text x="16" y="180" font-size="14">Pauza/Pomiń disabled + powód</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(24,1210)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Korekta dodanie</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Data + stan + jawny Zapisz</text>
+<text x="16" y="180" font-size="14">Bez dodatkowego dialogu</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(496,1210)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Korekta cofnięcie</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Cofnij wykonanie?</text>
+<text x="16" y="180" font-size="14">Anuluj / Cofnij (dialog)</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(968,1210)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Archiwizacja</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">⋮ → Zarchiwizuj?</text>
+<text x="16" y="180" font-size="14">Dialog → zapis → empty</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(24,1490)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Hidden</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Ten sam pokój bez Jive’a</text>
+<text x="16" y="180" font-size="14">Neutralny komunikat bez ogonka</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(496,1490)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Powrót Jive’a</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Ten sam renderer i pokój</text>
+<text x="16" y="180" font-size="14">Return z JIV-83; brak replay</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(968,1490)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Saving</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">◌ Zapisywanie…</text>
+<text x="16" y="180" font-size="14">Karta i dane pozostają</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(24,1770)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Error</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Nie udało się zapisać</text>
+<text x="16" y="180" font-size="14">Błąd lokalny + odczyt przed retry</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(496,1770)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Completed</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">60/60 · saldo po rozliczeniu</text>
+<text x="16" y="180" font-size="14">Tylko odczyt · ⋮ dostępne</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(968,1770)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Dymek standard</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Nad Jive’em w scenie</text>
+<text x="16" y="180" font-size="14">Bez kolizji z postacią / Menu</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+<g transform="translate(24,2050)">
+<rect width="448" height="258" rx="24" fill="#FFFDF9" stroke="#796789"/>
+<text x="16" y="30" font-size="19">Dymek fallback</text>
+<rect x="16" y="44" width="416" height="76" rx="12" fill="#E9DBF8"/>
+<text x="28" y="73" font-size="15">Pokój ffcc5e2 + Menu (bez zmian)</text>
+<text x="28" y="99" font-size="14">Dymek nad Jive’em / fallback pod sceną</text>
+<text x="16" y="151" font-size="16">Duży tekst / brak safe area</text>
+<text x="16" y="180" font-size="14">Dymek pod pokojem bez obcięcia</text>
+<text x="16" y="211" font-size="14">Postęp + punkty · Pauza / Pomiń / Korekta*</text>
+<text x="16" y="239" font-size="13">Home / Progress / Jive · *wg uprawnień macierzy</text>
+</g>
+</g></svg>

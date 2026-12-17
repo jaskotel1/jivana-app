@@ -135,3 +135,17 @@ Późniejsza [decyzja JIV-101](jivana-design-system.md) ustala jeden motyw Playf
 Zaleta A: więcej miejsca na trzy etykiety, jasne rozdzielenie działania / analizy / kondycji. Ryzyka: Settings słabiej odkrywalne, pojedyncza pozycja w Menu może być zbędną aktywacją, a globalny powrót do źródła zwiększa złożoność. Menu ma być widoczne na wszystkich trzech korzeniach; nie ograniczać go do Home ani do gestów. Odkrywalność wymaga weryfikacji w projektach i testach. Zmiana zatwierdzonej architektury wymaga nowej decyzji właściciela; B pozostaje odrzucone dla MVP.
 
 Akceptacja architektury A nie zatwierdza koloru, ikon, tła ani zmian postaci. Właściwe projekty to JIV-101/103/104/106/107/108/110/113; implementacja nawigacji wyłącznie JIV-130 po spełnieniu zależności. PL/EN i dostępność pozostają warunkami akceptacji, nie gotowymi dowodami.
+
+
+## Uzupełnienie kontraktu — akceptacja właściciela 2026-12-16
+
+Źródło: Marek Janczak, czat „JIV-103 — Final product approval”, review
+HOME_SPEC 7b8a7b1. Ten zapis zastępuje wcześniejsze otwarte szczegóły D04
+w zakresie korekt; pozostałe historyczne decyzje i zakresy pozostają.
+Dzień wznowienia aktywny: 25/60 w pauzie → 26/60 przy wznowieniu → 27/60
+następnej aktywnej daty. Korekta wcześniejszych uprawnionych dat i rozliczonych
+okresów dozwolona w niezakończonym cyklu, także podczas pauzy. COMPLETED/ARCHIVED
+tylko do odczytu; wpisy poza granicami cyklu niedozwolone. Dopisanie przez Korektę:
+jawny zapis bez dialogu; cofnięcie z potwierdzeniem. Bez zmiany punktów, RESET
+lub kondycji. [HOME_SPEC](HOME_SPEC.md) zawiera 17 zatwierdzonych decyzji;
+JIV-131 wdroży brakującą walidację, bez zmian kodu w tej aktualizacji.

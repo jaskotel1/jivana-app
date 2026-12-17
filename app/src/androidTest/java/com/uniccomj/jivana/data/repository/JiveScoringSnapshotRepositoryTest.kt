@@ -7,6 +7,7 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.domain.model.CyclePointsOperation
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitSkip
@@ -276,7 +277,7 @@ class JiveScoringSnapshotRepositoryTest {
             val dates = List(365) { monday.plusYears(10).plusDays(it.toLong()) }
             first.history.scheduleHabit("legacy", dates.toSet())
             for (date in dates) {
-                db.habitHistoryDao().setHabitCompleted("legacy", date.toEpochDay(), true)
+                db.habitHistoryDao().writeHabitCompletion("legacy", date.toEpochDay(), true)
             }
             val snapshot = Store(db, dates.last()).snapshot()
             val full = db.habitHistoryDao().observeDailyPerformance(
@@ -382,11 +383,11 @@ class JiveScoringSnapshotRepositoryTest {
             ZoneOffset.UTC
         )
         val history = RoomHabitHistoryRepository(db, JiveScoringConfig(), events, clock)
-        val habits = RoomHabitRepository(db, history)
-        val cycles = RoomHabitCycleRepository(db)
+        val habits = RoomHabitRepository(db, history, HabitCyclePolicyDefaults.newCycle)
+        val cycles = RoomHabitCycleRepository(db, HabitCyclePolicyDefaults.newCycle)
         val points = RoomCyclePointsRepository(db, clock)
         val ensure = EnsureHabitSchedulesUseCase(habits, clock)
-        val complete = SetHabitCompletionUseCase(habits, history, ensure, clock)
+        val complete = SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule = HabitSchedule.Daily) = CreateHabitUseCase(
             habits,

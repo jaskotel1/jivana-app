@@ -1,23 +1,21 @@
 package com.uniccomj.jivana.domain.usecase
 
-import com.uniccomj.jivana.domain.model.HabitCycleProgress
-import com.uniccomj.jivana.domain.model.HabitPausePolicy
+import com.uniccomj.jivana.domain.model.HabitCycleState
 import com.uniccomj.jivana.domain.repository.HabitCycleRepository
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TrackHabitCycleUseCase @Inject constructor(
     private val cycles: HabitCycleRepository,
-    private val clock: Clock,
-    private val pausePolicy: HabitPausePolicy
+    private val clock: Clock
 ) {
-    fun observeProgress(habitId: String, dates: Flow<LocalDate>): Flow<HabitCycleProgress?> =
-        cycles.observeCycle(habitId).combine(dates) { cycle, date ->
-            cycle?.progressOn(date)?.copy(remainingPauses = pausePolicy.remainingStarts(cycle))
-        }
+    fun observeProgress(habitId: String, dates: Flow<LocalDate>): Flow<HabitCycleState?> =
+        dates.flatMapLatest { cycles.observeProgress(habitId, it) }
 
     suspend fun start(habitId: String) {
         cycles.startFirstCycle(habitId, LocalDate.now(clock))

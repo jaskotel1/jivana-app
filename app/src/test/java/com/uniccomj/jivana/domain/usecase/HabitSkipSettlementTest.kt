@@ -2,6 +2,7 @@ package com.uniccomj.jivana.domain.usecase
 
 import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCyclePause
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSchedule
@@ -14,7 +15,7 @@ import org.junit.jupiter.params.provider.CsvSource
 
 class HabitSkipSettlementTest {
     private val monday = LocalDate.of(2026, 1, 5)
-    private val cycle = HabitCycle("cycle", "habit", monday)
+    private val cycle = HabitCycle("cycle", "habit", monday, HabitCyclePolicyDefaults.newCycle)
     private val settle = SettleHabitPeriodsUseCase()
     private val weekly = HabitSchedule.WeeklyTarget(3)
 

@@ -6,6 +6,7 @@ import com.uniccomj.jivana.data.local.entity.HabitScheduleType
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.data.mapper.toEntity
 import com.uniccomj.jivana.domain.model.Habit
+import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
 import com.uniccomj.jivana.domain.model.HabitScheduleProgress
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
@@ -19,7 +20,8 @@ import kotlinx.coroutines.flow.map
 
 class RoomHabitRepository @Inject constructor(
     private val database: JivanaDatabase,
-    private val history: HabitHistoryRepository
+    private val history: HabitHistoryRepository,
+    private val newCyclePolicy: HabitCyclePolicySnapshot
 ) : HabitRepository {
     private val dao get() = database.habitDao()
     private val cycles get() = database.habitCycleDao()
@@ -45,7 +47,9 @@ class RoomHabitRepository @Inject constructor(
                 }
                 require(initialDates == expectedDates)
                 dao.insert(habit.toEntity(scheduledThrough = habit.startDate))
-                if (habit.archivedAt == null) cycles.insertCycle(habit.id, habit.startDate)
+                if (habit.archivedAt == null) {
+                    cycles.insertCycle(habit.id, habit.startDate, newCyclePolicy)
+                }
                 if (initialDates.isNotEmpty()) history.scheduleHabit(habit.id, initialDates)
                 habit
             }

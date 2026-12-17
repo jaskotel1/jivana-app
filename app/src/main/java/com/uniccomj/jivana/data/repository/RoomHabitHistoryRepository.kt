@@ -7,9 +7,11 @@ import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.DailyHabitPerformance
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.model.HabitScheduleProgress
 import com.uniccomj.jivana.domain.model.JiveCycleCondition
 import com.uniccomj.jivana.domain.model.JiveScoringSnapshot
-import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
+import com.uniccomj.jivana.domain.model.completionRejection
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.usecase.CalculateFailureRecoveryUseCase
@@ -104,24 +106,73 @@ class RoomHabitHistoryRepository @Inject constructor(
         )
     }
 
-    override suspend fun setHabitCompleted(habitId: String, date: LocalDate, completed: Boolean) {
+    override suspend fun setHabitCompleted(habitId: String, date: LocalDate, completed: Boolean) =
+        setCompletion(habitId, date, completed, materializeSchedule = false)
+
+    override suspend fun setHabitCompletedWithSchedule(
+        habitId: String,
+        date: LocalDate,
+        completed: Boolean
+    ) = setCompletion(habitId, date, completed, materializeSchedule = true)
+
+    private suspend fun setCompletion(
+        habitId: String,
+        date: LocalDate,
+        completed: Boolean,
+        materializeSchedule: Boolean
+    ) {
         require(habitId.isNotBlank()) { "Habit id cannot be blank" }
-        if (date > LocalDate.now(clock)) {
-            throw HabitOperationException.CompletionRejected(HabitCompletionRejection.FUTURE_DATE)
+        val changed = database.withTransaction {
+            val instant = clock.instant()
+            val today = instant.atZone(clock.zone).toLocalDate()
+            val entity = database.habitDao().getById(habitId)
+            val habit = entity?.toDomain()
+            val cycle = database.habitCycleDao().getCycle(habitId)?.toDomain()
+            val observedThrough = cycle?.let {
+                database.habitPeriodDao().observedThrough(it.id)?.let(LocalDate::ofEpochDay)
+            }
+            val epochDay = date.toEpochDay()
+            val progress = if (materializeSchedule && entity != null && habit != null) {
+                HabitScheduleProgress(habit, LocalDate.ofEpochDay(entity.scheduledThroughEpochDay))
+                    .takeIf {
+                        it.scheduledThrough < date && habit.schedule !is HabitSchedule.WeeklyTarget
+                    }
+            } else {
+                null
+            }
+            val rejection = completionRejection(
+                habit,
+                cycle,
+                date,
+                today,
+                observedThrough,
+                hasPlan = progress != null || dao.hasPlannedDate(habitId, epochDay)
+            )
+            if (rejection != null) throw HabitOperationException.CompletionRejected(rejection)
+            if (progress != null) materializeScheduleThrough(progress, date)
+
+            val periods = HabitPeriodPersistence(database, pointsPolicy, instant)
+            periods.refresh(habitId, today)
+            val completionChanged = dao.writeHabitCompletion(habitId, epochDay, completed)
+            if (completionChanged) periods.refresh(habitId, today, correctedDate = date)
+            completionChanged
         }
-        val newlyCompleted = database.withTransaction {
-            val now = LocalDate.now(clock)
-            val periods = HabitPeriodPersistence(database, pointsPolicy, clock.instant())
-            periods.refresh(habitId, now)
-            val before = date.toEpochDay() in database.habitPeriodDao().completedDates(habitId)
-            val inserted = dao.setHabitCompleted(habitId, date.toEpochDay(), completed)
-            if (before != completed) periods.refresh(habitId, now, correctedDate = date)
-            inserted
-        }
-        if (newlyCompleted) {
-            // The transaction has committed; ignored duplicate inserts never celebrate.
+        if (changed && completed) {
             completionEvents.notifyCompletion()
         }
+    }
+
+    private suspend fun materializeScheduleThrough(
+        progress: HabitScheduleProgress,
+        throughDate: LocalDate
+    ) {
+        var batch = progress
+        while (batch.scheduledThrough < throughDate) {
+            val batchEnd = batch.nextBatchEnd(throughDate)
+            scheduleHabit(batch.habit.id, batch.plannedDatesThrough(batchEnd))
+            batch = batch.copy(scheduledThrough = batchEnd)
+        }
+        database.habitDao().updateScheduleProgress(progress.habit.id, throughDate.toEpochDay())
     }
 
     override suspend fun recordDailyCheckIn(date: LocalDate) {

@@ -4,6 +4,23 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object JivanaMigrations {
+    // Historical SQL defaults are pinned to schema 8 behavior.
+    internal const val LegacySkipLimit = "3"
+    internal const val LegacyPauseStartLimit = "2"
+
+    val Migration8To9 = object : Migration(8, 9) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE habit_cycles ADD COLUMN skipLimit INTEGER NOT NULL " +
+                    "DEFAULT $LegacySkipLimit"
+            )
+            db.execSQL(
+                "ALTER TABLE habit_cycles ADD COLUMN pauseStartLimit INTEGER NOT NULL " +
+                    "DEFAULT $LegacyPauseStartLimit"
+            )
+        }
+    }
+
     val Migration7To8 = object : Migration(7, 8) {
         override fun migrate(db: SupportSQLiteDatabase) {
             db.execSQL(

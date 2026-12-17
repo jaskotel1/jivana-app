@@ -8,6 +8,7 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.CyclePointsOperation
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSchedule
@@ -15,7 +16,6 @@ import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.repository.CyclePointsException
 import com.uniccomj.jivana.domain.repository.CyclePointsRejection
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
-import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import com.uniccomj.jivana.domain.usecase.SetHabitCompletionUseCase
@@ -319,17 +319,13 @@ class CyclePointsRepositoryTest {
                 clock,
                 policy
             )
-        val habits = RoomHabitRepository(db, history)
-        val cycles = RoomHabitCycleRepository(db, pointsPolicy = policy)
+        val habits = RoomHabitRepository(db, history, HabitCyclePolicyDefaults.newCycle)
+        val cycles =
+            RoomHabitCycleRepository(db, HabitCyclePolicyDefaults.newCycle, pointsPolicy = policy)
         val skips = RoomHabitSkipRepository(db, pointsPolicy = policy)
         val ledger = RoomCyclePointsRepository(db, clock, policy)
         val complete =
-            SetHabitCompletionUseCase(
-                habits,
-                history,
-                EnsureHabitSchedulesUseCase(habits, clock),
-                clock
-            )
+            SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule, start: LocalDate = monday) = CreateHabitUseCase(
             habits,
