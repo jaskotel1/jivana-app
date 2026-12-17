@@ -1,0 +1,1 @@
+API=35 widthDp=411 fontScale=1.0 sceneHeightRatio=0.5957011 bodyWidthRatio=0.34537038

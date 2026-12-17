@@ -37,41 +37,46 @@ internal fun NavigationTopBar(
     onBack: () -> Unit,
     showTitle: Boolean = true
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
     AppTopBar(
         title,
         onAction = onBack,
         isDetail = isSettings,
         showTitle = showTitle,
         actionSlot = {
-            Box {
-                NavigationAction(isSettings) { if (isSettings) onBack() else menuOpen = true }
-                DropdownMenu(
-                    expanded = menuOpen,
-                    onDismissRequest = { menuOpen = false },
-                    shape = RoundedCornerShape(16.dp),
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    tonalElevation = 0.dp,
-                    shadowElevation = 3.dp
-                ) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.settings_title)) },
-                        leadingIcon = {
-                            Icon(
-                                painterResource(R.drawable.ic_nav_settings),
-                                null,
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                        },
-                        onClick = {
-                            menuOpen = false
-                            onSettings()
-                        }
-                    )
-                }
-            }
+            if (isSettings) NavigationAction(true, onBack) else NavigationMenuAction(onSettings)
         }
     )
+}
+
+@Composable
+internal fun NavigationMenuAction(onSettings: () -> Unit) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        NavigationAction(false) { menuOpen = true }
+        DropdownMenu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            shape = RoundedCornerShape(16.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            tonalElevation = 0.dp,
+            shadowElevation = 3.dp
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings_title)) },
+                leadingIcon = {
+                    Icon(
+                        painterResource(R.drawable.ic_nav_settings),
+                        null,
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                },
+                onClick = {
+                    menuOpen = false
+                    onSettings()
+                }
+            )
+        }
+    }
 }
 
 /** Honest entry content until the owning feature supplies its approved implementation. */
