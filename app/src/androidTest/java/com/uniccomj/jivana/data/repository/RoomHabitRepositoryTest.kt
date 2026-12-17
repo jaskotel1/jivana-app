@@ -4,6 +4,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
@@ -53,7 +54,7 @@ class RoomHabitRepositoryTest {
                 JivanaDatabase::class.java
             ).build()
         history = RoomHabitHistoryRepository(database, JiveScoringConfig(), events, startClock)
-        repository = RoomHabitRepository(database, history)
+        repository = RoomHabitRepository(database, history, HabitCyclePolicyDefaults.newCycle)
     }
 
     @After
@@ -103,7 +104,7 @@ class RoomHabitRepositoryTest {
         assertEquals(1, results.map { it.id }.toSet().size)
         assertEquals(1, history.observeDailyPerformance(start).first().single().plannedHabitCount)
         val habitId = results.first().id
-        val cycles = RoomHabitCycleRepository(database)
+        val cycles = RoomHabitCycleRepository(database, HabitCyclePolicyDefaults.newCycle)
         val cycle = checkNotNull(cycles.observeCycle(habitId).first())
         assertEquals(habitId, cycle.habitId)
         assertEquals(start, cycle.startDate)
@@ -212,7 +213,8 @@ class RoomHabitRepositoryTest {
                 throw IOException("Simulated write failure after inserting schedules")
             }
         }
-        val failing = RoomHabitRepository(database, failingHistory)
+        val failing =
+            RoomHabitRepository(database, failingHistory, HabitCyclePolicyDefaults.newCycle)
         try {
             CreateHabitUseCase(failing, startClock)("Water", "", DayOfWeek.entries.toSet())
             error("Expected failure")
@@ -231,7 +233,7 @@ class RoomHabitRepositoryTest {
         val future = start.plusDays(7)
         val habit = CreateHabitUseCase(repository, startClock)
             .createWithSchedule("Future", "", HabitSchedule.Daily, startDate = future)
-        val cycles = RoomHabitCycleRepository(database)
+        val cycles = RoomHabitCycleRepository(database, HabitCyclePolicyDefaults.newCycle)
         val cycle = checkNotNull(cycles.observeCycle(habit.id).first())
 
         assertEquals(HabitCycleStatus.SCHEDULED, cycle.progressOn(start).status)
@@ -259,7 +261,12 @@ class RoomHabitRepositoryTest {
         val end = start.plusDays(5)
         val endClock = Clock.fixed(end.atTime(12, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
         try {
-            EnsureHabitSchedulesUseCase(RoomHabitRepository(database, failingHistory), endClock)()
+            val failing = RoomHabitRepository(
+                database,
+                failingHistory,
+                HabitCyclePolicyDefaults.newCycle
+            )
+            EnsureHabitSchedulesUseCase(failing, endClock)()
             error("Expected failure")
         } catch (_: IOException) {
             assertEquals(

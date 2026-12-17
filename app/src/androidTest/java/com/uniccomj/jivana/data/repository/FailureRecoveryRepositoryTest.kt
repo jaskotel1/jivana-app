@@ -8,6 +8,7 @@ import com.uniccomj.jivana.domain.model.CyclePointsOperation
 import com.uniccomj.jivana.domain.model.FailureEffectKind
 import com.uniccomj.jivana.domain.model.FailureMoodDirective
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSchedule
@@ -396,8 +397,8 @@ class FailureRecoveryRepositoryTest {
         )
         val history =
             RoomHabitHistoryRepository(db, JiveScoringConfig(), HabitCompletionEvents(), clock)
-        val habits = RoomHabitRepository(db, history)
-        val cycles = RoomHabitCycleRepository(db)
+        val habits = RoomHabitRepository(db, history, HabitCyclePolicyDefaults.newCycle)
+        val cycles = RoomHabitCycleRepository(db, HabitCyclePolicyDefaults.newCycle)
         val skips = RoomHabitSkipRepository(db)
         private val failures = RoomFailureRecoveryRepository(db, clock)
         private val ledger = RoomCyclePointsRepository(db, clock)

@@ -1,11 +1,18 @@
 <resources>
-    <string name="habit_skip_remaining">Pozostałe neutralne Skip %1$d</string>
+    <plurals name="habit_skip_remaining">
+        <item quantity="one">Pozostała %1$d z %2$d jednostek Skip</item>
+        <item quantity="few">Pozostały %1$d z %2$d jednostek Skip</item>
+        <item quantity="many">Pozostało %1$d z %2$d jednostek Skip</item>
+        <item quantity="other">Pozostało %1$d z %2$d jednostek Skip</item>
+    </plurals>
     <string name="habit_skip_progress">Wykonania %1$d · pierwotny cel %2$d · cel po Skip %3$d</string>
     <string name="habit_skip_use">Wykorzystaj Skip</string>
     <string name="habit_skip_undo">Cofnij Skip</string>
     <string name="habit_skip_used">Zapisano Skip na okres od %1$s · jednostka %2$d</string>
     <string name="habit_skip_confirmation">Wykorzystać jeden neutralny Skip w tym okresie? Obniży wymagany cel o jeden. Zachowasz rzeczywiste wykonania i daty cyklu.</string>
-    <string name="habit_skip_exhausted">Wykorzystano wszystkie trzy neutralne Skip. Cofnij Skip, aby zwolnić limit.</string>
+    <string name="habit_skip_exhausted">Wykorzystano limit Skip: %1$d</string>
+    <string name="habit_skip_zero_limit">W tym cyklu nie ma jednostek Skip (limit: %1$d).</string>
+    <string name="habit_skip_limit_changed">Limit Skip został wyczerpany. Sprawdź dostępne jednostki i spróbuj ponownie.</string>
     <string name="habit_skip_inactive">Skip można zmieniać tylko w aktywnym lub wstrzymanym cyklu.</string>
     <string name="habit_skip_ineligible">Ten obowiązek obecnie nie kwalifikuje się do Skip. Odśwież stan i spróbuj ponownie.</string>
     <string name="habit_skip_last_result">Ostatni rozliczony wynik %1$s</string>
@@ -45,12 +52,19 @@
     <string name="habit_paused">Nawyk wstrzymany</string>
     <string name="habit_pause_start_date">Początek pauzy %1$s</string>
     <string name="habit_pause_days">Dni pauzy: %1$d</string>
-    <string name="habit_pause_remaining">Pozostałe pauzy: %1$d</string>
+    <plurals name="habit_pause_remaining">
+        <item quantity="one">Pozostała %1$d z %2$d pauz</item>
+        <item quantity="few">Pozostały %1$d z %2$d pauz</item>
+        <item quantity="many">Pozostało %1$d z %2$d pauz</item>
+        <item quantity="other">Pozostało %1$d z %2$d pauz</item>
+    </plurals>
     <string name="habit_pause_confirmation">Wstrzymanie od dziś zatrzyma licznik 60-dniowego cyklu. Dotychczasowa historia nawyku zostanie zachowana.</string>
     <string name="habit_pause_inactive">Możesz wstrzymać lub wznowić tylko aktywny cykl.</string>
     <string name="habit_pause_completion_exists">Wykonanie zapisano już na dziś lub późniejszy dzień. Spróbuj wstrzymać nawyk innego dnia.</string>
     <string name="habit_pause_date_conflict">Ta data koliduje z historią nawyku lub pauzą. Sprawdź datę urządzenia albo spróbuj ponownie później.</string>
-    <string name="habit_pause_limit_reached">Wykorzystano wszystkie pauzy w tym cyklu.</string>
+    <string name="habit_pause_limit_reached">Wykorzystano limit pauz: %1$d</string>
+    <string name="habit_pause_zero_limit">W tym cyklu nie ma dostępnych pauz (limit: %1$d).</string>
+    <string name="habit_pause_limit_changed">Limit pauz został wyczerpany. Sprawdź dostępne pauzy i spróbuj ponownie.</string>
     <string name="habit_token_conflict">Ten formularz zapisał już inny nawyk. Wróć i otwórz formularz ponownie.</string>
     <string name="habit_archive">Zarchiwizuj nawyk</string>
     <string name="habit_archive_confirmation">„%1$s” przestanie być aktywny. Zachowasz jego historię i możesz utworzyć nowy nawyk.</string>

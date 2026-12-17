@@ -1,5 +1,6 @@
 package com.uniccomj.jivana.domain.model
 
+import com.uniccomj.jivana.domain.repository.HabitSkipRejection
 import java.time.LocalDate
 
 data class HabitPeriodId(val cycleId: String, val startDate: LocalDate)
@@ -47,29 +48,44 @@ data class HabitSkipChange(
 
 data class HabitSkipState(
     val cycleId: String,
-    val remaining: Int,
+    val limit: Int,
     val periods: List<HabitPeriod>,
     val history: List<HabitSkipChange>,
     val currentPeriod: HabitPeriod?,
-    val canChange: Boolean
+    val onDate: LocalDate,
+    val canChange: Boolean,
+    private val canAdd: Boolean
 ) {
-    val activeSkips: List<HabitSkip> get() = history.groupBy { it.skip }
-        .values.map { it.last() }.filter { it.enabled }.map { it.skip }
+    val activeSkips: List<HabitSkip> = history.activeSkipChanges().map { it.skip }
+    val allowance = HabitAllowance(limit, activeSkips.size)
+    val remaining: Int get() = allowance.remaining
 
     val nextSkip: HabitSkip?
         get() = currentPeriod?.let { period ->
-            (1..period.effectiveTarget).map { HabitSkip(period.id, it) }
-                .firstOrNull { it !in activeSkips }
+            (1..period.effectiveTarget).asSequence().map { HabitSkip(period.id, it) }
+                .firstOrNull { it !in activeSkips && rejection(it, enabled = true) == null }
         }
-}
 
-enum class ExcessHabitSkipPolicy { REJECT }
+    fun canUndo(skip: HabitSkip): Boolean =
+        skip in activeSkips && rejection(skip, enabled = false) == null
 
-data class HabitSkipPolicy(
-    val neutralLimit: Int = 3,
-    val excess: ExcessHabitSkipPolicy = ExcessHabitSkipPolicy.REJECT
-) {
-    init {
-        require(neutralLimit >= 0)
+    fun rejection(skip: HabitSkip, enabled: Boolean): HabitSkipRejection? {
+        val period = periods.firstOrNull { it.id == skip.periodId }
+        return when {
+            !canChange -> HabitSkipRejection.INACTIVE_CYCLE
+
+            enabled && !canAdd -> HabitSkipRejection.INELIGIBLE_PERIOD
+
+            period == null || onDate < skip.periodId.startDate ||
+                skip.unit !in 1..period.effectiveTarget -> HabitSkipRejection.INELIGIBLE_PERIOD
+
+            enabled && skip !in activeSkips && allowance.remaining == 0 ->
+                HabitSkipRejection.LIMIT_REACHED
+
+            else -> null
+        }
     }
 }
+
+internal fun List<HabitSkipChange>.activeSkipChanges(): List<HabitSkipChange> =
+    groupBy { it.skip }.values.map { it.last() }.filter { it.enabled }

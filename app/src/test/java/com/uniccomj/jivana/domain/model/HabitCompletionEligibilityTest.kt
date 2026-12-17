@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test
 class HabitCompletionEligibilityTest {
     private val start = LocalDate.of(2026, 1, 5)
     private val daily = Habit("habit", "Read", null, HabitSchedule.Daily, start)
-    private val cycle = HabitCycle("cycle", daily.id, start)
+    private val cycle = HabitCycle("cycle", daily.id, start, HabitCyclePolicyDefaults.newCycle)
 
     @Test
     fun earliestAndSixtiethCycleDatesAreInclusive() {

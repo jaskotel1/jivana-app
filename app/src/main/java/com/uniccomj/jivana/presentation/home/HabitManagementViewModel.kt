@@ -4,7 +4,7 @@ import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uniccomj.jivana.domain.model.Habit
-import com.uniccomj.jivana.domain.model.HabitCycleProgress
+import com.uniccomj.jivana.domain.model.HabitCycleState
 import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitSkipState
 import com.uniccomj.jivana.domain.repository.HabitOperationException
@@ -38,7 +38,7 @@ data class HabitManagementState(
     val activeHabits: List<Habit>? = null,
     val working: Boolean = false,
     val failed: Boolean = false,
-    val cycleProgress: HabitCycleProgress? = null,
+    val cycle: HabitCycleState? = null,
     val pauseError: HabitPauseRejection? = null,
     val skips: HabitSkipState? = null,
     val skipError: HabitSkipRejection? = null
@@ -73,8 +73,8 @@ class HabitManagementViewModel @Inject constructor(
                 mutableState.update {
                     it.copy(
                         activeHabits = habits,
-                        cycleProgress = progress.first,
-                        skips = progress.second
+                        cycle = progress.first,
+                        skips = progress.second?.takeIf { it.cycleId == progress.first?.cycleId }
                     )
                 }
             }
