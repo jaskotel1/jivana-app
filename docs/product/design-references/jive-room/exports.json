@@ -1,5 +1,30 @@
 [
   {
+    "asset": "jive_room_base.webp",
+    "source": "room-base.png",
+    "sourceCrop": [
+      0,
+      0,
+      1087,
+      1446
+    ],
+    "trim": [
+      0,
+      0,
+      1087,
+      1446
+    ],
+    "size": [
+      1087,
+      1446
+    ],
+    "alpha": [
+      255,
+      255
+    ],
+    "sha256": "dfdf6d1da2c4b8773e347309b759a91dd84b0197c31ee006e541c68863d35eea"
+  },
+  {
     "slot": "lamp",
     "sourceCrop": [
       20,
