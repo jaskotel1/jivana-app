@@ -67,8 +67,14 @@ nie zasłaniać postaci, hamburgera ani istotnego wyposażenia. Natywny komponen
 Compose, tekst PL/EN z elastyczną wysokością i zawijaniem. Gdy zmierzona treść
 nie mieści się w bezpiecznej przestrzeni (w tym przy dużym tekście), cały dymek
 przenieść pod pokój, bez obcinania tekstu lub zmniejszania czcionki. W hidden
-komunikat neutralny bez ogonka sugerującego niewidoczną postać. Nie przesuwać
+komunikat neutralny bez ogonka w bezpiecznej strefie sceny, z tym samym fallbackiem pod pokojem. Nie przesuwać
 pokoju ani wyposażenia. Nie zmieniać renderera i animacji.
+
+JIV-110 doprecyzowuje jedno miejsce komunikatu, wariant HIDDEN oraz warunek i czas
+prezentacji RETURN. Odnośnik „O kondycji” przy scenie jest drugorzędny i prowadzi
+do zakładki Jive. Priorytety, przypadki łączone i bramka wiarygodnego zdarzenia
+RETURN są w [JIVE_CONDITION_SPEC](JIVE_CONDITION_SPEC.md). Aktualizacja obejmuje
+prezentację i pozostawia wcześniej zaakceptowane reguły Home i domeny.
 
 Treść pod pokojem: kolumna do 600 dp, margines 16 dp, odstępy sekcji 24 dp,
 karty radius 24 dp / padding 16 dp / odstępy 12 dp. Cała treść pomiędzy paskami
@@ -189,8 +195,8 @@ od statusu nawyku, loading i błędów; nie wyłącza dostępnych działań.
 | PAUSED | Status, data rozpoczęcia, osiągnięte N/60, 60−N, saldo, brak prognozowanej daty końca otwartej pauzy. Jive zachowuje stan | Wznów enabled również przy 0 pozostałych startów; bez nowego potwierdzenia. Dziś Wykonaj i nowy Skip disabled. Dostępne wcześniejsze korekty i cofnięcie Skip według sekcji 5; ⋮ dostępne |
 | Limit Pause/Skip = 0 | Kontrolka widoczna disabled, obok „Wykorzystano limit pauz: {pauseLimit}” / “Pause limit reached: {pauseLimit}” lub analogiczny tekst z {skipLimit} | Brak obejścia, opłaty, automatycznej kary lub archiwizacji. Wznowienie i uprawnione cofnięcie Skip nadal działają; cofnięcie Skip przywraca jednostkę, wznowienie nie zwraca startu pauzy |
 | Archiwizacja | Dialog ze skutkiem zachowania historii. Stara karta pozostaje podczas zapisu | Po potwierdzonym zapisie i odczycie → empty, możliwość nowego nawyku. Back nie przywraca archiwizacji; archiwum tylko do odczytu |
-| Jive hidden | Dokładnie ten sam wyposażony pokój bez postaci, jej cienia i efektów; wyjaśnienie tekstowe poza ilustracją | Wszystkie uprawnione działania nawyku i zakładki pozostają. Brak ręcznego „Pokaż Jive’a”. Powrót według projekcji domenowej po FULL_SUCCESS, weekly dopiero po rozliczeniu |
-| Jive wraca | Ten sam renderer, pozycja i pokój; komunikat return z JIV-83 | Nie odtwarzać starych reakcji po wejściu/restartach. Widoczność nie oznacza maksymalnego nastroju/energii |
+| Jive hidden | Dokładnie ten sam wyposażony pokój bez postaci, jej cienia i efektów; jeden neutralny komunikat bez ogonka w bezpiecznej strefie sceny, w razie braku miejsca w całości pod pokojem. HIDDEN + PAUSED pokazuje jedno objaśnienie ukrycia z kontekstem pauzy | Wszystkie uprawnione działania nawyku i zakładki pozostają. Brak ręcznego „Pokaż Jive’a”. Powrót według projekcji domenowej po FULL_SUCCESS, weekly dopiero po rozliczeniu |
+| Jive wraca | Ten sam renderer, pozycja i pokój; komunikat RETURN z JIV-83 wyłącznie po wiarygodnym potwierdzeniu przyczyny. Gdy w tej samej obserwacji cykl jest zakończony, karta nadal pokazuje COMPLETED | Bez timera. RETURN zastępuje następne kwalifikujące się zdarzenie, nowy kontekst lub HIDDEN. Wyjście z Home kończy prezentację, bez ponownego odtwarzania po wejściu lub restarcie. Aktualna kondycja i reakcje pozostają niezależne |
 | Saving | Zachować dane i wysokość akcji, wskaźnik oraz „Zapisywanie…” / “Saving…” przy operacji | Blokada równoległych mutacji nawyku, także z dialogu; nawigacja dostępna. Wynik dopiero z zatwierdzonego odczytu Room |
 | Błąd zapisu | Lokalny ErrorState przy źródłowej akcji/dialogu; nazwa, pokój, postęp i saldo pozostają. „Nie udało się zapisać” / “Could not save” | Bez sukcesu i reakcji. Odczyt stanu przed retry niepewnego zapisu, ponowna walidacja; „Spróbuj ponownie” / “Try again” dla nadal dopuszczonej operacji |
 | Błąd odczytu | Z ostatnimi danymi: opis odświeżania/błędu przy sekcji. Bez danych: ErrorState zamiast empty | Retry odczytu, Menu/zakładki; mutacje zależne od nieznanych danych disabled. Nie kasować pokoju ani pozostałych poprawnych sekcji |
