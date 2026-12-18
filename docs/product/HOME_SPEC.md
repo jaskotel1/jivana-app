@@ -62,13 +62,19 @@ Jive i lawendowa kapsuła aktywnej sekcji pozostają jak w zaakceptowanej powło
 Menu na pokoju nadal prowadzi do Settings. Trzy kropki należą do nawyku, nie do
 menu aplikacji. Pokój zachowuje wszystkie **10 slotów**, warstwy, kadr, proporcje,
 wysokość i położenie Jive’a z ffcc5e2; kontrolki nie nakładają się na postać.
-Dymek domyślnie nad Jive’em wewnątrz sceny, w wolnej bezpiecznej przestrzeni;
-nie zasłaniać postaci, hamburgera ani istotnego wyposażenia. Natywny komponent
-Compose, tekst PL/EN z elastyczną wysokością i zawijaniem. Gdy zmierzona treść
-nie mieści się w bezpiecznej przestrzeni (w tym przy dużym tekście), cały dymek
-przenieść pod pokój, bez obcinania tekstu lub zmniejszania czcionki. W hidden
-komunikat neutralny bez ogonka sugerującego niewidoczną postać. Nie przesuwać
-pokoju ani wyposażenia. Nie zmieniać renderera i animacji.
+Każdy komunikat kontekstowy na Home i w zakładce Jive domyślnie pojawia się
+w chmurce wewnątrz pokoju. Przy widocznym Jive ogonek wskazuje postać.
+W HIDDEN chmurka nie ma ogonka. Cały komponent, łącznie z ogonkiem, zostaje
+poza sylwetką i włosami w całym zakresie ruchu, z dala od Menu i istotnego
+wyposażenia. To natywny komponent Compose z tekstem PL/EN, który zawija się
+i rośnie z treścią. Fallback pod pokojem jest dopuszczalny tylko wtedy,
+gdy rzeczywiste ograniczenia dostępności uniemożliwiają zmieszczenie pełnej
+chmurki w bezpiecznej części sceny. Wtedy cały tekst przechodzi pod pokój
+bez ogonka, obcinania i zmniejszania czcionki.
+
+JIV-110 doprecyzowuje priorytety, ton, warunek i czas prezentacji RETURN.
+Odnośnik „O kondycji” przy scenie jest drugorzędny i prowadzi do zakładki Jive,
+w której znajduje się karta „Jak się ma Jive?”. [JIVE_CONDITION_SPEC](JIVE_CONDITION_SPEC.md)
 
 Treść pod pokojem: kolumna do 600 dp, margines 16 dp, odstępy sekcji 24 dp,
 karty radius 24 dp / padding 16 dp / odstępy 12 dp. Cała treść pomiędzy paskami
@@ -189,8 +195,8 @@ od statusu nawyku, loading i błędów; nie wyłącza dostępnych działań.
 | PAUSED | Status, data rozpoczęcia, osiągnięte N/60, 60−N, saldo, brak prognozowanej daty końca otwartej pauzy. Jive zachowuje stan | Wznów enabled również przy 0 pozostałych startów; bez nowego potwierdzenia. Dziś Wykonaj i nowy Skip disabled. Dostępne wcześniejsze korekty i cofnięcie Skip według sekcji 5; ⋮ dostępne |
 | Limit Pause/Skip = 0 | Kontrolka widoczna disabled, obok „Wykorzystano limit pauz: {pauseLimit}” / “Pause limit reached: {pauseLimit}” lub analogiczny tekst z {skipLimit} | Brak obejścia, opłaty, automatycznej kary lub archiwizacji. Wznowienie i uprawnione cofnięcie Skip nadal działają; cofnięcie Skip przywraca jednostkę, wznowienie nie zwraca startu pauzy |
 | Archiwizacja | Dialog ze skutkiem zachowania historii. Stara karta pozostaje podczas zapisu | Po potwierdzonym zapisie i odczycie → empty, możliwość nowego nawyku. Back nie przywraca archiwizacji; archiwum tylko do odczytu |
-| Jive hidden | Dokładnie ten sam wyposażony pokój bez postaci, jej cienia i efektów; wyjaśnienie tekstowe poza ilustracją | Wszystkie uprawnione działania nawyku i zakładki pozostają. Brak ręcznego „Pokaż Jive’a”. Powrót według projekcji domenowej po FULL_SUCCESS, weekly dopiero po rozliczeniu |
-| Jive wraca | Ten sam renderer, pozycja i pokój; komunikat return z JIV-83 | Nie odtwarzać starych reakcji po wejściu/restartach. Widoczność nie oznacza maksymalnego nastroju/energii |
+| Jive hidden | Dokładnie ten sam wyposażony pokój bez postaci, jej cienia i efektów; jedna chmurka bez ogonka w bezpiecznej strefie sceny. Fallback pod pokojem wyłącznie przy rzeczywistym braku bezpiecznego miejsca na pełny tekst. HIDDEN + PAUSED zachowuje jeden komunikat o kryjówce i przerwie | Wszystkie uprawnione działania nawyku i zakładki pozostają. Brak ręcznego „Pokaż Jive’a”. Powrót według projekcji domenowej po FULL_SUCCESS, weekly dopiero po rozliczeniu |
+| Jive wraca | Ten sam renderer, pozycja i pokój; komunikat RETURN z JIV-83 wyłącznie po wiarygodnym potwierdzeniu przyczyny. Gdy w tej samej obserwacji cykl jest zakończony, karta nadal pokazuje COMPLETED | Bez timera. RETURN zastępuje następne kwalifikujące się zdarzenie, nowy kontekst lub HIDDEN. Wyjście z Home kończy prezentację, bez ponownego odtwarzania po wejściu lub restarcie. Aktualna kondycja i reakcje pozostają niezależne |
 | Saving | Zachować dane i wysokość akcji, wskaźnik oraz „Zapisywanie…” / “Saving…” przy operacji | Blokada równoległych mutacji nawyku, także z dialogu; nawigacja dostępna. Wynik dopiero z zatwierdzonego odczytu Room |
 | Błąd zapisu | Lokalny ErrorState przy źródłowej akcji/dialogu; nazwa, pokój, postęp i saldo pozostają. „Nie udało się zapisać” / “Could not save” | Bez sukcesu i reakcji. Odczyt stanu przed retry niepewnego zapisu, ponowna walidacja; „Spróbuj ponownie” / “Try again” dla nadal dopuszczonej operacji |
 | Błąd odczytu | Z ostatnimi danymi: opis odświeżania/błędu przy sekcji. Bez danych: ErrorState zamiast empty | Retry odczytu, Menu/zakładki; mutacje zależne od nieznanych danych disabled. Nie kasować pokoju ani pozostałych poprawnych sekcji |
@@ -460,19 +466,14 @@ plurale PL/EN, pozostałe jednostki, dostępność i komunikaty czerpią limit,
 wykorzystanie i uprawnienia z konfiguracji oraz stanu domenowego danego cyklu.
 Przykład: „Pozostało {remaining} z {limit}”, bez zaszytego mianownika.
 
-Zweryfikowana architektura: [HabitPausePolicy](../../app/src/main/java/com/uniccomj/jivana/domain/model/HabitPausePolicy.kt)
-(maxStartsPerCycle) i [HabitSkipPolicy](../../app/src/main/java/com/uniccomj/jivana/domain/model/HabitPeriod.kt)
-(neutralLimit) centralizują wartości; [HabitModule](../../app/src/main/java/com/uniccomj/jivana/di/HabitModule.kt)
-dostarcza je do domeny/repozytoriów. Centralna zmiana wartości jest możliwa,
-ale pełny kontrakt nie jest zapewniony: [HabitCycleEntity](../../app/src/main/java/com/uniccomj/jivana/data/local/entity/HabitCycleEntity.kt)
-nie zapisuje snapshotu/wersji limitów. HabitPeriodPersistence ma także własny
-domyślny HabitSkipPolicy(), więc nie wszystkie ścieżki dostają jawnie tę samą
-konfigurację. Stan prezentacyjny nie udostępnia obu pełnych limitów.
-
-Preferowany przyszły kontrakt: nowe parametry dotyczą **nowych cykli**; trwające
-zachowują własne zasady, także po restarcie i aktualizacji. Luka i bezpieczna
-migracja/snapshot oraz testy dwóch konfiguracji są przypisane do
-[JIV-132](https://linear.app/jivana/issue/JIV-132), zależności konfiguracji limitów
+Pierwotna decyzja zakładała zachowanie własnych zasad przez każdy rozpoczęty
+cykl, także po restarcie i aktualizacji. Kontrakt wdrożony w
+[JIV-132](https://linear.app/jivana/issue/JIV-132) zastąpił dawny HabitPausePolicy
+przez [HabitCyclePolicySnapshot](../../app/src/main/java/com/uniccomj/jivana/domain/model/HabitCyclePolicySnapshot.kt).
+Snapshot obejmuje `pauseStartLimit` i `skipLimit` i jest zapisywany w
+[HabitCycleEntity](../../app/src/main/java/com/uniccomj/jivana/data/local/entity/HabitCycleEntity.kt).
+Nowe wartości konfiguracyjne dotyczą nowych cykli. Home korzysta ze stanu i
+uprawnień cyklu przy prezentacji limitów. JIV-132 jest zależnością tego zakresu
 w JIV-85. To osobny zakres od walidacji korekt JIV-131. Bez implementacji kodu,
 remote config i panelu administratora w tym PR. Brak nowej decyzji o konkretnej
 wartości balansu lub terminie jej zmiany.
