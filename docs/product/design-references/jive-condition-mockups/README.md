@@ -1,6 +1,6 @@
-# JIV-110 — Pełnoekranowe makiety do akceptacji
+# JIV-110 — Zaakceptowane makiety pełnoekranowe
 
-Makiety przedstawiają układ, hierarchię i treść stanów z [JIVE_CONDITION_SPEC](../../JIVE_CONDITION_SPEC.md). Pokazują całą przewijaną treść wraz z oboma paskami. Na urządzeniu dolny pasek pozostaje na swoim miejscu, a długa treść jest osiągalna przewijaniem.
+Marek Janczak zaakceptował wszystkie 10 makiet z commita `f4621e0` w rozmowie JIV-110 18 grudnia 2026 r. Makiety przedstawiają układ, hierarchię i treść stanów z [JIVE_CONDITION_SPEC](../../JIVE_CONDITION_SPEC.md). Pokazują całą przewijaną treść wraz z oboma paskami. Na urządzeniu dolny pasek pozostaje na swoim miejscu, a długa treść jest osiągalna przewijaniem.
 
 | Makieta | Przedmiot akceptacji |
 | --- | --- |

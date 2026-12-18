@@ -1,6 +1,20 @@
 # JIV-110 — Kondycja Jive’a, ukrycie i powrót
 
-Plan i decyzje prezentacyjne zaakceptował właściciel w rozmowie JIV-110. Poniższe kompozycje i przykładowe teksty są do końcowej akceptacji wizualnej. Baza audytu to develop `3acb578`. Obowiązują [HOME_SPEC](HOME_SPEC.md), [Design System](jivana-design-system.md), [wariant A nawigacji](mvp-navigation-variant-a.md) i [reguły JIV-79](../development/jive-period-condition.md).
+Plan i decyzje prezentacyjne zaakceptował właściciel w rozmowie JIV-110. Właściciel potwierdził końcową akceptację projektu opisaną poniżej. Baza audytu to develop `3acb578`. Obowiązują [HOME_SPEC](HOME_SPEC.md), [Design System](jivana-design-system.md), [wariant A nawigacji](mvp-navigation-variant-a.md) i [reguły JIV-79](../development/jive-period-condition.md).
+
+## Końcowa akceptacja produktowa i wizualna — 2026-12-18
+
+Marek Janczak, właściciel produktu, zaakceptował w rozmowie JIV-110 zaktualizowaną specyfikację i [wszystkie 10 makiet](design-references/jive-condition-mockups/README.md) z commita `f4621e0` w [PR #60](https://github.com/jaskotel1/jivana-app/pull/60).
+
+| Kryterium JIV-110 | Zatwierdzony wynik |
+| --- | --- |
+| Wygląd i czasy animacji | Zaakceptowany pokój, pozycja i wygląd Jive’a. Dymek RETURN omija włosy i sylwetkę. |
+| Ukrycie i powrót | Widoczność według kwalifikujących się cykli. RETURN tylko przy potwierdzonym związku pełnego sukcesu po rozliczeniu z odzyskaniem widoczności. |
+| Pause i Skip | Pauza, pominięcie i samo wznowienie nie przywracają Jive’a. HIDDEN + PAUSED ma jedną chmurkę. |
+| Język bez obwiniania | Zaakceptowany jest kierunek komunikatów i przykłady PL/EN. Katalog wdraża JIV-83. |
+| Animacje | Projekt wykorzystuje obecne animacje. Ewentualna nowa animacja wymaga odrębnego zadania. |
+
+Kryterium wiarygodnego RETURN pozostaje częścią [JIV-85 Stage 2](https://linear.app/jivana/issue/JIV-85). Weryfikacja rzeczywistego renderu i dostępności nastąpi po integracji Stage 2 w [JIV-117](https://linear.app/jivana/issue/JIV-117).
 
 ## Ekran Jive
 
