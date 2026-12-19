@@ -10,9 +10,18 @@ import com.uniccomj.jivana.data.local.database.JivanaMigrations
 @Entity(
     tableName = "habit_cycles",
     foreignKeys = [
-        ForeignKey(entity = HabitEntity::class, parentColumns = ["id"], childColumns = ["habitId"])
+        ForeignKey(entity = HabitEntity::class, parentColumns = ["id"], childColumns = ["habitId"]),
+        ForeignKey(
+            entity = HabitCycleEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["predecessorCycleId"]
+        )
     ],
-    indices = [Index(value = ["habitId"], unique = true)]
+    indices = [
+        Index(value = ["habitId", "startEpochDay", "id"]),
+        Index(value = ["habitId", "openSlot"], unique = true),
+        Index(value = ["predecessorCycleId"], unique = true)
+    ]
 )
 data class HabitCycleEntity(
     @PrimaryKey val id: String,
@@ -22,5 +31,14 @@ data class HabitCycleEntity(
     val skipLimit: Int,
     @ColumnInfo(defaultValue = JivanaMigrations.LegacyPauseStartLimit)
     val pauseStartLimit: Int,
-    val archivedEpochDay: Long? = null
+    val archivedEpochDay: Long? = null,
+    @ColumnInfo(defaultValue = "'LEGACY_WEEKDAYS'")
+    val scheduleType: HabitScheduleType,
+    @ColumnInfo(defaultValue = "127")
+    val scheduledDaysMask: Int,
+    val weeklyTarget: Int?,
+    val scheduledThroughEpochDay: Long?,
+    val closedThroughEpochDay: Long? = null,
+    val openSlot: Int? = 1,
+    val predecessorCycleId: String? = null
 )

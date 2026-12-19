@@ -6,6 +6,8 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import com.uniccomj.jivana.data.local.entity.CycleCompletionEntity
+import com.uniccomj.jivana.data.local.entity.CycleScheduleEntity
 import com.uniccomj.jivana.data.local.entity.HabitCompletionEntity
 import com.uniccomj.jivana.data.local.entity.HabitDayInteractionEntity
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
@@ -15,7 +17,7 @@ private const val IsPausedDate = """
     EXISTS (
         SELECT 1 FROM habit_cycles AS cycle
         JOIN habit_cycle_pauses AS pause ON pause.cycleId = cycle.id
-        WHERE cycle.habitId = schedule.habitId
+        WHERE cycle.id = schedule.cycleId
           AND schedule.dateEpochDay >= pause.startEpochDay
           AND (pause.resumeEpochDay IS NULL OR schedule.dateEpochDay < pause.resumeEpochDay)
     )
@@ -25,9 +27,8 @@ private const val IsNeutralSkippedDate = """
     EXISTS (
         SELECT 1 FROM habit_cycles AS skipCycle
         JOIN habit_skip_changes AS change ON change.cycleId = skipCycle.id
-        JOIN habits AS skipHabit ON skipHabit.id = skipCycle.habitId
-        WHERE skipCycle.habitId = schedule.habitId
-          AND skipHabit.scheduleType != 'WEEKLY_TARGET'
+        WHERE skipCycle.id = schedule.cycleId
+          AND skipCycle.scheduleType != 'WEEKLY_TARGET'
           AND change.periodEpochDay = schedule.dateEpochDay
           AND change.enabled = 1
           AND NOT EXISTS (
@@ -36,8 +37,8 @@ private const val IsNeutralSkippedDate = """
                 AND newer.unit = change.unit AND newer.sequence > change.sequence
           )
           AND NOT EXISTS (
-              SELECT 1 FROM habit_completions AS actual
-              WHERE actual.habitId = schedule.habitId AND actual.dateEpochDay = schedule.dateEpochDay
+              SELECT 1 FROM cycle_completions AS actual
+              WHERE actual.cycleId = schedule.cycleId AND actual.dateEpochDay = schedule.dateEpochDay
           )
     )
 """
@@ -45,19 +46,38 @@ private const val IsNeutralSkippedDate = """
 // Weekly goals have no assigned weekdays. Only actual completions contribute activity;
 // settling a week, Skip, and Resume never synthesize an execution or a daily obligation.
 private const val ScoringDates = """
-    scoring_dates AS (
-        SELECT schedule.habitId, schedule.dateEpochDay FROM habit_schedules AS schedule
-        LEFT JOIN habits AS habit ON habit.id = schedule.habitId
-        WHERE NOT :includeWeeklyActivity
-            OR habit.scheduleType IS NULL OR habit.scheduleType != 'WEEKLY_TARGET'
+    completion_rows AS (
+        SELECT cycle.habitId, entry.dateEpochDay, cycle.id AS cycleId, cycle.scheduleType
+        FROM cycle_completions AS entry JOIN habit_cycles AS cycle ON cycle.id = entry.cycleId
         UNION ALL
-        SELECT completion.habitId, completion.dateEpochDay FROM habit_completions AS completion
-        JOIN habits AS habit ON habit.id = completion.habitId
-        WHERE :includeWeeklyActivity AND habit.scheduleType = 'WEEKLY_TARGET'
+        SELECT legacy.habitId, legacy.dateEpochDay, NULL, habit.scheduleType
+        FROM habit_completions AS legacy LEFT JOIN habits AS habit ON habit.id = legacy.habitId
+        WHERE NOT EXISTS (
+            SELECT 1 FROM habit_cycles AS cycle
+            WHERE cycle.habitId = legacy.habitId AND cycle.startEpochDay <= legacy.dateEpochDay
+        )
+    ),
+    scoring_dates AS (
+        SELECT cycle.habitId, schedule.dateEpochDay, cycle.id AS cycleId
+        FROM cycle_schedules AS schedule JOIN habit_cycles AS cycle ON cycle.id = schedule.cycleId
+        WHERE NOT :includeWeeklyActivity OR cycle.scheduleType != 'WEEKLY_TARGET'
+        UNION ALL
+        SELECT schedule.habitId, schedule.dateEpochDay, NULL FROM habit_schedules AS schedule
+        LEFT JOIN habits AS habit ON habit.id = schedule.habitId
+        WHERE (NOT :includeWeeklyActivity
+            OR habit.scheduleType IS NULL OR habit.scheduleType != 'WEEKLY_TARGET')
+          AND NOT EXISTS (
+            SELECT 1 FROM habit_cycles AS cycle
+            WHERE cycle.habitId = schedule.habitId AND cycle.startEpochDay <= schedule.dateEpochDay
+        )
+        UNION ALL
+        SELECT habitId, dateEpochDay, cycleId FROM completion_rows
+        WHERE :includeWeeklyActivity AND scheduleType = 'WEEKLY_TARGET'
     )
 """
 
 @Dao
+@Suppress("TooManyFunctions") // Legacy and cycle-scoped projections share this DAO.
 abstract class HabitHistoryDao {
     @Query(
         """
@@ -70,9 +90,10 @@ abstract class HabitHistoryDao {
                 MAX(CASE WHEN interaction.dateEpochDay IS NULL THEN 0 ELSE 1 END)
                     AS activityRecorded
             FROM scoring_dates AS schedule
-            LEFT JOIN habit_completions AS completion
+            LEFT JOIN completion_rows AS completion
                 ON completion.habitId = schedule.habitId
                 AND completion.dateEpochDay = schedule.dateEpochDay
+                AND completion.cycleId IS schedule.cycleId
             LEFT JOIN habit_day_interactions AS interaction
                 ON interaction.dateEpochDay = schedule.dateEpochDay
             WHERE schedule.dateEpochDay <= :throughEpochDay AND NOT $IsPausedDate
@@ -185,9 +206,10 @@ abstract class HabitHistoryDao {
             SUM(CASE WHEN completion.habitId IS NULL THEN 0 ELSE 1 END) AS completedHabitCount,
             MAX(CASE WHEN interaction.dateEpochDay IS NULL THEN 0 ELSE 1 END) AS activityRecorded
         FROM scoring_dates AS schedule
-        LEFT JOIN habit_completions AS completion
+        LEFT JOIN completion_rows AS completion
             ON completion.habitId = schedule.habitId
             AND completion.dateEpochDay = schedule.dateEpochDay
+            AND completion.cycleId IS schedule.cycleId
         LEFT JOIN habit_day_interactions AS interaction
             ON interaction.dateEpochDay = schedule.dateEpochDay
         WHERE schedule.dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
@@ -207,10 +229,40 @@ abstract class HabitHistoryDao {
         """
         SELECT dateEpochDay FROM habit_completions
         WHERE habitId = :habitId AND dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
+        UNION
+        SELECT entry.dateEpochDay FROM cycle_completions AS entry
+        JOIN habit_cycles AS cycle ON cycle.id = entry.cycleId
+        WHERE cycle.habitId = :habitId AND entry.dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
         ORDER BY dateEpochDay
         """
     )
-    abstract fun observeCompletedEpochDays(
+    abstract fun observeHabitCompletedEpochDays(
+        habitId: String,
+        fromEpochDay: Long,
+        throughEpochDay: Long
+    ): Flow<List<Long>>
+
+    @Query(
+        """
+        SELECT dateEpochDay FROM cycle_completions
+        WHERE cycleId = :cycleId AND dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
+        ORDER BY dateEpochDay
+        """
+    )
+    abstract fun observeCycleCompletedEpochDays(
+        cycleId: String,
+        fromEpochDay: Long,
+        throughEpochDay: Long
+    ): Flow<List<Long>>
+
+    @Query(
+        """
+        SELECT dateEpochDay FROM habit_completions
+        WHERE habitId = :habitId AND dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
+        ORDER BY dateEpochDay
+        """
+    )
+    abstract fun observeLegacyCompletedEpochDays(
         habitId: String,
         fromEpochDay: Long,
         throughEpochDay: Long
@@ -218,6 +270,33 @@ abstract class HabitHistoryDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertSchedules(schedules: List<HabitScheduleEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    abstract suspend fun insertCycleSchedules(schedules: List<CycleScheduleEntity>)
+
+    @Query(
+        "SELECT dateEpochDay FROM cycle_completions WHERE cycleId = :cycleId ORDER BY dateEpochDay"
+    )
+    abstract suspend fun cycleCompletedDays(cycleId: String): List<Long>
+
+    @Query(
+        """
+        SELECT EXISTS (
+            SELECT 1 FROM cycle_schedules WHERE cycleId = :cycleId AND dateEpochDay = :dateEpochDay
+        )
+        """
+    )
+    abstract suspend fun hasCyclePlan(cycleId: String, dateEpochDay: Long): Boolean
+
+    @Query(
+        """
+        DELETE FROM cycle_schedules WHERE cycleId = :cycleId AND dateEpochDay > :epochDay
+          AND dateEpochDay NOT IN (
+              SELECT dateEpochDay FROM cycle_completions WHERE cycleId = :cycleId
+          )
+        """
+    )
+    abstract suspend fun deleteCyclePlansAfter(cycleId: String, epochDay: Long)
 
     @Query(
         """
@@ -255,6 +334,28 @@ abstract class HabitHistoryDao {
         insertInteraction(HabitDayInteractionEntity(dateEpochDay))
         return changed
     }
+
+    @Transaction
+    internal open suspend fun writeCycleCompletion(
+        cycleId: String,
+        dateEpochDay: Long,
+        completed: Boolean
+    ): Boolean {
+        val entry = CycleCompletionEntity(cycleId, dateEpochDay)
+        val changed = if (completed) {
+            insertCycleCompletion(entry) != -1L
+        } else {
+            deleteCycleCompletion(entry) != 0
+        }
+        insertInteraction(HabitDayInteractionEntity(dateEpochDay))
+        return changed
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    protected abstract suspend fun insertCycleCompletion(completion: CycleCompletionEntity): Long
+
+    @Delete
+    protected abstract suspend fun deleteCycleCompletion(completion: CycleCompletionEntity): Int
 
     @Transaction
     open suspend fun recordDailyCheckIn(dateEpochDay: Long) {

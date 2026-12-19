@@ -21,13 +21,14 @@ class RoomFailureRecoveryRepository @Inject constructor(
 ) : FailureRecoveryRepository {
     override fun observe(cycleId: String, throughDate: LocalDate): Flow<FailureRecoverySnapshot> =
         database.invalidationTracker.createFlow(
-            "habits", "habit_cycles", "habit_cycle_pauses", "habit_completions",
+            "habits", "habit_cycles", "habit_cycle_pauses", "cycle_completions",
             "habit_skip_changes", "habit_periods", "habit_cycle_observations",
             "failure_effects", "failure_reconciliations"
         ).map {
             database.withTransaction {
                 val now = clock.instant()
-                HabitPeriodPersistence(database, pointsPolicy, now).refresh(cycleId, throughDate)
+                HabitPeriodPersistence(database, pointsPolicy, now)
+                    .refresh(cycleId, minOf(throughDate, now.atZone(clock.zone).toLocalDate()))
                     ?: throw CyclePointsException(CyclePointsRejection.UNKNOWN_CYCLE)
                 FailureRecoveryPersistence(database).synchronize(cycleId, now)
             }

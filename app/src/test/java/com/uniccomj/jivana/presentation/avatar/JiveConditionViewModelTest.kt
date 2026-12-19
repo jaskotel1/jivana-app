@@ -231,6 +231,18 @@ class JiveConditionViewModelTest {
             throughDate: LocalDate
         ): Flow<List<LocalDate>> = error("Completion dates are unused by the condition observer")
 
+        override fun observeCycleCompletedDates(
+            cycleId: String,
+            fromDate: LocalDate,
+            throughDate: LocalDate
+        ): Flow<List<LocalDate>> = error("Completion dates are unused by the condition observer")
+
+        override fun observeLegacyCompletedDates(
+            habitId: String,
+            fromDate: LocalDate,
+            throughDate: LocalDate
+        ): Flow<List<LocalDate>> = error("Completion dates are unused by the condition observer")
+
         override suspend fun setHabitCompleted(
             habitId: String,
             date: LocalDate,

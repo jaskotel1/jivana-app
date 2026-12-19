@@ -5,8 +5,10 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.HabitScheduleType
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.data.mapper.toEntity
+import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
+import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitScheduleProgress
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
@@ -21,7 +23,8 @@ import kotlinx.coroutines.flow.map
 class RoomHabitRepository @Inject constructor(
     private val database: JivanaDatabase,
     private val history: HabitHistoryRepository,
-    private val newCyclePolicy: HabitCyclePolicySnapshot
+    private val newCyclePolicy: HabitCyclePolicySnapshot,
+    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
 ) : HabitRepository {
     private val dao get() = database.habitDao()
     private val cycles get() = database.habitCycleDao()
@@ -46,11 +49,17 @@ class RoomHabitRepository @Inject constructor(
                     emptySet()
                 }
                 require(initialDates == expectedDates)
-                dao.insert(habit.toEntity(scheduledThrough = habit.startDate))
-                if (habit.archivedAt == null) {
-                    cycles.insertCycle(habit.id, habit.startDate, newCyclePolicy)
+                val entity = habit.toEntity(scheduledThrough = habit.startDate)
+                dao.insert(entity)
+                val cycle = if (habit.archivedAt == null) {
+                    cycles.insertCycle(entity, habit.startDate, newCyclePolicy)
+                } else {
+                    null
                 }
                 if (initialDates.isNotEmpty()) history.scheduleHabit(habit.id, initialDates)
+                if (cycle != null && habit.schedule !is HabitSchedule.WeeklyTarget) {
+                    cycles.updateScheduleProgress(cycle.id, habit.startDate.toEpochDay())
+                }
                 habit
             }
         }
@@ -66,8 +75,8 @@ class RoomHabitRepository @Inject constructor(
         database.withTransaction {
             val current = dao.getById(id) ?: throw HabitOperationException.ActiveHabitsChanged()
             if (current.archivedAtEpochMillis != null) return@withTransaction current.toDomain()
-
-            archiveActive(id, archivedAt)
+            if (cycles.countForHabit(id) > 1) throw HabitOperationException.ActiveHabitsChanged()
+            database.archiveHabitAndCycle(id, archivedAt, pointsPolicy)
             checkNotNull(dao.getById(id)).toDomain()
         }
 
@@ -82,20 +91,43 @@ class RoomHabitRepository @Inject constructor(
         ) {
             throw HabitOperationException.ActiveHabitsChanged()
         }
-        (activeIds - keepId).forEach { archiveActive(it, archivedAt) }
-    }
-
-    private suspend fun archiveActive(id: String, archivedAt: ZonedDateTime) {
-        val archiveEpochDay = archivedAt.toLocalDate().toEpochDay()
-        dao.archive(id, archivedAt.toInstant().toEpochMilli())
-        // Room v9 guarantees one cycle per habit; pre-cycle habits have nothing to archive here.
-        cycles.getCycle(id)?.cycle?.id?.let { cycles.archive(it, archiveEpochDay) }
-        database.habitHistoryDao().deleteUncompletedSchedulesAfter(id, archiveEpochDay)
+        (activeIds - keepId).forEach { database.archiveHabitAndCycle(it, archivedAt, pointsPolicy) }
     }
 
     override suspend fun getPendingSchedules(throughDate: LocalDate): List<HabitScheduleProgress> =
-        dao.getPendingSchedules(throughDate.toEpochDay()).map {
-            HabitScheduleProgress(it.toDomain(), LocalDate.ofEpochDay(it.scheduledThroughEpochDay))
+        database.withTransaction {
+            dao.getActiveIds().mapNotNull { id ->
+                val habit = checkNotNull(dao.getById(id))
+                val saved = cycles.getLatestCycle(id)
+                if (saved == null) {
+                    if (habit.scheduleType ==
+                        HabitScheduleType.WEEKLY_TARGET
+                    ) {
+                        return@mapNotNull null
+                    }
+                    return@mapNotNull HabitScheduleProgress(
+                        habit.toDomain(),
+                        LocalDate.ofEpochDay(habit.scheduledThroughEpochDay)
+                    ).takeIf { it.scheduledThrough < throughDate }
+                }
+                val cycle = saved.toDomain()
+                if (cycle.closedThrough != null ||
+                    saved.cycle.scheduleType == HabitScheduleType.WEEKLY_TARGET
+                ) {
+                    return@mapNotNull null
+                }
+                val end = cycle.calendar.settlementEndDate
+                HabitScheduleProgress(
+                    habit.toDomain().copy(schedule = cycle.schedule, startDate = cycle.startDate),
+                    saved.cycle.scheduledThroughEpochDay?.let(LocalDate::ofEpochDay)
+                        ?: cycle.startDate.minusDays(1),
+                    cycle.id,
+                    end
+                ).takeIf {
+                    throughDate >= cycle.startDate &&
+                        it.scheduledThrough < minOf(throughDate, end ?: throughDate)
+                }
+            }
         }
 
     override suspend fun advanceSchedule(
@@ -104,9 +136,14 @@ class RoomHabitRepository @Inject constructor(
         dates: Set<LocalDate>
     ): Boolean = database.withTransaction {
         val current = dao.getById(progress.habit.id) ?: return@withTransaction false
+        if (progress.cycleId != null) {
+            return@withTransaction advanceCycleSchedule(progress, throughDate, dates)
+        }
+        val hasCycle = cycles.getLatestCycle(current.id) != null
+        val unavailable = current.archivedAtEpochMillis != null ||
+            current.scheduleType == HabitScheduleType.WEEKLY_TARGET || hasCycle
         if (current.scheduledThroughEpochDay != progress.scheduledThrough.toEpochDay() ||
-            current.archivedAtEpochMillis != null ||
-            current.scheduleType == HabitScheduleType.WEEKLY_TARGET
+            unavailable
         ) {
             false
         } else {
@@ -117,7 +154,66 @@ class RoomHabitRepository @Inject constructor(
         }
     }
 
+    private suspend fun advanceCycleSchedule(
+        progress: HabitScheduleProgress,
+        throughDate: LocalDate,
+        dates: Set<LocalDate>
+    ): Boolean {
+        val saved = cycles.getById(checkNotNull(progress.cycleId)) ?: return false
+        val cycle = saved.toDomain()
+        val cursor = saved.cycle.scheduledThroughEpochDay?.let(LocalDate::ofEpochDay)
+            ?: cycle.startDate.minusDays(1)
+        val unavailable =
+            cycle.closedThrough != null || cycle.schedule is HabitSchedule.WeeklyTarget
+        return if (cycle.habitId != progress.habit.id || unavailable ||
+            cursor != progress.scheduledThrough
+        ) {
+            false
+        } else {
+            if (cycles.countForHabit(cycle.habitId) == 1) {
+                // Preserve the existing transaction hook for the single-cycle schedule writer.
+                history.scheduleHabit(
+                    cycle.habitId,
+                    dates.filterTo(mutableSetOf()) {
+                        it <=
+                            throughDate
+                    }
+                )
+            }
+            database.materializeCyclePlans(cycle, throughDate)
+            true
+        }
+    }
+
     private companion object {
         const val MaxActiveHabits = 1
     }
+}
+
+internal suspend fun JivanaDatabase.archiveHabitAndCycle(
+    habitId: String,
+    archivedAt: ZonedDateTime,
+    policy: CyclePointsPolicy,
+    expectedCycleId: String? = null
+) {
+    val cycles = habitCycleDao()
+    val cycle = cycles.getLatestCycle(habitId)?.toDomain()
+    if (expectedCycleId != null && cycle?.id != expectedCycleId) {
+        throw HabitOperationException.ActiveHabitsChanged()
+    }
+    val date = archivedAt.toLocalDate()
+    if (cycle == null) {
+        habitHistoryDao().deleteUncompletedSchedulesAfter(habitId, date.toEpochDay())
+    } else if (cycle.closedThrough == null) {
+        val end = cycle.calendar.endDate
+        val observed = habitPeriodDao().observedThrough(cycle.id)?.let(LocalDate::ofEpochDay)
+        if (end != null && maxOf(date, observed ?: date) > end) {
+            HabitPeriodPersistence(this, policy, archivedAt.toInstant()).refresh(cycle.id, date)
+            checkNotNull(cycles.finalization(cycle.id))
+        } else {
+            cycles.archive(cycle.id, date.toEpochDay())
+            habitHistoryDao().deleteCyclePlansAfter(cycle.id, date.toEpochDay())
+        }
+    }
+    habitDao().archive(habitId, archivedAt.toInstant().toEpochMilli())
 }

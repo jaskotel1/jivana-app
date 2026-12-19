@@ -2,6 +2,7 @@ package com.uniccomj.jivana.data.repository
 
 import androidx.room.withTransaction
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
+import com.uniccomj.jivana.data.local.entity.CycleScheduleEntity
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("TooManyFunctions") // Includes compatibility entry points for pre-cycle history.
 class RoomHabitHistoryRepository @Inject constructor(
     private val database: JivanaDatabase,
     private val scoringConfig: JiveScoringConfig,
@@ -42,15 +44,17 @@ class RoomHabitHistoryRepository @Inject constructor(
     override fun observeJiveScoringSnapshot(throughDate: LocalDate): Flow<JiveScoringSnapshot> =
         database.invalidationTracker.createFlow(
             "habits", "habit_cycles", "habit_cycle_pauses", "habit_schedules",
-            "habit_completions", "habit_day_interactions", "habit_skip_changes",
+            "habit_completions", "cycle_completions", "cycle_schedules",
+            "habit_day_interactions", "habit_skip_changes",
             "habit_periods", "habit_cycle_observations"
         ).map {
             database.withTransaction {
                 val projections = database.habitDao().getActiveIds().mapNotNull { habitId ->
-                    val cycle = database.habitCycleDao().getCycle(habitId)?.toDomain()
+                    val cycle = database.habitCycleDao().getLatestCycle(habitId)?.toDomain()
                         ?: return@mapNotNull null
                     val state = HabitPeriodPersistence(database, pointsPolicy, clock.instant())
-                        .refresh(cycle.id, throughDate) ?: return@mapNotNull null
+                        .refresh(cycle.id, minOf(throughDate, LocalDate.now(clock)))
+                        ?: return@mapNotNull null
                     JiveCycleCondition(cycle, CalculateFailureRecoveryUseCase()(state.periods))
                 }
                 // Both the optimized boundary and its rows belong to this transaction.
@@ -97,15 +101,47 @@ class RoomHabitHistoryRepository @Inject constructor(
         fromDate: LocalDate,
         throughDate: LocalDate
     ): Flow<List<LocalDate>> =
-        dao.observeCompletedEpochDays(habitId, fromDate.toEpochDay(), throughDate.toEpochDay())
-            .distinctUntilChanged()
-            .map { dates -> dates.map(LocalDate::ofEpochDay) }
+        dao.observeHabitCompletedEpochDays(habitId, fromDate.toEpochDay(), throughDate.toEpochDay())
+            .asLocalDates()
+
+    override fun observeCycleCompletedDates(
+        cycleId: String,
+        fromDate: LocalDate,
+        throughDate: LocalDate
+    ): Flow<List<LocalDate>> =
+        dao.observeCycleCompletedEpochDays(cycleId, fromDate.toEpochDay(), throughDate.toEpochDay())
+            .asLocalDates()
+
+    override fun observeLegacyCompletedDates(
+        habitId: String,
+        fromDate: LocalDate,
+        throughDate: LocalDate
+    ): Flow<List<LocalDate>> = dao.observeLegacyCompletedEpochDays(
+        habitId,
+        fromDate.toEpochDay(),
+        throughDate.toEpochDay()
+    )
+        .asLocalDates()
+
+    private fun Flow<List<Long>>.asLocalDates(): Flow<List<LocalDate>> =
+        distinctUntilChanged().map { dates -> dates.map(LocalDate::ofEpochDay) }
 
     override suspend fun scheduleHabit(habitId: String, dates: Set<LocalDate>) {
         require(habitId.isNotBlank()) { "Habit id cannot be blank" }
-        dao.insertSchedules(
-            dates.map { date -> HabitScheduleEntity(habitId, date.toEpochDay()) }
-        )
+        database.withTransaction {
+            val cycle = cycleForCompletion(habitId, null)
+            if (cycle == null) {
+                dao.insertSchedules(dates.map { HabitScheduleEntity(habitId, it.toEpochDay()) })
+            } else if (cycle.closedThrough == null) {
+                dao.insertCycleSchedules(
+                    dates.filter {
+                        it in cycle.calendar.activeDates &&
+                            cycle.schedule.isPlannedOn(it.dayOfWeek)
+                    }
+                        .map { CycleScheduleEntity(cycle.id, it.toEpochDay()) }
+                )
+            }
+        }
     }
 
     override suspend fun setHabitCompleted(habitId: String, date: LocalDate, completed: Boolean) =
@@ -130,17 +166,25 @@ class RoomHabitHistoryRepository @Inject constructor(
             val instant = clock.instant()
             val today = instant.atZone(clock.zone).toLocalDate()
             val entity = database.habitDao().getById(habitId)
-            val habit = entity?.toDomain()
             val cycle = cycleForCompletion(habitId, cycleId)
+            val habit = entity?.toDomain()?.let {
+                if (cycle == null) it else it.copy(schedule = cycle.schedule)
+            }
             val observedThrough = cycle?.let {
                 database.habitPeriodDao().observedThrough(it.id)?.let(LocalDate::ofEpochDay)
             }
             val epochDay = date.toEpochDay()
-            val progress = if (materializeSchedule && entity != null && habit != null) {
-                HabitScheduleProgress(habit, LocalDate.ofEpochDay(entity.scheduledThroughEpochDay))
-                    .takeIf {
-                        it.scheduledThrough < date && habit.schedule !is HabitSchedule.WeeklyTarget
-                    }
+            val progress = if (cycle == null && materializeSchedule) {
+                entity?.let {
+                    HabitScheduleProgress(
+                        it.toDomain(),
+                        LocalDate.ofEpochDay(it.scheduledThroughEpochDay)
+                    )
+                        .takeIf { batch ->
+                            batch.scheduledThrough < date &&
+                                batch.habit.schedule !is HabitSchedule.WeeklyTarget
+                        }
+                }
             } else {
                 null
             }
@@ -150,30 +194,58 @@ class RoomHabitHistoryRepository @Inject constructor(
                 date,
                 today,
                 observedThrough,
-                hasPlan = progress != null || dao.hasPlannedDate(habitId, epochDay)
+                hasPlan = progress != null || hasPlan(habitId, cycle, epochDay, materializeSchedule)
             )
             if (rejection != null) throw HabitOperationException.CompletionRejected(rejection)
             if (progress != null) materializeScheduleThrough(progress, date)
-
-            val periods = HabitPeriodPersistence(database, pointsPolicy, instant)
-            if (cycle != null) periods.refresh(cycle.id, today)
-            val completionChanged = dao.writeHabitCompletion(habitId, epochDay, completed)
-            if (completionChanged && cycle != null) {
-                periods.refresh(cycle.id, today, correctedDate = date)
+            if (cycle == null) {
+                dao.writeHabitCompletion(habitId, epochDay, completed)
+            } else {
+                writeCycleCompletion(cycle, date, completed, today, instant, materializeSchedule)
             }
-            completionChanged
         }
         if (changed && completed) {
             completionEvents.notifyCompletion()
         }
     }
 
+    private suspend fun hasPlan(
+        habitId: String,
+        cycle: HabitCycle?,
+        epochDay: Long,
+        materializeSchedule: Boolean
+    ): Boolean = if (cycle == null) {
+        dao.hasPlannedDate(habitId, epochDay)
+    } else {
+        materializeSchedule || dao.hasCyclePlan(cycle.id, epochDay)
+    }
+
     private suspend fun cycleForCompletion(habitId: String, cycleId: String?): HabitCycle? {
         val cycles = database.habitCycleDao()
-        // The habit-only path also serves legacy records that have no Room v9 cycle.
-        if (cycleId == null) return cycles.getCycle(habitId)?.toDomain()
+        if (cycleId == null && cycles.countForHabit(habitId) <= 1) {
+            return cycles.getLatestCycle(habitId)?.toDomain()
+        }
+        if (cycleId == null) {
+            throw HabitOperationException.CompletionRejected(HabitCompletionRejection.NOT_FOUND)
+        }
         return cycles.getById(cycleId)?.takeIf { it.cycle.habitId == habitId }?.toDomain()
             ?: throw HabitOperationException.CompletionRejected(HabitCompletionRejection.NOT_FOUND)
+    }
+
+    private suspend fun writeCycleCompletion(
+        cycle: HabitCycle,
+        date: LocalDate,
+        completed: Boolean,
+        today: LocalDate,
+        instant: java.time.Instant,
+        materializeSchedule: Boolean
+    ): Boolean {
+        if (materializeSchedule) database.materializeCyclePlans(cycle, date)
+        val periods = HabitPeriodPersistence(database, pointsPolicy, instant)
+        periods.refresh(cycle.id, today)
+        val changed = dao.writeCycleCompletion(cycle.id, date.toEpochDay(), completed)
+        if (changed) periods.refresh(cycle.id, today, correctedDate = date)
+        return changed
     }
 
     private suspend fun materializeScheduleThrough(

@@ -8,9 +8,13 @@ import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
 import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
+import com.uniccomj.jivana.data.local.entity.CycleCompletionEntity
+import com.uniccomj.jivana.data.local.entity.CycleContinuationRequestEntity
+import com.uniccomj.jivana.data.local.entity.CycleFinalizationEntity
 import com.uniccomj.jivana.data.local.entity.CyclePointsEpochEntity
 import com.uniccomj.jivana.data.local.entity.CyclePointsEventEntity
 import com.uniccomj.jivana.data.local.entity.CyclePointsPeriodEntity
+import com.uniccomj.jivana.data.local.entity.CycleScheduleEntity
 import com.uniccomj.jivana.data.local.entity.FailureEffectEntity
 import com.uniccomj.jivana.data.local.entity.FailureReconciliationEntity
 import com.uniccomj.jivana.data.local.entity.HabitCompletionEntity
@@ -38,9 +42,13 @@ import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
         CyclePointsPeriodEntity::class,
         CyclePointsEpochEntity::class,
         FailureEffectEntity::class,
-        FailureReconciliationEntity::class
+        FailureReconciliationEntity::class,
+        CycleCompletionEntity::class,
+        CycleScheduleEntity::class,
+        CycleFinalizationEntity::class,
+        CycleContinuationRequestEntity::class
     ],
-    version = 9,
+    version = 10,
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {

@@ -40,7 +40,8 @@ class HabitCompletionEventsTest {
         val habits = mockk<HabitDao>()
         every { database.habitCycleDao() } returns cycles
         every { database.habitDao() } returns habits
-        coEvery { cycles.getCycle(any()) } returns null
+        coEvery { cycles.countForHabit(any()) } returns 0
+        coEvery { cycles.getLatestCycle(any()) } returns null
         coEvery { habits.getById("habit") } returns null
         coEvery { dao.hasPlannedDate(eq("habit"), any()) } returns true
         mockkStatic("androidx.room.RoomDatabaseKt")

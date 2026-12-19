@@ -39,6 +39,10 @@ interface HabitPeriodDao {
         """
         SELECT dateEpochDay FROM habit_completions
         WHERE habitId = :habitId AND dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
+        UNION
+        SELECT entry.dateEpochDay FROM cycle_completions AS entry
+        JOIN habit_cycles AS cycle ON cycle.id = entry.cycleId
+        WHERE cycle.habitId = :habitId AND entry.dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
         ORDER BY dateEpochDay
         """
     )

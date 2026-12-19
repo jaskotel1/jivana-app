@@ -12,6 +12,7 @@ import com.uniccomj.jivana.domain.model.HabitAllowance
 import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCyclePause
 import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
+import com.uniccomj.jivana.domain.model.HabitCycleResult
 import com.uniccomj.jivana.domain.model.HabitCycleState
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.activeSkipChanges
@@ -20,17 +21,21 @@ import com.uniccomj.jivana.domain.repository.HabitOperationException.ActiveHabit
 import com.uniccomj.jivana.domain.repository.HabitOperationException.PauseChangeRejected
 import com.uniccomj.jivana.domain.repository.HabitPauseRejection
 import com.uniccomj.jivana.domain.usecase.SettleHabitPeriodsUseCase
+import java.time.Clock
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
+@Suppress("TooManyFunctions") // Thin transactional entry points for the cycle repository contract.
 class RoomHabitCycleRepository @Inject constructor(
     private val database: JivanaDatabase,
     private val newCyclePolicy: HabitCyclePolicySnapshot,
-    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
+    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy(),
+    private val clock: Clock = Clock.systemDefaultZone()
 ) : HabitCycleRepository {
     private val cycles get() = database.habitCycleDao()
     private val habits get() = database.habitDao()
@@ -39,17 +44,52 @@ class RoomHabitCycleRepository @Inject constructor(
     override fun observeCycle(habitId: String): Flow<HabitCycle?> =
         cycles.observeCycle(habitId).map { it?.toDomain() }.distinctUntilChanged()
 
+    override fun observeHistory(habitId: String): Flow<List<HabitCycle>> =
+        cycles.observeHistory(habitId).map { rows ->
+            rows.map { it.toDomain() }
+        }.distinctUntilChanged()
+
+    override suspend fun readCycleResult(cycleId: String): HabitCycleResult? =
+        database.withTransaction {
+            CycleLifecyclePersistence(database, pointsPolicy, clock).readResult(cycleId)
+        }
+
+    override suspend fun archiveCycle(habitId: String, cycleId: String) {
+        database.withTransaction {
+            val habit = habits.getById(habitId) ?: throw ActiveHabitsChanged()
+            if (habit.archivedAtEpochMillis == null) {
+                database.archiveHabitAndCycle(
+                    habitId,
+                    ZonedDateTime.now(clock),
+                    pointsPolicy,
+                    cycleId
+                )
+            }
+        }
+    }
+
+    override suspend fun continueHabit(
+        habitId: String,
+        previousCycleId: String,
+        startDate: LocalDate,
+        requestId: String
+    ): HabitCycle = database.withTransaction {
+        CycleLifecyclePersistence(database, pointsPolicy, clock)
+            .continueHabit(habitId, previousCycleId, startDate, requestId, newCyclePolicy)
+    }
+
     override fun observeProgress(habitId: String, onDate: LocalDate): Flow<HabitCycleState?> =
         database.invalidationTracker.createFlow(
             "habits",
             "habit_cycles",
             "habit_cycle_pauses",
-            "habit_completions",
+            "cycle_completions",
             "habit_skip_changes",
             "habit_cycle_observations"
         ).map {
             database.withTransaction {
-                val cycle = cycles.getCycle(habitId)?.toDomain() ?: return@withTransaction null
+                val cycle =
+                    cycles.getLatestCycle(habitId)?.toDomain() ?: return@withTransaction null
                 val habit = checkNotNull(habits.getById(habitId))
                 val progress = cycle.progressOn(onDate)
                 HabitCycleState(
@@ -64,11 +104,11 @@ class RoomHabitCycleRepository @Inject constructor(
 
     override suspend fun startFirstCycle(habitId: String, onDate: LocalDate): HabitCycle =
         database.withTransaction {
-            cycles.getCycle(habitId)?.let { return@withTransaction it.toDomain() }
+            cycles.getFirstCycle(habitId)?.let { return@withTransaction it.toDomain() }
             val habit = habits.getById(habitId)?.takeIf { it.archivedAtEpochMillis == null }
                 ?: throw ActiveHabitsChanged()
             cycles.insertCycle(
-                habitId,
+                habit,
                 maxOf(onDate, LocalDate.ofEpochDay(habit.startEpochDay)),
                 newCyclePolicy
             )
@@ -97,10 +137,22 @@ class RoomHabitCycleRepository @Inject constructor(
         if (!open) return@withTransaction
         resumeRejection(cycle, pauseStart, onDate)?.let { throw PauseChangeRejected(it) }
         cycles.closePause(cycle.id, pauseStart.toEpochDay(), onDate.toEpochDay())
+        val resumed = checkNotNull(cycles.getById(cycle.id))
+        // A resume can restore planned dates behind the already processed schedule cursor.
+        val scheduledThrough = resumed.cycle.scheduledThroughEpochDay?.let(LocalDate::ofEpochDay)
+        database.materializeCyclePlans(
+            resumed.toDomain(),
+            maxOf(onDate, scheduledThrough ?: onDate)
+        )
     }
 
     private suspend fun cycleForWrite(habitId: String, cycleId: String?): HabitCycle? {
-        if (cycleId == null) return cycles.getCycle(habitId)?.toDomain()
+        if (cycleId == null) {
+            if (cycles.countForHabit(habitId) > 1) {
+                throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
+            }
+            return cycles.getLatestCycle(habitId)?.toDomain()
+        }
         return cycles.getById(cycleId)?.takeIf { it.cycle.habitId == habitId }?.toDomain()
             ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
     }
@@ -119,12 +171,12 @@ class RoomHabitCycleRepository @Inject constructor(
             cycle.hasPauseAlready(onDate) -> HabitPauseRejection.DATE_CONFLICT
 
             cycles.hasCompletionOnOrAfter(
-                cycle.habitId,
+                cycle.id,
                 epochDay
             ) -> HabitPauseRejection.COMPLETION_EXISTS
 
             epochDay < maxOf(
-                habit.scheduledThroughEpochDay,
+                cycles.getById(cycle.id)?.cycle?.scheduledThroughEpochDay ?: Long.MIN_VALUE,
                 periods.observedThrough(cycle.id) ?: Long.MIN_VALUE
             ) ||
                 cycle.pauses.any { it.resumeDate != null && it.resumeDate >= onDate } ->
@@ -132,7 +184,7 @@ class RoomHabitCycleRepository @Inject constructor(
 
             cycle.pauseAllowance().remaining == 0 -> HabitPauseRejection.LIMIT_REACHED
 
-            hasSkipConflict(cycle, habit, onDate) -> HabitPauseRejection.SKIP_CONFLICT
+            hasSkipConflict(cycle, onDate) -> HabitPauseRejection.SKIP_CONFLICT
 
             else -> null
         }
@@ -152,17 +204,13 @@ class RoomHabitCycleRepository @Inject constructor(
         }
     }
 
-    private suspend fun hasSkipConflict(
-        cycle: HabitCycle,
-        habit: HabitEntity,
-        onDate: LocalDate
-    ): Boolean {
+    private suspend fun hasSkipConflict(cycle: HabitCycle, onDate: LocalDate): Boolean {
         val latest = periods.changes(cycle.id).map { it.toDomain() }.activeSkipChanges()
         if (latest.isEmpty()) return false
         val paused = cycle.copy(pauses = cycle.pauses + HabitCyclePause(onDate))
         val projected = SettleHabitPeriodsUseCase()(
             paused,
-            habit.toDomain().schedule,
+            cycle.schedule,
             emptyList(),
             latest.map { it.skip },
             onDate
@@ -181,13 +229,21 @@ private fun HabitCycle.hasPauseAlready(onDate: LocalDate): Boolean =
     pauses.any { it.resumeDate == null || it.startDate == onDate }
 
 internal suspend fun HabitCycleDao.insertCycle(
-    habitId: String,
+    habit: HabitEntity,
     start: LocalDate,
-    policy: HabitCyclePolicySnapshot
+    policy: HabitCyclePolicySnapshot,
+    predecessorCycleId: String? = null
 ): HabitCycle {
     val id = UUID.randomUUID().toString()
     insert(
-        HabitCycleEntity(id, habitId, start.toEpochDay(), policy.skipLimit, policy.pauseStartLimit)
+        HabitCycleEntity(
+            id, habit.id, start.toEpochDay(), policy.skipLimit, policy.pauseStartLimit,
+            scheduleType = habit.scheduleType,
+            scheduledDaysMask = habit.scheduledDaysMask,
+            weeklyTarget = habit.weeklyTarget,
+            scheduledThroughEpochDay = null,
+            predecessorCycleId = predecessorCycleId
+        )
     )
-    return HabitCycle(id, habitId, start, policy)
+    return HabitCycle(id, habit.id, start, policy, schedule = habit.toDomain().schedule)
 }

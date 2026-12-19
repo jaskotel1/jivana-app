@@ -14,6 +14,6 @@ interface CyclePointsRepository {
     suspend fun reset(cycleId: String, requestId: String, throughDate: LocalDate)
 }
 
-enum class CyclePointsRejection { UNKNOWN_CYCLE, RESET_REQUEST_CONFLICT }
+enum class CyclePointsRejection { UNKNOWN_CYCLE, RESET_REQUEST_CONFLICT, FINALIZED_CYCLE }
 
 class CyclePointsException(val reason: CyclePointsRejection) : IllegalArgumentException(reason.name)
