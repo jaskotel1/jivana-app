@@ -13,8 +13,22 @@ interface HabitHistoryRepository {
     fun observeJiveScoringSnapshot(throughDate: LocalDate): Flow<JiveScoringSnapshot> =
         observeDailyPerformance(throughDate).map { JiveScoringSnapshot(it) }
 
-    /** Emits completed dates for one habit in ascending order, including both bounds. */
+    /** Habit-wide history, including unattributed legacy entries. Use the cycle read for progress. */
     fun observeCompletedDates(
+        habitId: String,
+        fromDate: LocalDate,
+        throughDate: LocalDate
+    ): Flow<List<LocalDate>>
+
+    /** Emits only dates owned by this cycle, in ascending order with both bounds included. */
+    fun observeCycleCompletedDates(
+        cycleId: String,
+        fromDate: LocalDate,
+        throughDate: LocalDate
+    ): Flow<List<LocalDate>>
+
+    /** Emits unattributed historical dates for this habit, including both bounds. */
+    fun observeLegacyCompletedDates(
         habitId: String,
         fromDate: LocalDate,
         throughDate: LocalDate

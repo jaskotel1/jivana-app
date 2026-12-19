@@ -236,7 +236,33 @@ abstract class HabitHistoryDao {
         ORDER BY dateEpochDay
         """
     )
-    abstract fun observeCompletedEpochDays(
+    abstract fun observeHabitCompletedEpochDays(
+        habitId: String,
+        fromEpochDay: Long,
+        throughEpochDay: Long
+    ): Flow<List<Long>>
+
+    @Query(
+        """
+        SELECT dateEpochDay FROM cycle_completions
+        WHERE cycleId = :cycleId AND dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
+        ORDER BY dateEpochDay
+        """
+    )
+    abstract fun observeCycleCompletedEpochDays(
+        cycleId: String,
+        fromEpochDay: Long,
+        throughEpochDay: Long
+    ): Flow<List<Long>>
+
+    @Query(
+        """
+        SELECT dateEpochDay FROM habit_completions
+        WHERE habitId = :habitId AND dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
+        ORDER BY dateEpochDay
+        """
+    )
+    abstract fun observeLegacyCompletedEpochDays(
         habitId: String,
         fromEpochDay: Long,
         throughEpochDay: Long

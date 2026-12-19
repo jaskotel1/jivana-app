@@ -15,6 +15,7 @@ import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
 import com.uniccomj.jivana.domain.repository.HabitOperationException
+import com.uniccomj.jivana.domain.repository.HabitPauseRejection
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
@@ -30,6 +31,7 @@ import kotlinx.coroutines.test.runTest
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -737,7 +739,6 @@ class HabitMigrationTest {
                     RoomHabitCycleRepository(db, HabitCyclePolicySnapshot(3, 2), clock = clock)
                 assertEquals(1, cycles.readCycleResult("cycle")?.summary?.completionDates?.size)
                 val next = cycles.continueHabit("daily", "cycle", today, "migration-continuation")
-                assertTrue(db.habitHistoryDao().cycleCompletedDays(next.id).isEmpty())
                 val history =
                     RoomHabitHistoryRepository(
                         db,
@@ -745,14 +746,138 @@ class HabitMigrationTest {
                         HabitCompletionEvents(),
                         clock
                     )
+                val nextDates = history.observeCycleCompletedDates(next.id, start, today)
+                val legacyDates = history.observeLegacyCompletedDates("daily", start, today)
+                assertTrue(nextDates.first().isEmpty())
+                assertEquals(listOf(today), legacyDates.first())
                 history.setHabitCompletedWithSchedule("daily", today, true, next.id)
+                assertEquals(listOf(today), nextDates.first())
                 history.setHabitCompletedWithSchedule("daily", today, false, next.id)
-                assertTrue(db.habitHistoryDao().cycleCompletedDays(next.id).isEmpty())
+                assertTrue(nextDates.first().isEmpty())
+                assertEquals(listOf(today), legacyDates.first())
                 assertTrue(db.habitHistoryDao().hasPlannedDate("daily", disputedDay))
-                assertEquals(listOf(day), db.habitHistoryDao().cycleCompletedDays("cycle"))
+                assertEquals(
+                    listOf(start),
+                    history.observeCycleCompletedDates("cycle", start, today).first()
+                )
             }
         } finally {
             ApplicationProvider.getApplicationContext<Context>().deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun versionNineKeepsPlannedFrontierAndRejectsPauseAfterClockRollbackAcrossReopen() = runTest {
+        val name = "habit-migration-v9-planned-frontier"
+        val start = LocalDate.of(2026, 1, 5)
+        val frontier = start.plusDays(6)
+        createV9Plans(name, start, frontier)
+        try {
+            repeat(2) {
+                withMigratedDatabase(name) { db ->
+                    val cycle = checkNotNull(db.habitCycleDao().getById("cycle")).cycle
+                    assertEquals(frontier.toEpochDay(), cycle.scheduledThroughEpochDay)
+                    assertNull(db.habitPeriodDao().observedThrough("cycle"))
+                    assertTrue(db.habitHistoryDao().cycleCompletedDays("cycle").isEmpty())
+                    assertTrue(db.habitHistoryDao().hasCyclePlan("cycle", frontier.toEpochDay()))
+                    val rolledBack = frontier.minusDays(2)
+                    val repo = RoomHabitCycleRepository(
+                        db,
+                        HabitCyclePolicySnapshot(5, 1),
+                        clock = clockOn(rolledBack)
+                    )
+                    val failure = runCatching { repo.pause("daily", rolledBack, "cycle") }
+                        .exceptionOrNull() as? HabitOperationException.PauseChangeRejected
+                    assertEquals(HabitPauseRejection.DATE_CONFLICT, failure?.reason)
+                    assertTrue(checkNotNull(db.habitCycleDao().getById("cycle")).pauses.isEmpty())
+                    assertNull(db.habitPeriodDao().observedThrough("cycle"))
+                }
+            }
+            withMigratedDatabase(name) { db ->
+                val repo = RoomHabitCycleRepository(
+                    db,
+                    HabitCyclePolicySnapshot(5, 1),
+                    clock = clockOn(frontier)
+                )
+                repo.pause("daily", frontier, "cycle")
+                assertEquals(
+                    frontier.toEpochDay(),
+                    checkNotNull(db.habitCycleDao().getById("cycle")).pauses.single().startEpochDay
+                )
+            }
+        } finally {
+            ApplicationProvider.getApplicationContext<Context>().deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun versionNineResumeRestoresPlansAlreadyMaterializedBehindTheMigratedCursor() = runTest {
+        val name = "habit-migration-v9-paused-plans"
+        val start = LocalDate.of(2026, 1, 5)
+        val frontier = start.plusDays(6)
+        val pause = start.plusDays(2)
+        val resume = start.plusDays(4)
+        createV9Plans(name, start, frontier, pause)
+        try {
+            withMigratedDatabase(name) { db ->
+                val history = db.habitHistoryDao()
+                assertFalse(history.hasCyclePlan("cycle", frontier.toEpochDay()))
+                val repo = RoomHabitCycleRepository(
+                    db,
+                    HabitCyclePolicySnapshot(5, 1),
+                    clock = clockOn(resume)
+                )
+                repo.resume("daily", pause, resume, "cycle")
+                assertFalse(history.hasCyclePlan("cycle", pause.toEpochDay()))
+                assertTrue(history.hasCyclePlan("cycle", resume.toEpochDay()))
+                assertTrue(history.hasCyclePlan("cycle", frontier.toEpochDay()))
+                val activity = history.observeDailyPerformance(
+                    frontier.toEpochDay(),
+                    frontier.toEpochDay()
+                ).first().single()
+                assertEquals(1, activity.plannedHabitCount)
+            }
+            withMigratedDatabase(name) { db ->
+                assertTrue(db.habitHistoryDao().hasCyclePlan("cycle", frontier.toEpochDay()))
+                assertEquals(
+                    resume.toEpochDay(),
+                    checkNotNull(db.habitCycleDao().getById("cycle")).pauses.single().resumeEpochDay
+                )
+            }
+        } finally {
+            ApplicationProvider.getApplicationContext<Context>().deleteDatabase(name)
+        }
+    }
+
+    private fun createV9Plans(
+        name: String,
+        start: LocalDate,
+        frontier: LocalDate,
+        pause: LocalDate? = null
+    ) {
+        createLegacyDatabase(name, sourceVersion = 9).use { fixture ->
+            val day = start.toEpochDay()
+            val cursor = frontier.toEpochDay()
+            fixture.execSQL(
+                "INSERT INTO habits VALUES ('daily', 'Read', NULL, 127, ?, NULL, ?, 'DAILY', NULL)",
+                arrayOf(day, cursor)
+            )
+            fixture.execSQL(
+                """
+                INSERT INTO habit_cycles (id,habitId,startEpochDay,skipLimit,pauseStartLimit)
+                VALUES ('cycle', 'daily', ?, 5, 1)
+                """.trimIndent(),
+                arrayOf(day)
+            )
+            for (entry in day..cursor) {
+                fixture.execSQL("INSERT INTO habit_schedules VALUES ('daily', ?)", arrayOf(entry))
+            }
+            if (pause != null) {
+                fixture.execSQL(
+                    "INSERT INTO habit_cycle_pauses VALUES ('cycle', ?, NULL)",
+                    arrayOf(pause.toEpochDay())
+                )
+            }
         }
     }
 

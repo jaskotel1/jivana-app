@@ -137,8 +137,13 @@ class RoomHabitCycleRepository @Inject constructor(
         if (!open) return@withTransaction
         resumeRejection(cycle, pauseStart, onDate)?.let { throw PauseChangeRejected(it) }
         cycles.closePause(cycle.id, pauseStart.toEpochDay(), onDate.toEpochDay())
-        val resumed = checkNotNull(cycles.getById(cycle.id)).toDomain()
-        database.materializeCyclePlans(resumed, onDate)
+        val resumed = checkNotNull(cycles.getById(cycle.id))
+        // A resume can restore planned dates behind the already processed schedule cursor.
+        val scheduledThrough = resumed.cycle.scheduledThroughEpochDay?.let(LocalDate::ofEpochDay)
+        database.materializeCyclePlans(
+            resumed.toDomain(),
+            maxOf(onDate, scheduledThrough ?: onDate)
+        )
     }
 
     private suspend fun cycleForWrite(habitId: String, cycleId: String?): HabitCycle? {

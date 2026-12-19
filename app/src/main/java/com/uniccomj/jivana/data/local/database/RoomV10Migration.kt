@@ -42,6 +42,9 @@ internal object RoomV10Migration : Migration(SourceVersion, TargetVersion) {
             SET scheduleType = (SELECT scheduleType FROM habits WHERE id = habit_cycles.habitId),
                 scheduledDaysMask = (SELECT scheduledDaysMask FROM habits WHERE id = habit_cycles.habitId),
                 weeklyTarget = (SELECT weeklyTarget FROM habits WHERE id = habit_cycles.habitId),
+                scheduledThroughEpochDay = (
+                    SELECT scheduledThroughEpochDay FROM habits WHERE id = habit_cycles.habitId
+                ),
                 openSlot = CASE WHEN archivedEpochDay IS NULL THEN 1 ELSE NULL END,
                 closedThroughEpochDay = archivedEpochDay
             """.trimIndent()

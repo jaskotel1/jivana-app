@@ -101,9 +101,30 @@ class RoomHabitHistoryRepository @Inject constructor(
         fromDate: LocalDate,
         throughDate: LocalDate
     ): Flow<List<LocalDate>> =
-        dao.observeCompletedEpochDays(habitId, fromDate.toEpochDay(), throughDate.toEpochDay())
-            .distinctUntilChanged()
-            .map { dates -> dates.map(LocalDate::ofEpochDay) }
+        dao.observeHabitCompletedEpochDays(habitId, fromDate.toEpochDay(), throughDate.toEpochDay())
+            .asLocalDates()
+
+    override fun observeCycleCompletedDates(
+        cycleId: String,
+        fromDate: LocalDate,
+        throughDate: LocalDate
+    ): Flow<List<LocalDate>> =
+        dao.observeCycleCompletedEpochDays(cycleId, fromDate.toEpochDay(), throughDate.toEpochDay())
+            .asLocalDates()
+
+    override fun observeLegacyCompletedDates(
+        habitId: String,
+        fromDate: LocalDate,
+        throughDate: LocalDate
+    ): Flow<List<LocalDate>> = dao.observeLegacyCompletedEpochDays(
+        habitId,
+        fromDate.toEpochDay(),
+        throughDate.toEpochDay()
+    )
+        .asLocalDates()
+
+    private fun Flow<List<Long>>.asLocalDates(): Flow<List<LocalDate>> =
+        distinctUntilChanged().map { dates -> dates.map(LocalDate::ofEpochDay) }
 
     override suspend fun scheduleHabit(habitId: String, dates: Set<LocalDate>) {
         require(habitId.isNotBlank()) { "Habit id cannot be blank" }
