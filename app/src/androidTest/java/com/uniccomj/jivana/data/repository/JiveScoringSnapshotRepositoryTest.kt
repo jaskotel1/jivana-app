@@ -391,7 +391,7 @@ class JiveScoringSnapshotRepositoryTest {
 
         suspend fun create(schedule: HabitSchedule = HabitSchedule.Daily) = CreateHabitUseCase(
             habits,
-            clock
+            clock.forFixtureStart(monday)
         ).createWithSchedule("Habit", "", schedule, startDate = monday)
 
         suspend fun cycleId(habitId: String) = checkNotNull(cycles.observeCycle(habitId).first()).id

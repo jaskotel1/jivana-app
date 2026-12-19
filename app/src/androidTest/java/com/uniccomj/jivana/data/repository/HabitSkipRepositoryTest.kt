@@ -287,7 +287,7 @@ class HabitSkipRepositoryTest {
 
         suspend fun create(schedule: HabitSchedule) = CreateHabitUseCase(
             habits,
-            clock
+            clock.forFixtureStart(monday)
         ).createWithSchedule("Habit", "", schedule, startDate = monday)
 
         suspend fun state(habitId: String) = checkNotNull(skips.observe(habitId, today).first())

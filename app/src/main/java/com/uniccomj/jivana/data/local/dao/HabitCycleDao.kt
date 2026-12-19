@@ -21,6 +21,18 @@ data class HabitCycleWithPauses(
 @Suppress("TooManyFunctions") // Keep lifecycle queries and their one Room relation together.
 interface HabitCycleDao {
     @Transaction
+    @Query(
+        """
+        SELECT * FROM habit_cycles WHERE startEpochDay <= :throughEpochDay
+        AND (closedThroughEpochDay IS NULL OR closedThroughEpochDay >= :fromEpochDay)
+        """
+    )
+    suspend fun calendarsInWindow(
+        fromEpochDay: Long,
+        throughEpochDay: Long
+    ): List<HabitCycleWithPauses>
+
+    @Transaction
     @Query("SELECT * FROM habit_cycles WHERE id = :id")
     suspend fun getById(id: String): HabitCycleWithPauses?
 

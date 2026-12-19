@@ -278,7 +278,7 @@ class HabitPauseRepositoryTest {
         val complete = SetHabitCompletionUseCase(history)
 
         suspend fun create(start: LocalDate, schedule: HabitSchedule): Habit =
-            CreateHabitUseCase(habits, clock)
+            CreateHabitUseCase(habits, clock.forFixtureStart(start))
                 .createWithSchedule("Habit", "", schedule, startDate = start)
 
         suspend fun cycle(id: String) = checkNotNull(cycles.observeCycle(id).first())

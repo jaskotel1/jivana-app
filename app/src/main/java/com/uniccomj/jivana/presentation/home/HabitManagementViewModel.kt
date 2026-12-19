@@ -117,6 +117,8 @@ class HabitManagementViewModel @Inject constructor(
                 action()
             } catch (_: HabitOperationException.ActiveHabitsChanged) {
                 mutableState.update { it.copy(failed = true) }
+            } catch (_: HabitOperationException.ClosedProfileDate) {
+                mutableState.update { it.copy(failed = true) }
             } catch (error: HabitOperationException.PauseChangeRejected) {
                 mutableState.update { it.copy(pauseError = error.reason) }
             } catch (error: HabitSkipException) {

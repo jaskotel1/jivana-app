@@ -656,7 +656,7 @@ class DatedHabitCompletionTest {
         val setCompletion = SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule, date: LocalDate): Habit =
-            CreateHabitUseCase(habits, clock)
+            CreateHabitUseCase(habits, clock.forFixtureStart(date))
                 .createWithSchedule("Habit", "", schedule, startDate = date)
 
         suspend fun completedDates(id: String, from: LocalDate, through: LocalDate) =

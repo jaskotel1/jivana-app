@@ -4,6 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.uniccomj.jivana.data.local.dao.CyclePointsDao
 import com.uniccomj.jivana.data.local.dao.FailureRecoveryDao
+import com.uniccomj.jivana.data.local.dao.HabitCapacityDao
 import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
@@ -17,6 +18,7 @@ import com.uniccomj.jivana.data.local.entity.CyclePointsPeriodEntity
 import com.uniccomj.jivana.data.local.entity.CycleScheduleEntity
 import com.uniccomj.jivana.data.local.entity.FailureEffectEntity
 import com.uniccomj.jivana.data.local.entity.FailureReconciliationEntity
+import com.uniccomj.jivana.data.local.entity.HabitCapacityEntity
 import com.uniccomj.jivana.data.local.entity.HabitCompletionEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleObservationEntity
@@ -26,6 +28,8 @@ import com.uniccomj.jivana.data.local.entity.HabitEntity
 import com.uniccomj.jivana.data.local.entity.HabitPeriodEntity
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
 import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
+import com.uniccomj.jivana.data.local.entity.HabitSlotGrantEntity
+import com.uniccomj.jivana.data.local.entity.ProfileActiveDateEntity
 
 @Database(
     entities = [
@@ -46,9 +50,12 @@ import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
         CycleCompletionEntity::class,
         CycleScheduleEntity::class,
         CycleFinalizationEntity::class,
-        CycleContinuationRequestEntity::class
+        CycleContinuationRequestEntity::class,
+        HabitCapacityEntity::class,
+        ProfileActiveDateEntity::class,
+        HabitSlotGrantEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {
@@ -58,4 +65,5 @@ abstract class JivanaDatabase : RoomDatabase() {
     abstract fun habitPeriodDao(): HabitPeriodDao
     abstract fun cyclePointsDao(): CyclePointsDao
     abstract fun failureRecoveryDao(): FailureRecoveryDao
+    abstract fun habitCapacityDao(): HabitCapacityDao
 }

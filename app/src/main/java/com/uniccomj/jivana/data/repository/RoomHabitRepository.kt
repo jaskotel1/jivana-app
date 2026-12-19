@@ -7,12 +7,15 @@ import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.data.mapper.toEntity
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.Habit
+import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
+import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
 import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitScheduleProgress
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.repository.HabitRepository
+import java.time.Clock
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import javax.inject.Inject
@@ -24,45 +27,66 @@ class RoomHabitRepository @Inject constructor(
     private val database: JivanaDatabase,
     private val history: HabitHistoryRepository,
     private val newCyclePolicy: HabitCyclePolicySnapshot,
-    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
+    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy(),
+    capacityPolicy: HabitCapacityPolicy = HabitCapacityPolicy(),
+    private val availability: HabitCapacityAvailability = HabitCapacityAvailability(),
+    private val clock: Clock = Clock.systemDefaultZone()
 ) : HabitRepository {
     private val dao get() = database.habitDao()
     private val cycles get() = database.habitCycleDao()
+    private val capacity = HabitCapacityPersistence(database, capacityPolicy, availability)
 
     override suspend fun create(habit: Habit, initialDates: Set<LocalDate>): Habit =
-        database.withTransaction {
-            val existing = dao.getById(habit.id)?.toDomain()
-            if (existing != null) {
-                if (existing.name != habit.name || existing.description != habit.description ||
-                    existing.schedule != habit.schedule
-                ) {
-                    throw HabitOperationException.RequestTokenConflict()
-                }
-                existing
+        createForDate(habit, initialDates, LocalDate.now(clock), habit.startDate)
+
+    override suspend fun createForDate(
+        habit: Habit,
+        initialDates: Set<LocalDate>,
+        today: LocalDate,
+        requestedStart: LocalDate?
+    ): Habit = database.withTransaction {
+        val existing = dao.getById(habit.id)?.toDomain()
+        if (existing != null) {
+            val sameDefinition = existing.name == habit.name &&
+                existing.description == habit.description && existing.schedule == habit.schedule
+            val sameStart = requestedStart == null || existing.startDate == requestedStart
+            if (!sameDefinition || !sameStart) {
+                throw HabitOperationException.RequestTokenConflict()
+            }
+            existing
+        } else {
+            val profile = capacity.reconcile(today)
+            if (habit.archivedAt != null || capacity.snapshot(profile).canCreate) {
+                createNew(habit, initialDates)
             } else {
-                if (habit.archivedAt == null && dao.countActive() >= MaxActiveHabits) {
-                    throw HabitOperationException.ActiveHabitLimitReached()
-                }
-                val expectedDates = if (habit.schedule.isPlannedOn(habit.startDate.dayOfWeek)) {
-                    setOf(habit.startDate)
-                } else {
-                    emptySet()
-                }
-                require(initialDates == expectedDates)
-                val entity = habit.toEntity(scheduledThrough = habit.startDate)
-                dao.insert(entity)
-                val cycle = if (habit.archivedAt == null) {
-                    cycles.insertCycle(entity, habit.startDate, newCyclePolicy)
-                } else {
-                    null
-                }
-                if (initialDates.isNotEmpty()) history.scheduleHabit(habit.id, initialDates)
-                if (cycle != null && habit.schedule !is HabitSchedule.WeeklyTarget) {
-                    cycles.updateScheduleProgress(cycle.id, habit.startDate.toEpochDay())
-                }
-                habit
+                null
             }
         }
+    } ?: throw HabitOperationException.ActiveHabitLimitReached()
+
+    private suspend fun createNew(habit: Habit, initialDates: Set<LocalDate>): Habit {
+        val expectedDates = if (habit.schedule.isPlannedOn(habit.startDate.dayOfWeek)) {
+            setOf(habit.startDate)
+        } else {
+            emptySet()
+        }
+        require(initialDates == expectedDates)
+        if (habit.archivedAt == null && database.isClosedProfileDate(habit.startDate)) {
+            throw HabitOperationException.ClosedProfileDate()
+        }
+        val entity = habit.toEntity(scheduledThrough = habit.startDate)
+        dao.insert(entity)
+        val cycle = if (habit.archivedAt == null) {
+            cycles.insertCycle(entity, habit.startDate, newCyclePolicy)
+        } else {
+            null
+        }
+        if (initialDates.isNotEmpty()) history.scheduleHabit(habit.id, initialDates)
+        if (cycle != null && habit.schedule !is HabitSchedule.WeeklyTarget) {
+            cycles.updateScheduleProgress(cycle.id, habit.startDate.toEpochDay())
+        }
+        return habit
+    }
 
     override suspend fun getById(id: String): Habit? = dao.getById(id)?.toDomain()
 
@@ -76,6 +100,7 @@ class RoomHabitRepository @Inject constructor(
             val current = dao.getById(id) ?: throw HabitOperationException.ActiveHabitsChanged()
             if (current.archivedAtEpochMillis != null) return@withTransaction current.toDomain()
             if (cycles.countForHabit(id) > 1) throw HabitOperationException.ActiveHabitsChanged()
+            capacity.reconcile(archivedAt.toLocalDate())
             database.archiveHabitAndCycle(id, archivedAt, pointsPolicy)
             checkNotNull(dao.getById(id)).toDomain()
         }
@@ -85,12 +110,16 @@ class RoomHabitRepository @Inject constructor(
         expectedActiveIds: Set<String>,
         archivedAt: ZonedDateTime
     ) = database.withTransaction {
+        if (availability.multipleHabitsAvailable) {
+            throw HabitOperationException.ActiveHabitsChanged()
+        }
         val activeIds = dao.getActiveIds().toSet()
         if (activeIds.size <= MaxActiveHabits || activeIds != expectedActiveIds ||
             keepId !in activeIds
         ) {
             throw HabitOperationException.ActiveHabitsChanged()
         }
+        capacity.reconcile(archivedAt.toLocalDate())
         (activeIds - keepId).forEach { database.archiveHabitAndCycle(it, archivedAt, pointsPolicy) }
     }
 

@@ -1,8 +1,12 @@
 package com.uniccomj.jivana.di
 
+import com.uniccomj.jivana.data.repository.RoomHabitCapacityRepository
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
+import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
+import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
 import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
+import com.uniccomj.jivana.domain.repository.HabitCapacityRepository
 import com.uniccomj.jivana.domain.repository.HabitRepository
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
@@ -16,6 +20,17 @@ import java.time.Clock
 @InstallIn(SingletonComponent::class)
 object HabitModule {
     @Provides
+    fun provideHabitCapacityPolicy(): HabitCapacityPolicy = HabitCapacityPolicy()
+
+    @Provides
+    fun provideHabitCapacityAvailability(): HabitCapacityAvailability = HabitCapacityAvailability()
+
+    @Provides
+    fun provideHabitCapacityRepository(
+        repository: RoomHabitCapacityRepository
+    ): HabitCapacityRepository = repository
+
+    @Provides
     fun provideCyclePointsPolicy(): CyclePointsPolicy = CyclePointsPolicy()
 
     @Provides
@@ -28,6 +43,7 @@ object HabitModule {
     @Provides
     fun provideEnsureHabitSchedules(
         repository: HabitRepository,
-        clock: Clock
-    ): EnsureHabitSchedulesUseCase = EnsureHabitSchedulesUseCase(repository, clock)
+        clock: Clock,
+        capacity: HabitCapacityRepository
+    ): EnsureHabitSchedulesUseCase = EnsureHabitSchedulesUseCase(repository, clock, capacity)
 }
