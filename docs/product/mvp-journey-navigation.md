@@ -2,6 +2,10 @@
 
 **Status: APPROVED — wariant A. Wariant B: REJECTED FOR MVP.** Decyzja właściciela produktu: 2026-12-10. Home / Główna, Progress / Postęp i Jive w dolnej nawigacji; Settings / Ustawienia przez widoczne menu na każdym z trzech korzeni. Bez osobnych głównych zakładek Profile i Habits. D01–D05 i D08 zaakceptowane; D06, D07 i D09–D12 zatwierdzone kierunkowo z granicami z sekcji 9. Dokumentacja projektowa; bez implementacji UI, routingu, assetów i logiki domenowej. Zamknięcie JIV-99 wymaga zapisanej akceptacji i wykonania kontroli; JIV-130 nadal czeka na JIV-102.
 
+## Aktualny zakres MVP a wcześniejszy wybór wariantu
+
+Wariant A pozostaje zatwierdzoną nawigacją. [Kontrakt po audycie](JIVANA_MVP_EXPANSION_SPEC.md) aktualizuje dawną przesłankę jednego aktywnego nawyku. Home obsługuje jawny wybór nawyku, wolne miejsca i wejście do tego samego katalogu. Progress wskazuje nawyk i cykl, w tym historię archiwalną. Zakładka Jive opisuje globalną kondycję. Poniższe decyzje i makiety pozostają zapisem wcześniejszej akceptacji. Zmiany selektora, odtworzenia kontekstu i ścieżki dodawania są zakresem JIV-85 po JIV-88.
+
 Materiały do wspólnego przeglądu:
 
 - [Wariant A — APPROVED](mvp-navigation-variant-a.md): obowiązująca mapa ekranów, diagram nawigacji i pełnej podróży, Back, dostęp, stany i ryzyka.

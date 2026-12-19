@@ -4,6 +4,16 @@ Status: **APPROVED — HOME_SPEC i wszystkie sześć makiet zaakceptowane ostate
 Baza kodu: develop `6dd58e4a93a03c5e98856d5bdfa3ff974eefbfdf`.
 Właściciel implementacji: JIV-85, dopiero po osobnym zleceniu Stage 2.
 
+## Aktualizacja zakresu Stage 2 po akceptacji audytu
+
+[Kontrakt rozwoju MVP](JIVANA_MVP_EXPANSION_SPEC.md) zastępuje wcześniejszy limit jednego aktywnego nawyku. Autorytatywne pozostają akceptacje makiet, architektura nawigacji, kompozycja pokoju Stage 1 i zasady dymku. Historyczne snapshoty opisują stan w chwili akceptacji.
+
+- [JIV-88](https://linear.app/jivana/issue/JIV-88) jest P0 w MVP. Przed integracją Stage 2 dostarcza pojemność profilu, migrację i jednoznaczne tożsamości cykli. [JIV-131](https://linear.app/jivana/issue/JIV-131) i [JIV-132](https://linear.app/jivana/issue/JIV-132) są Done po scaleniu PR #57 i #58. Home konsumuje walidację, limity, wykorzystanie, pozostałe jednostki i uprawnienia z domeny.
+- Przy kilku nawykach Home ma jawny wybór nawyku, odtwarzany przy powrocie. Karta i zapis używają pary habitId/cycleId. Obszar miejsc pokazuje wolną pojemność i postęp globalnego progu. Brak wolnego miejsca blokuje dodanie także po bezpośrednim wywołaniu zapisu. Reguła wyboru przy archiwizacji lub już nieważnym kontekście ma przewidywalny fallback. Konflikt starszych danych ponad limit nie może automatycznie archiwizować pozostałych nawyków.
+- Po zakończeniu karta pokazuje 60/60 i zapisane saldo końcowe. JIV-107/JIV-80 zatwierdzą i dostarczą kontynuację, archiwizację oraz dodanie przy wolnym miejscu. Do dostępności podsumowania i kontynuacji wyświetlać wyłącznie dostępne działania. Pierwotne makiety pokazują stan jednej karty.
+- Dymek pozostaje jeden. HIDDEN i wiarygodny RETURN pochodzą ze wspólnej projekcji globalnej, a zwykłe ryzyko i akcje z wybranego cyklu. Rozliczenie, które tylko kończy cykl lub któremu towarzyszy drugi ukrywający cykl, nie tworzy dymku RETURN. Zmiana kontekstu lub opuszczenie Home kończy prezentację. [JIVE_CONDITION_SPEC](JIVE_CONDITION_SPEC.md).
+- Pokój z PR #55 i manifest z PR #59 są zaakceptowaną sceną Stage 1 oraz bezpłatnym pokojem startowym. [JIV-85](https://linear.app/jivana/issue/JIV-85) i [JIV-117](https://linear.app/jivana/issue/JIV-117) pozostają In Progress. Relacja JIV-85 → JIV-117 oznacza weryfikację pełnego renderu po Stage 2. Pokoje dodatkowe i darmowe wakacje mają zadania JIV-92 i JIV-135.
+
 ## 1. Źródła i poziom zatwierdzenia
 
 **Zatwierdzone decyzje właściciela, 2026-12-16:** (1) wykonanie jednym

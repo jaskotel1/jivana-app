@@ -2,6 +2,12 @@
 
 Plan i decyzje prezentacyjne zaakceptował właściciel w rozmowie JIV-110. Właściciel potwierdził końcową akceptację projektu opisaną poniżej. Baza audytu to develop `3acb578`. Obowiązują [HOME_SPEC](HOME_SPEC.md), [Design System](jivana-design-system.md), [wariant A nawigacji](mvp-navigation-variant-a.md) i [reguły JIV-79](../development/jive-period-condition.md).
 
+## Uzupełnienie po akceptacji audytu
+
+Agregację wielocyklową JIV-79 stosują wspólnie Home i zakładka Jive. Jeżeli B nadal kwalifikuje się do ukrycia, sukces A nie przywraca widoczności. Zdarzenie do Home po zatwierdzonym rozliczeniu identyfikuje cykl, okres, rewizję, efekt, przyczynę oraz przejście globalnej widoczności. W tej samej spójnej obserwacji trzeba móc przypisać odzyskanie widoczności do pełnego sukcesu, także gdy rozliczenie kończy cykl. Korekta wsteczna i sama zmiana zestawu kwalifikujących się cykli prowadzą do zwykłego stanu.
+
+W przyszłych bezpłatnych wakacjach HIDDEN ma pierwszeństwo i zachowuje prezentację kryjówki, także przy spełnionym warunku Pause. Widoczną scenę wakacyjną przywraca wyłącznie uprawniona sesja. Powrót z wakacji odtwarza pokój i strój, a dymek RETURN nadal wymaga potwierdzonego FULL_SUCCESS. [Reguła wakacji](JIVANA_MVP_EXPANSION_SPEC.md#ekonomia-pokoje-i-wakacje) · [JIV-135](https://linear.app/jivana/issue/JIV-135).
+
 ## Końcowa akceptacja produktowa i wizualna — 2026-12-18
 
 Marek Janczak, właściciel produktu, zaakceptował w rozmowie JIV-110 zaktualizowaną specyfikację i [wszystkie 10 makiet](design-references/jive-condition-mockups/README.md) z commita `f4621e0` w [PR #60](https://github.com/jaskotel1/jivana-app/pull/60).

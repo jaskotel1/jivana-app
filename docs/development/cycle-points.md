@@ -71,3 +71,14 @@ points. Future presentation can consume the snapshot through the domain use case
 The ledger follows the locally persisted settlement boundary from JIV-58.
 Incorrect future device dates can advance that boundary. Recovery or trusted
 time requires a separate product decision.
+
+## Profile currency and multiple cycles
+
+JIV-76 continues to settle and reset the ledger identified by cycleId. A new
+cycle for the same habit starts with its own ledger. Historical events, epochs
+and reset cutoffs remain tied to their original cycle.
+
+The future Jive Coins wallet and purchased items belong to the profile.
+Durable achievements and profile ownership remain independent of cycle points
+and failures. See [ADR 0002](../decisions/0002-separate-points-coins-and-environments.md)
+for purchase boundaries and the separate economy approval gate.
