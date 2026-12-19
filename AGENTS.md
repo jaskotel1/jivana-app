@@ -395,6 +395,28 @@ when context becomes large. Functional, architecture, safety and acceptance
 requirements retain priority. For documentation-only changes, validate content,
 links and diff scope; run executable checks only when the change affects them.
 
+## Autonomous work on approved tasks
+
+Owner approval of a task authorizes the routine technical work within its agreed
+scope. Proceed without asking the owner to approve those steps again:
+
+* Create branches and worktrees. Modify code, tests, configuration and documentation
+  required by the approved task.
+* Run Gradle, tests and emulators. Install test APKs on the intended test device
+  or emulator. Collect visual evidence for the owner's final review.
+* Create commits, push the task branch, create and update pull requests, and monitor
+  CI through completion. Diagnose failures and make in-scope corrections.
+* Update the relevant Linear issue status and comments to reflect the work and
+  recorded verification. Keep pending owner acceptance or release gates visible.
+
+Obtain explicit owner approval before changing product rules, materially changing
+the agreed scope, giving final visual acceptance, merging into `develop` or
+`master`, publishing to production, or performing destructive operations on user data.
+
+Continue the authorized work while an owner decision is pending when the remaining
+steps can proceed independently. Follow the existing security rules, permissions,
+branch protections, Risk-Based Testing, and Context & Token Efficiency.
+
 ## Coroutines
 
 Use structured concurrency.
@@ -465,7 +487,7 @@ Every implementation task that modifies repository files MUST end with a GitHub 
    - Tests executed and their results.
    - Known limitations or risks.
 8. Return the GitHub PR URL in the final implementation report.
-9. Never merge the Pull Request automatically unless explicitly instructed by the user.
+9. Merge the Pull Request only with explicit owner approval.
 
 ### Definition of Done
 
