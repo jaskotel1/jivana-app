@@ -15,11 +15,11 @@ verification reports document the runs for their recorded commits and configurat
   compileSdk 37.0; DEV/PROD flavors and debug/release build types. Unit tests use
   JUnit Platform; instrumentation uses AndroidJUnitRunner and Compose UI tests.
   Room schemas are packaged as test assets.
-- [Android CI](../../.github/workflows/android-ci.yml): pushes to develop/master and
-  PRs targeting them run `qualityCheck`, DEV/PROD debug unit tests and both debug
-  APK builds on JDK 17. The workflow currently runs broader checks than this policy's
-  local development baseline. There is no emulator job. Installing SDK Platform 37.0
-  is a compilation requirement. See the [CI proposal](#proposed-ci-alignment).
+- [Android CI](../../.github/workflows/android-ci.yml) runs ktlint, detekt, DEV debug
+  lint, DEV JVM tests and the DEV debug APK build on JDK 17. The required
+  `Quality, tests, and build` job runs on PRs and pushes to `develop` and `master`.
+  The push run verifies the integrated revision after merge. The SDK Platform 37.0
+  installation supports compilation. Run emulator checks separately.
 - Shared tests live in `app/src/test` and `app/src/androidTest`; flavor-only
   instrumentation lives in `app/src/androidTestDev` and `app/src/androidTestProd`.
 - Existing reports such as [habit creation](create-habit.md),
@@ -119,8 +119,9 @@ Done without the applicable authorization.
 
 ### Before MVP and every subsequent production release
 
-Run full DEV and PROD JVM and instrumentation regression, including Room migrations,
-and build both release variants for the release candidate. Complete the compatibility
+Run aggregate `qualityCheck`, full DEV and PROD JVM and instrumentation regression,
+including Room migrations, and build both release variants for the release candidate.
+Complete the compatibility
 matrix across API 26, 35, 36 and 37 and any newly supported or affected platforms.
 Include relevant acceptance journeys, upgrade/restart/offline, PL/EN, small screens and
 large text, accessibility, actual system bars and relevant permissions/notifications.
@@ -259,27 +260,26 @@ versions, or claim a full suite from a filtered command. Historical counts and s
 remain linked to their original run. If a required criterion cannot be checked, keep it
 open and explain the blocker rather than treating risk-based selection as a waiver.
 
-## Proposed CI alignment
+## Targeted PROD CI
 
-The [current Android CI workflow](../../.github/workflows/android-ci.yml) runs the shared
-JVM suite in DEV and PROD and builds both debug APKs on every eligible PR and push.
-The PROD build verifies a distinct package and configuration, whose routine coverage can
-move to targeted checks and the release gate.
+[Android PROD checks](../../.github/workflows/android-prod.yml) automatically builds
+and lints `prodDebug` on PRs to `develop` or `master` that touch `app/src/prod`,
+`app/src/prodDebug` or the PROD workflow itself. The workflow runs as a separate
+check from the required Android CI job.
 
-1. Keep the existing PR/push triggers, concurrency and required job identity. Use
-   DEV JVM tests and the DEV debug APK as the routine test and build steps. Run
-   ktlint and detekt once and use explicit DEV debug lint in the routine job
-   (`:app:ktlintCheck :app:detekt :app:lintDevDebug`). The current aggregate lint
-   in `qualityCheck` is broader. Keep that Gradle task available for broad checks.
-2. For changes with a documented PROD risk, run only the relevant PROD build, lint or
-   tests and attach the results to the PR. Before release, retain aggregate quality
-   checks, both release builds, full DEV/PROD regression and the compatibility matrix.
-   Device verification remains a separate gate.
-3. Keep post-merge CI on pushes to `develop` and `master` to verify the integrated
-   revision. Before adopting this proposal, compare comparable CI runs for
-   task coverage and duration. Verify that branch protection still recognizes the job
-   and that a change with PROD risk can be checked and reported.
+For risks outside those paths, such as Gradle flavor wiring or release-only
+configuration, use **Actions → Android PROD checks → Run workflow**, select the
+branch under review, and choose one task:
 
-Expected savings come from one fewer routine JVM run and debug APK build and tighter
-lint scope. Retained checks cover shared behavior in DEV and variant differences when
-they are relevant. The workflow change is proposed here for review.
+| Input | Gradle task |
+| --- | --- |
+| `debug-build` | `:app:assembleProdDebug` |
+| `debug-lint` | `:app:lintProdDebug` |
+| `debug-jvm` | `:app:testProdDebugUnitTest` |
+| `release-build` | `:app:assembleProdRelease` |
+
+GitHub enables manual dispatch once the workflow is on the default branch. Until
+then, run the matching Gradle task locally. Use local focused commands for individual
+JVM classes, device tests and artifact smoke checks. Record the risk, tested commit,
+result and any omitted checks in the PR. Complete the full release gate separately.
+[GitHub manual workflow requirements](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).

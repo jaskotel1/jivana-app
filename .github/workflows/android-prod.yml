@@ -1,0 +1,75 @@
+name: Android PROD checks
+
+on:
+  pull_request:
+    branches:
+      - master
+      - develop
+    paths:
+      - 'app/src/prod/**'
+      - 'app/src/prodDebug/**'
+      - '.github/workflows/android-prod.yml'
+  workflow_dispatch:
+    inputs:
+      check:
+        description: PROD check selected for the documented risk
+        type: choice
+        required: true
+        default: debug-build
+        options:
+          - debug-build
+          - debug-lint
+          - debug-jvm
+          - release-build
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.check || 'pr' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prod:
+    name: Targeted PROD checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools platforms;android-37.0 build-tools;36.0.0
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Build and lint PROD debug for a PROD configuration change
+        if: github.event_name == 'pull_request'
+        run: ./gradlew :app:assembleProdDebug :app:lintProdDebug --no-daemon
+
+      - name: Run selected PROD check
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PROD_CHECK: ${{ inputs.check }}
+        run: |
+          case "$PROD_CHECK" in
+            debug-build) task=:app:assembleProdDebug ;;
+            debug-lint) task=:app:lintProdDebug ;;
+            debug-jvm) task=:app:testProdDebugUnitTest ;;
+            release-build) task=:app:assembleProdRelease ;;
+            *) printf 'Unsupported PROD check: %s\n' "$PROD_CHECK" >&2
+               exit 1 ;;
+          esac
+          ./gradlew "$task" --no-daemon
