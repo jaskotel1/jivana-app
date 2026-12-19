@@ -113,7 +113,10 @@ class RoomActiveHabitTest {
                 assertEquals(listOf(first), updates.receive())
                 repository.archive(first.id, archiveDay.atStartOfDay(ZoneOffset.UTC))
                 assertEquals(emptyList<Habit>(), updates.receive())
-                val replacement = create.createWithSchedule(
+                val replacement = CreateHabitUseCase(
+                    repository,
+                    clockOn(archiveDay)
+                ).createWithSchedule(
                     "Read",
                     "",
                     HabitSchedule.WeeklyTarget(3)

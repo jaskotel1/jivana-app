@@ -11,11 +11,15 @@ import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
 import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
+import com.uniccomj.jivana.domain.model.HabitPeriodId
 import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.model.HabitSkip
+import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.repository.HabitPauseRejection
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
+import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -116,6 +120,13 @@ class HabitCapacityRepositoryTest {
         withDatabase { db ->
             val first = seedCycle(db, "first", start)
             val second = seedCycle(db, "second", start.plusDays(1))
+            val skipDate = start.plusDays(1)
+            RoomHabitSkipRepository(db, clock = clockOn(skipDate)).setSkip(
+                HabitSkip(HabitPeriodId(first, start), 1),
+                enabled = true,
+                requestId = "skip",
+                onDate = skipDate
+            )
             db.habitCycleDao().insertPause(
                 HabitCyclePauseEntity(
                     first,
@@ -195,6 +206,58 @@ class HabitCapacityRepositoryTest {
             )
             assertEquals(1, db.habitDao().countActive())
             assertFalse(capacity(db, today, policy).refresh().canCreate)
+        }
+    }
+
+    @Test
+    fun failedCreationRollsBackCapacityCatchUpAndTheSameTokenCanRetry() = runTest {
+        withDatabase { db ->
+            seedCycle(db, "archived", start, start.plusDays(1))
+            val policy = HabitCapacityPolicy(daysPerThreshold = 2)
+            assertEquals(1, capacity(db, start.plusDays(1), policy).refresh().grantedSlots)
+            val today = start.plusDays(2)
+            val clock = clockOn(today)
+            val history = history(db, clock)
+            val failing = object : HabitHistoryRepository by history {
+                override suspend fun scheduleHabit(habitId: String, dates: Set<LocalDate>) {
+                    history.scheduleHabit(habitId, dates)
+                    throw IOException("Initial plan write failed")
+                }
+            }
+            val repo =
+                RoomHabitRepository(
+                    db,
+                    failing,
+                    cyclePolicy,
+                    capacityPolicy = policy,
+                    clock = clock
+                )
+            assertTrue(
+                runCatching {
+                    create(repo, today, "retry")
+                }.exceptionOrNull() is IOException
+            )
+            val afterFailure = capacity(db, start.plusDays(1), policy).refresh()
+            assertEquals(1L, afterFailure.qualifyingDays)
+            assertEquals(1, afterFailure.grantedSlots)
+            assertEquals(0, afterFailure.occupiedSlots)
+            assertTrue(afterFailure.pendingGrants.isEmpty())
+
+            val working =
+                RoomHabitRepository(
+                    db,
+                    history,
+                    cyclePolicy,
+                    capacityPolicy = policy,
+                    clock = clock
+                )
+            val results = List(2) { async { create(working, today, "retry").id } }.awaitAll()
+            assertEquals(1, results.toSet().size)
+            val afterRetry = capacity(db, today, policy).refresh()
+            assertEquals(2L, afterRetry.qualifyingDays)
+            assertEquals(2, afterRetry.grantedSlots)
+            assertEquals(1, afterRetry.occupiedSlots)
+            assertEquals(start.plusDays(1), afterRetry.pendingGrants.single().qualifyingDate)
         }
     }
 
