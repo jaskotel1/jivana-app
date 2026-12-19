@@ -262,14 +262,24 @@ open and explain the blocker rather than treating risk-based selection as a waiv
 
 ## Targeted PROD CI
 
-[Android PROD checks](../../.github/workflows/android-prod.yml) automatically builds
-and lints `prodDebug` on PRs to `develop` or `master` that touch `app/src/prod`,
-`app/src/prodDebug` or the PROD workflow itself. The workflow runs as a separate
-check from the required Android CI job.
+[Android PROD checks](../../.github/workflows/android-prod.yml) runs separately from
+the required Android CI job on PRs to `develop` or `master`. It builds and lints
+`prodDebug` for changes to PROD source sets, PROD instrumentation source sets, shared
+or debug manifests, release sources, Gradle flavor/build settings, the version
+catalog, app shrinker rules or the PROD workflow itself.
 
-For risks outside those paths, such as Gradle flavor wiring or release-only
-configuration, use **Actions → Android PROD checks → Run workflow**, select the
-branch under review, and choose one task:
+- Changes to PROD debug sources or PROD instrumentation sources also build the
+  `prodDebug` test APK, including `ProdNavigationTest`. Run the focused device test
+  when the change affects that behavior. Building the test APK checks compilation
+  and packaging.
+- Changes to release sources, shared or PROD manifests, PROD Firebase configuration,
+  Gradle build settings, the version catalog or shrinker rules also build `prodRelease`.
+  The workflow checks both extra build steps when its own configuration changes.
+- Keep shared JVM and device regression on DEV during development. Run focused PROD
+  tests when variant risk warrants them and cover both variants at the release gate.
+
+For a targeted check on demand, use **Actions → Android PROD checks → Run workflow**,
+select the branch under review, and choose one task:
 
 | Input | Gradle task |
 | --- | --- |

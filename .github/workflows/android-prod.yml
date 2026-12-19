@@ -8,6 +8,18 @@ on:
     paths:
       - 'app/src/prod/**'
       - 'app/src/prodDebug/**'
+      - 'app/src/prodRelease/**'
+      - 'app/src/androidTestProd/**'
+      - 'app/src/androidTestProdDebug/**'
+      - 'app/src/main/AndroidManifest.xml'
+      - 'app/src/debug/AndroidManifest.xml'
+      - 'app/src/release/**'
+      - 'app/build.gradle.kts'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'gradle/libs.versions.toml'
+      - 'app/**/*.pro'
       - '.github/workflows/android-prod.yml'
   workflow_dispatch:
     inputs:
@@ -37,6 +49,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          # Include the target parent of GitHub's PR merge commit.
+          fetch-depth: 2
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -55,9 +70,29 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Build and lint PROD debug for a PROD configuration change
+      - name: Build and lint the affected PROD variants
         if: github.event_name == 'pull_request'
-        run: ./gradlew :app:assembleProdDebug :app:lintProdDebug --no-daemon
+        run: |
+          tasks=(:app:assembleProdDebug :app:lintProdDebug)
+
+          # Compare the merged tree with its target parent to inspect the PR changes.
+          test_changes=$(git diff --name-only HEAD^1 HEAD -- \
+            app/src/prod app/src/prodDebug app/src/androidTestProd app/src/androidTestProdDebug \
+            .github/workflows/android-prod.yml)
+          if [[ -n "$test_changes" ]]; then
+            tasks+=(:app:assembleProdDebugAndroidTest)
+          fi
+
+          release_changes=$(git diff --name-only HEAD^1 HEAD -- \
+            app/src/prodRelease app/src/release app/src/main/AndroidManifest.xml \
+            app/src/prod/AndroidManifest.xml app/src/prod/google-services.json \
+            app/build.gradle.kts build.gradle.kts settings.gradle.kts gradle.properties \
+            gradle/libs.versions.toml ':(glob)app/**/*.pro' .github/workflows/android-prod.yml)
+          if [[ -n "$release_changes" ]]; then
+            tasks+=(:app:assembleProdRelease)
+          fi
+
+          ./gradlew "${tasks[@]}" --no-daemon
 
       - name: Run selected PROD check
         if: github.event_name == 'workflow_dispatch'
