@@ -184,6 +184,7 @@ saldo zgodnie z ledgerem. F1/F2 bez kary punktowej, F3 resetuje tylko punkty
 własnego cyklu, F4 ukrywa Jive’a. Neutralność/Skip/pauza nie resetują serii
 porażek. FULL_SUCCESS czyści tylko serię własnego cyklu; odzyskiwanie nastroju
 jest stopniowe. Korekta nie refunduje automatycznie historycznego RESET.
+Sam Skip nie przyznaje punktów ani rzeczywistych wykonań. [Zasady serii regularności](JIVANA_MVP_EXPANSION_SPEC.md#seria-regularności) są wspólne dla Progress, odznak i rankingu.
 Nie zmieniać osiągnięć ani przedmiotów; nie projektować tu ekonomii sklepu.
 
 ## 4. Macierz stanów Home
@@ -210,8 +211,8 @@ od statusu nawyku, loading i błędów; nie wyłącza dostępnych działań.
 | Saving | Zachować dane i wysokość akcji, wskaźnik oraz „Zapisywanie…” / “Saving…” przy operacji | Blokada równoległych mutacji nawyku, także z dialogu; nawigacja dostępna. Wynik dopiero z zatwierdzonego odczytu Room |
 | Błąd zapisu | Lokalny ErrorState przy źródłowej akcji/dialogu; nazwa, pokój, postęp i saldo pozostają. „Nie udało się zapisać” / “Could not save” | Bez sukcesu i reakcji. Odczyt stanu przed retry niepewnego zapisu, ponowna walidacja; „Spróbuj ponownie” / “Try again” dla nadal dopuszczonej operacji |
 | Błąd odczytu | Z ostatnimi danymi: opis odświeżania/błędu przy sekcji. Bez danych: ErrorState zamiast empty | Retry odczytu, Menu/zakładki; mutacje zależne od nieznanych danych disabled. Nie kasować pokoju ani pozostałych poprawnych sekcji |
-| Dzień 60 i COMPLETED | W dniu 60 jeszcze aktywny 60/60, 0 pozostało. Po jego końcu „Cykl zakończony”, 60/60 i saldo po finalnym rozliczeniu | Brak nowego obowiązku i nowego Skip/Pause. Podsumowanie po dostępności JIV-107/80; bez martwego CTA. ⋮ → archiwizacja. Bez autostartu, nowego cycleId lub drugiego nawyku. Korekta disabled: zakończony cykl tylko do odczytu (wdrożenie JIV-131) |
-| Konflikt starszych aktywnych nawyków | Czytelny istniejący wybór zachowanego nawyku; nie wybierać automatycznie | Użyć kontraktu JIV-52, odświeżyć po konflikcie; nie umożliwiać utworzenia kolejnego |
+| Dzień 60 i COMPLETED | W dniu 60 jeszcze aktywny 60/60, 0 pozostało. Po jego końcu „Cykl zakończony”, 60/60 i saldo po finalnym rozliczeniu | Brak nowego obowiązku i nowego Skip/Pause. Podsumowanie po dostępności JIV-107/80; bez martwego CTA. Archiwizacja zwalnia miejsce. Po dostarczeniu JIV-80 udostępnić jawną kontynuację z nowym cycleId oraz dodanie nawyku przy wolnym miejscu. Zakończony cykl jest tylko do odczytu zgodnie z JIV-131 |
+| Starszy profil ponad przyznany limit | Pokazać zachowane nawyki i brak wolnego miejsca | Użyć reguły migracji JIV-88. Dodanie jest dostępne po zwolnieniu miejsca lub trwałym zwiększeniu pojemności |
 
 ## 5. Dokładne uprawnienia — zweryfikowane w kodzie
 

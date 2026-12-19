@@ -8,7 +8,7 @@
 | Cykl i lokalne ścieżki | JIV-80/82/104/105/106/108/109 obejmują odpowiednio następny cykl, Progress, katalog i onboarding. JIV-112/113/114/115 obejmują preferencje i dane profilu. JIV-118/119 uwzględniają zatwierdzone briefy i kategorie. |
 | Osiągnięcia i odbiór | JIV-120 zatwierdza wczesne odznaki i korekty. JIV-121/122 realizują zaakceptowane reguły i kolekcję. JIV-123/124/125/126/87 obejmują dowody akceptacji, testy i wydanie. JIV-131/132 pozostają źródłami bezpiecznej korekty i snapshotu. |
 | Post-MVP | JIV-127 → JIV-89/92/128/129, własność i osobne zatwierdzenie cen oraz nagród. JIV-91 pozostaje odrębnym trybem utrwalania. JIV-135 to bezpłatne wakacje. |
-| Społecznościowe | JIV-90 obejmuje konto i synchronizację. JIV-93 opisuje ranking długości serii dla tego samego nawyku, JIV-94 osobno skuteczność ligową. |
+| Społecznościowe | JIV-90 obejmuje konto i synchronizację. JIV-93 i JIV-120 stosują wspólne [zasady serii regularności](JIVANA_MVP_EXPANSION_SPEC.md#seria-regularności). JIV-94 osobno liczy skuteczność ligową, w której Skip i sukces warunkowy nie są pełnymi sukcesami. |
 
 | Nowe zadanie | Priorytet | Twarde blokady |
 | --- | --- | --- |

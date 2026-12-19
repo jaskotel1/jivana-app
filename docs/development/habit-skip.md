@@ -78,3 +78,12 @@ actual performance. Weekly outcomes expose conditional success separately.
 Skip changes emit no completion reactions. Period settlement reads saved Skip
 events and the same cycle snapshot used by validation. Full success rewards,
 point revisions, historical RESET and Jive recovery keep their existing rules.
+
+## Product regularity streak
+
+The [approved regularity rules](../product/JIVANA_MVP_EXPANSION_SPEC.md#seria-regularności)
+apply to Progress, achievements and the future streak ranking. Full success adds
+one unit. Neutral Skip and conditional success preserve the current streak
+without adding a unit. Pause freezes the streak and failure breaks it. A Skip
+creates no points or actual completions. A completion the user separately logs
+still counts as actual work.

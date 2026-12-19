@@ -32,12 +32,12 @@ Przejrzano także [stan produktu](current-state-audit.md), [macierz funkcjonaln�
 
 To istniejące ustalenia, nie pytania do ponownego głosowania:
 
-- Jeden aktywny nawyk. DAILY lub WEEKLY_TARGET z celem 1–7. Cykl ma 60 **aktywnych** dni, nie 60 dni kalendarzowych ani 60 wykonań.
+- Jedno miejsce na start i trwałe odblokowywanie dalszych miejsc zgodnie z [kontraktem MVP](JIVANA_MVP_EXPANSION_SPEC.md#globalny-licznik-dat). DAILY lub WEEKLY_TARGET z celem 1–7. Każdy cykl ma 60 **aktywnych** dni.
 - Dwa rozpoczęcia pauzy i trzy neutralne jednostki Skip na cykl. Pauza nie usuwa historii; Resume nie jest wykonaniem, nagrodą ani automatycznym powrotem Jive'a. Zmiany Skip/cofnięcie korzystają z aktualnych uprawnień domeny.
-- FULL_SUCCESS: +10 DAILY/legacy, stałe +50 WEEKLY_TARGET, również w skróconym tygodniu; brak nagrody za nadwyżkę. CONDITIONAL_SUCCESS, neutralny Skip, Pause i FAILURE nie dostają standardowej nagrody.
+- FULL_SUCCESS: +10 DAILY/legacy, stałe +50 WEEKLY_TARGET, również w skróconym tygodniu; brak nagrody za nadwyżkę. CONDITIONAL_SUCCESS, neutralny Skip, Pause i FAILURE nie dostają standardowej nagrody. [Zasady serii regularności](JIVANA_MVP_EXPANSION_SPEC.md#seria-regularności) stosują Progress, odznaki i ranking.
 - F1/F2: pogorszenie nastroju bez odjęcia punktów; F3: jeden idempotentny reset salda konkretnego cyklu; F4+: ukrycie bez kolejnych resetów tej samej serii. F3 nie kasuje historii ani historycznych osiągnięć/przedmiotów.
 - F1→SAD, F2→VERY_SAD, F3+→DEVASTATED to pułapy. FULL_SUCCESS zamkniętego okresu podnosi pułap o jeden istniejący poziom; wynik nie przewyższa bazowego scoringu okresów. Wyniki neutralne/PENDING nie poprawiają pułapu.
-- Najgorszy stan kwalifikujących się cykli ogranicza nastrój; dowolne F4+ ukrywa. Pauza zachowuje stan, zakończone/archiwalne/przyszłe cykle nie uczestniczą. To nie odblokowuje wielu aktywnych nawyków. Energia i senność działają niezależnie.
+- Najgorszy stan kwalifikujących się cykli ogranicza nastrój; dowolne F4+ ukrywa. Pauza zachowuje stan, zakończone/archiwalne/przyszłe cykle nie uczestniczą. Pojemność nawyków wynika z globalnych dat profilu. Energia i senność działają niezależnie.
 - Reakcja na nowy zapis pochodzi z istniejącego zdarzenia po commit. Odświeżenie, cofnięcie, ponowienie zapisu i rozliczenie tygodnia nie produkują dodatkowego wykonania ani reakcji.
 - Punkty cyklu są oddzielone od przyszłej waluty sklepu. Bez nowego konta, synchronizacji, ekonomii, garderoby lub personalizacji w tym zadaniu. Brak internetu nie blokuje lokalnej podróży. PL/EN obowiązują w obu wariantach.
 
@@ -63,7 +63,7 @@ Identyfikatory S są nazwami projektowymi, **nie nowymi stringami tras ani model
 | S13 Preferencje / informacje | S12 | Język PL/EN, konfiguracja powiadomień i wyjaśnienie odmowy; informacje i ponowne wprowadzenie. Dźwięk tylko przy realnej, zatwierdzonej funkcji | JIV-113/108 → JIV-114/84/109 |
 | S14 Dane / oferta Premium — warunkowe | S12 po własnych bramkach | Dane wyłącznie po JIV-112; oferta/restore zgodnie z JIV-51/53. Nie jest to sklep, waluta cyklu ani wymagane konto | JIV-112/113 → JIV-115/51/53 |
 
-Wyjaśnienia warunkowe są częścią planowania granic, nie automatycznym dodaniem S11/S14 do najbliższego wydania. Nie ma osobnej głównej sekcji Habits: jeden nawyk obsługuje Home, a historia należy do Progress. Garderoba, sklep, alternatywne otoczenia, wiele nawyków, konto i rankingi pozostają Post-MVP.
+Wyjaśnienia warunkowe są częścią planowania granic, nie automatycznym dodaniem S11/S14 do najbliższego wydania. Home obsługuje wybór i dodawanie nawyków, a historia należy do Progress. Garderoba, sklep, alternatywne otoczenia, konto i rankingi pozostają Post-MVP.
 
 ## 4. Pełny kontrakt ścieżki użytkownika — wspólny dla A i B
 
@@ -145,6 +145,8 @@ Liczby aktywacji są analizą mapy, nie pomiarem czasu ani wynikiem badania uży
 **Decyzja właściciela: wariant A — APPROVED**, ponieważ jeden aktywny nawyk uzasadnia priorytet Home / Progress / Jive, a ustawienia są pomocnicze. Menu ma być widoczne i opisane na każdym z trzech korzeni, a powrót z Settings odtwarza źródło. Świadomą ceną są dodatkowa aktywacja i wyjątek stosu. **B — REJECTED FOR MVP**, zachowany jako dokumentacja alternatywy. Ryzyko odkrywalności menu należy zweryfikować w projektach i testach; nie upoważnia ono do samodzielnej zmiany zatwierdzonej architektury.
 
 ## 9. Formalna decyzja właściciela i rejestr D01–D12
+
+Poniższy rejestr zachowuje decyzje zapisane przy zatwierdzeniu wariantu A. Późniejsze ustalenia o pojemności i zakresie MVP są w [kontrakcie rozwoju](JIVANA_MVP_EXPANSION_SPEC.md).
 
 **Zatwierdzający: Marek Janczak, właściciel produktu. Data: 2026-12-10 (Europe/Warsaw).** Źródło: jawne polecenia w czacie „JIV-99 — Finalizacja decyzji projektowych” oraz „JIV-99 — Zatwierdzenie architektury nawigacji”. Decyzja dotyczy kontraktu i rekomendacji z dokumentacji PR #45, commit `b0fe328`, z zakresem doprecyzowanym poniżej. Niniejsza finalizacja zapisuje akceptację, bez rozszerzenia mechanik i bez zatwierdzenia nieprzygotowanych projektów graficznych.
 

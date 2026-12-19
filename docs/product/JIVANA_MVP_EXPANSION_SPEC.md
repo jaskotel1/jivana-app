@@ -16,12 +16,25 @@ Wynik końcowy jest dostępny po 60. aktywnym dniu i rozliczeniu ostatniego okre
 
 Home utrzymuje jawnie wskazany nawyk, ładuje jego bieżący cykl i odtwarza wybór w trakcie nawigacji. Jeśli wybór przestanie istnieć, stosuje przewidywalny fallback do innego dostępnego nawyku albo pustego stanu. Ryzyko jest per cykl. HIDDEN i RETURN są globalne. RETURN wymaga zatwierdzonego FULL_SUCCESS o udokumentowanej przyczynie zmiany widoczności. Gdy drugi kwalifikujący się cykl nadal ukrywa Jive’a, sukces pierwszego nie przywraca widoczności. [HOME_SPEC](HOME_SPEC.md) · [JIVE_CONDITION_SPEC](JIVE_CONDITION_SPEC.md).
 
+## Seria regularności
+
+Te same zaakceptowane reguły dotyczą serii danego nawyku w Progress, odznakach i rankingu JIV-93. Dla DAILY jednostką jest rozliczony dzień, dla WEEKLY_TARGET rozliczony tydzień.
+
+| Zdarzenie lub wynik | Wpływ na serię regularności |
+| --- | --- |
+| Pełny sukces (FULL_SUCCESS) | Wydłuża serię o jedną jednostkę. |
+| Neutralny Skip lub sukces warunkowy (CONDITIONAL_SUCCESS) | Zachowuje serię bez jej wydłużania. |
+| Pause | Zamraża serię na czas pauzy. |
+| Niepowodzenie (FAILURE) | Przerywa serię. |
+
+Sam Skip nie przyznaje punktów ani rzeczywistych wykonań. Przy sukcesie warunkowym do rzeczywistych wykonań zaliczają się wyłącznie zapisane wykonania. Scenariusz odbioru od zera: pełny sukces → 1, neutralny Skip → 1, sukces warunkowy → 1, Pause → 1, po wznowieniu pełny sukces → 2, niepowodzenie → 0. Seria porażek sterująca kondycją Jive’a nadal ma własne reguły JIV-78/79.
+
 ## Osiągnięcia — projekt do akceptacji JIV-120
 
 | Rodzina | Wstępny projekt i źródło |
 | --- | --- |
 | Pierwsze wykonanie i unikalne dni | Pierwsze prawdziwe wykonanie, następnie przykładowo 7, 14 i 30 unikalnych dat z co najmniej jednym wykonaniem. Daty mogą być nieciągłe. Równoległe nawyki tej samej daty liczą się raz. Pause i Skip nie tworzą wykonania. |
-| Serie regularności | Kolejne pełne sukcesy w rozliczonych wymaganych okresach tego samego nawyku. Dni DAILY i tygodnie WEEKLY_TARGET mają różne jednostki. Pauza i okres bez obowiązku nie wydłużają serii. Proponowane przerwanie serii przez porażkę, wynik warunkowy lub Skip zastępujący wymagane wykonanie. |
+| Serie regularności | Przyznawane za osiągnięcie progu [serii danego nawyku](#seria-regularności). Progi odznak wymagają akceptacji w JIV-120. |
 | Ukończone cykle | Pierwszy i kolejne cykle z finalnym rozliczeniem po 60. dniu. Przedwczesna archiwizacja zachowuje historię. Można wyróżniać osobno długoterminową wytrwałość i realizację różnych kategorii, wykorzystując trwały identyfikator kategorii i uzgodnioną liczbę pełnych sukcesów. |
 
 **Wczesna informacja zwrotna.** Pierwszy prawdziwy zapis może od razu pokazać odznakę oczekującą. Kandydat 7/14/30 może korzystać z daty jeszcze otwartej, z potwierdzeniem po jej zamknięciu. Propozycja dla JIV-120 to krótkie okno stabilizacji, np. 48 godzin po zatwierdzonym zapisie. Przed przyznaniem sprawdzić, czy data jest zamknięta i kwalifikujące się wykonanie nadal istnieje. Cofnięcie przed potwierdzeniem przelicza kandydata. Ponowny zapis może odtworzyć postęp, a trwałe przyznanie i okazanie nagrody mają po jednym kluczu idempotencji.
@@ -40,6 +53,6 @@ Wybór bezpłatnej lokalizacji i jej bezpłatnego stroju jest dostępny, jeśli 
 
 ## Funkcje społecznościowe — przyszły etap
 
-1. **Ranking długości serii [JIV-93](https://linear.app/jivana/issue/JIV-93).** Używać najdłuższej serii kolejnych potwierdzonych pełnych sukcesów tego samego nawyku w zamkniętym oknie. Porównywać kanoniczny nawyk, harmonogram, zgodny cel i okno. DAILY ma dni, WEEKLY_TARGET ma tygodnie. Neutralna pauza zatrzymuje postęp serii, a niepełny wynik wymaganej okazji ją przerywa. Wymagać minimalnego pokrycia i liczności kohorty. Percentyl może towarzyszyć długości serii.
-2. **Ranking skuteczności w ligach [JIV-94](https://linear.app/jivana/issue/JIV-94).** Osobny wynik, np. pełne sukcesy podzielone przez rozliczone okresy z obowiązkiem. Jedna zgłoszona kategoria/nawyk na osobę i sezon, reguły i zakres zamrożone po starcie, minimalna próbka i pokrycie. Okresy faktycznie bez obowiązku są poza mianownikiem. Skip zastępujący obowiązek nie jest pełnym sukcesem. Dla różnych harmonogramów porównywać zgodne kohorty lub normalizować przez percentyle tej samej miary. W obu rankingach określić częściowe okresy, remisy, wsteczne korekty i ochronę przed nadużyciami. Punkty cyklu i wielkość aktywnej listy nie są źródłem wyniku.
+1. **Ranking długości serii [JIV-93](https://linear.app/jivana/issue/JIV-93).** Używać najdłuższej [serii regularności](#seria-regularności) tego samego nawyku w zamkniętym oknie. Porównywać kanoniczny nawyk, harmonogram, zgodny cel i okno. Wymagać minimalnego pokrycia i liczności kohorty. Percentyl może towarzyszyć długości serii.
+2. **Ranking skuteczności w ligach [JIV-94](https://linear.app/jivana/issue/JIV-94).** Osobny wynik, np. pełne sukcesy podzielone przez rozliczone okresy z obowiązkiem. Jedna zgłoszona kategoria/nawyk na osobę i sezon, reguły i zakres zamrożone po starcie, minimalna próbka i pokrycie. Okresy faktycznie bez obowiązku są poza mianownikiem. Neutralny Skip i sukces warunkowy nie zwiększają licznika pełnych sukcesów. Dla różnych harmonogramów porównywać zgodne kohorty lub normalizować przez percentyle tej samej miary. W obu rankingach określić częściowe okresy, remisy, wsteczne korekty i ochronę przed nadużyciami. Punkty cyklu i wielkość aktywnej listy nie są źródłem wyniku.
 3. **Uczestnictwo i prywatność.** Dobrowolne konto i synchronizacja JIV-90 z osobnymi zgodami, agregacją lub pseudonimem, minimalizacją danych, idempotencją i usuwaniem dostępu po cofnięciu zgody. [JIV-134](https://linear.app/jivana/issue/JIV-134) obejmuje znajomych, zaproszenia i blokady. [JIV-133](https://linear.app/jivana/issue/JIV-133) obejmuje wyzwania indywidualne i grupowe z wynikiem znormalizowanym do uzgodnionego celu lub liczby uczestników. [JIV-136](https://linear.app/jivana/issue/JIV-136) pokazuje jawnie udostępniony pokój i trofea poza prywatną historią, saldem i stanem pauzy.

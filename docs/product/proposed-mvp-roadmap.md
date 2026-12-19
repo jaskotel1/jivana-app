@@ -18,7 +18,7 @@ Zależności oznaczone strzałką wskazują kierunek od warunku do zadania zale�
 ## Niezależne źródła postępu
 
 - Profil startuje z jednym miejscem i ma własny licznik zamkniętych aktywnych dat. Nawyki mają własne cykle, harmonogramy, historię, punkty i snapshoty Pause/Skip.
-- Podstawowe odznaki MVP premiują m.in. pierwsze wykonanie, rzeczywiste dni, serie i ukończone cykle. Kolekcja jest trwała. Trofea w pokojach należą do późniejszej personalizacji.
+- Podstawowe odznaki MVP premiują m.in. pierwsze wykonanie, rzeczywiste dni, serie i ukończone cykle. [Zasady serii regularności](JIVANA_MVP_EXPANSION_SPEC.md#seria-regularności) są wspólne dla odznak i rankingu serii. Kolekcja jest trwała. Trofea w pokojach należą do późniejszej personalizacji.
 - MVP wykorzystuje zaakceptowany bezpłatny pokój startowy. Coins, zakup dodatkowych pokojów i aranżacje oraz bezpłatne sesje wakacyjne wchodzą po MVP. Późniejsze rankingi są oparte na serii lub skuteczności, niezależnie od punktów cyklu.
 
 ## Zachowane decyzje i historia
