@@ -74,25 +74,36 @@ class RoomHabitCycleRepository @Inject constructor(
             )
         }
 
-    override suspend fun pause(habitId: String, onDate: LocalDate) = database.withTransaction {
-        val habit = habits.getById(habitId)?.takeIf { it.archivedAtEpochMillis == null }
-            ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
-        val cycle = cycles.getCycle(habitId)?.toDomain()
-            ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
-        if (cycle.hasPauseAlready(onDate)) return@withTransaction
-        pauseRejection(cycle, habit, onDate)?.let { throw PauseChangeRejected(it) }
-        HabitPeriodPersistence(database, pointsPolicy).refresh(habitId, onDate)
-        cycles.insertPause(HabitCyclePauseEntity(cycle.id, onDate.toEpochDay(), null))
+    override suspend fun pause(habitId: String, onDate: LocalDate, cycleId: String?) =
+        database.withTransaction {
+            val habit = habits.getById(habitId)?.takeIf { it.archivedAtEpochMillis == null }
+                ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
+            val cycle = cycleForWrite(habitId, cycleId)
+                ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
+            if (cycle.hasPauseAlready(onDate)) return@withTransaction
+            pauseRejection(cycle, habit, onDate)?.let { throw PauseChangeRejected(it) }
+            HabitPeriodPersistence(database, pointsPolicy).refresh(cycle.id, onDate)
+            cycles.insertPause(HabitCyclePauseEntity(cycle.id, onDate.toEpochDay(), null))
+        }
+
+    override suspend fun resume(
+        habitId: String,
+        pauseStart: LocalDate,
+        onDate: LocalDate,
+        cycleId: String?
+    ) = database.withTransaction {
+        val cycle = cycleForWrite(habitId, cycleId) ?: return@withTransaction
+        val open = cycle.pauses.any { it.startDate == pauseStart && it.resumeDate == null }
+        if (!open) return@withTransaction
+        resumeRejection(cycle, pauseStart, onDate)?.let { throw PauseChangeRejected(it) }
+        cycles.closePause(cycle.id, pauseStart.toEpochDay(), onDate.toEpochDay())
     }
 
-    override suspend fun resume(habitId: String, pauseStart: LocalDate, onDate: LocalDate) =
-        database.withTransaction {
-            val cycle = cycles.getCycle(habitId)?.toDomain() ?: return@withTransaction
-            val open = cycle.pauses.any { it.startDate == pauseStart && it.resumeDate == null }
-            if (!open) return@withTransaction
-            resumeRejection(cycle, pauseStart, onDate)?.let { throw PauseChangeRejected(it) }
-            cycles.closePause(cycle.id, pauseStart.toEpochDay(), onDate.toEpochDay())
-        }
+    private suspend fun cycleForWrite(habitId: String, cycleId: String?): HabitCycle? {
+        if (cycleId == null) return cycles.getCycle(habitId)?.toDomain()
+        return cycles.getById(cycleId)?.takeIf { it.cycle.habitId == habitId }?.toDomain()
+            ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
+    }
 
     private suspend fun pauseRejection(
         cycle: HabitCycle,

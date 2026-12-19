@@ -26,14 +26,9 @@ class RoomFailureRecoveryRepository @Inject constructor(
             "failure_effects", "failure_reconciliations"
         ).map {
             database.withTransaction {
-                val cycle = database.habitCycleDao().getById(cycleId)
-                    ?: throw CyclePointsException(CyclePointsRejection.UNKNOWN_CYCLE)
                 val now = clock.instant()
-                HabitPeriodPersistence(
-                    database,
-                    pointsPolicy,
-                    now
-                ).refresh(cycle.cycle.habitId, throughDate)
+                HabitPeriodPersistence(database, pointsPolicy, now).refresh(cycleId, throughDate)
+                    ?: throw CyclePointsException(CyclePointsRejection.UNKNOWN_CYCLE)
                 FailureRecoveryPersistence(database).synchronize(cycleId, now)
             }
         }.distinctUntilChanged()

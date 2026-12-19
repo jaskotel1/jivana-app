@@ -338,7 +338,10 @@ class HabitMigrationTest {
                 assertEquals(epochDay, cycle.cycle.startEpochDay)
                 assertEquals(epochDay + 1, cycle.pauses.single().startEpochDay)
                 assertEquals(epochDay + 3, cycle.pauses.single().resumeEpochDay)
-                assertEquals(listOf(epochDay), db.habitPeriodDao().completedDates("daily"))
+                assertEquals(
+                    listOf(epochDay),
+                    db.habitPeriodDao().completedDates("daily", Long.MIN_VALUE, Long.MAX_VALUE)
+                )
                 assertEquals(emptyList<Any>(), db.habitPeriodDao().changes("cycle"))
                 assertEquals(emptyList<Any>(), db.habitPeriodDao().periods("cycle"))
                 assertNull(db.habitPeriodDao().observedThrough("cycle"))
@@ -431,7 +434,10 @@ class HabitMigrationTest {
                 assertEquals(listOf(2, 0), db.habitPeriodDao().periods("cycle").map { it.revision })
                 assertEquals(1, db.habitPeriodDao().changes("cycle").size)
                 assertEquals(1, db.habitCycleDao().getCycle("daily")?.pauses?.size)
-                assertEquals(listOf(day), db.habitPeriodDao().completedDates("daily"))
+                assertEquals(
+                    listOf(day),
+                    db.habitPeriodDao().completedDates("daily", Long.MIN_VALUE, Long.MAX_VALUE)
+                )
                 val points = RoomCyclePointsRepository(db, clockOn(date.plusDays(4)))
                     .observe("cycle", date.plusDays(4)).first()
                 assertEquals(10L, points.balance)
@@ -525,7 +531,10 @@ class HabitMigrationTest {
                 assertEquals("saved-award", db.cyclePointsDao().history("cycle").single().id)
                 assertEquals(10L, db.cyclePointsDao().period("cycle", day)?.creditedPoints)
                 assertEquals(0L, db.cyclePointsDao().epoch("cycle")?.epoch)
-                assertEquals(listOf(day), db.habitPeriodDao().completedDates("daily"))
+                assertEquals(
+                    listOf(day),
+                    db.habitPeriodDao().completedDates("daily", Long.MIN_VALUE, Long.MAX_VALUE)
+                )
                 assertEquals(1, db.habitPeriodDao().changes("cycle").size)
                 assertEquals(1, db.habitCycleDao().getCycle("daily")?.pauses?.size)
                 assertTrue(db.failureRecoveryDao().effects("cycle").isEmpty())

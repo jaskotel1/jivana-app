@@ -16,6 +16,7 @@ import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitWeekOutcome
 import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
 import com.uniccomj.jivana.domain.repository.HabitOperationException
+import com.uniccomj.jivana.domain.repository.HabitPauseRejection
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import com.uniccomj.jivana.domain.usecase.SetHabitCompletionUseCase
@@ -567,6 +568,47 @@ class DatedHabitCompletionTest {
         current.setCompletion(habit.id, wednesday, true)
         assertEquals(committed, completionTables(database))
         assertEquals(1, reactions)
+    }
+
+    @Test
+    fun explicitCycleRejectsStaleOrForeignActionsWithoutChangingTheReplacement() = runTest {
+        val first = CompletionStore(database, clockOn(monday))
+        val old = first.create(HabitSchedule.Daily, monday)
+        val oldCycleId = first.cycle(old.id).id
+        first.setCompletion(old.id, monday, true, cycleId = oldCycleId)
+
+        val tuesday = monday.plusDays(1)
+        val next = CompletionStore(database, clockOn(tuesday))
+        next.habits.archive(old.id, tuesday.atStartOfDay(ZoneOffset.UTC))
+        val current = next.create(HabitSchedule.Daily, tuesday)
+        val currentCycleId = next.cycle(current.id).id
+        next.cycles.pause(current.id, tuesday, cycleId = currentCycleId)
+        val before = completionTables(database)
+
+        assertRejected(HabitCompletionRejection.NOT_FOUND) {
+            next.setCompletion(current.id, tuesday, true, cycleId = oldCycleId)
+        }
+        assertRejected(HabitCompletionRejection.NOT_FOUND) {
+            next.setCompletion(current.id, tuesday, true, cycleId = current.id)
+        }
+        assertRejected(HabitCompletionRejection.ARCHIVED) {
+            next.setCompletion(old.id, monday, false, cycleId = oldCycleId)
+        }
+        val pauseError = runCatching {
+            next.cycles.pause(current.id, tuesday, cycleId = oldCycleId)
+        }.exceptionOrNull() as? HabitOperationException.PauseChangeRejected
+        val resumeError = runCatching {
+            next.cycles.resume(current.id, tuesday, tuesday, cycleId = oldCycleId)
+        }.exceptionOrNull() as? HabitOperationException.PauseChangeRejected
+        assertEquals(HabitPauseRejection.INACTIVE_CYCLE, pauseError?.reason)
+        assertEquals(HabitPauseRejection.INACTIVE_CYCLE, resumeError?.reason)
+        assertEquals(before, completionTables(database))
+        assertEquals(HabitCycleStatus.PAUSED, next.cycle(current.id).progressOn(tuesday).status)
+
+        next.cycles.resume(current.id, tuesday, tuesday, cycleId = currentCycleId)
+        next.setCompletion(current.id, tuesday, true, cycleId = currentCycleId)
+        assertEquals(listOf(monday), next.completedDates(old.id, monday, tuesday))
+        assertEquals(listOf(tuesday), next.completedDates(current.id, monday, tuesday))
     }
 
     private fun clockOn(date: LocalDate): Clock =

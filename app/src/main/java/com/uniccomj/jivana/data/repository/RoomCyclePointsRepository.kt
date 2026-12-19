@@ -58,10 +58,9 @@ class RoomCyclePointsRepository @Inject constructor(
         }
 
     private suspend fun refresh(cycleId: String, throughDate: LocalDate) {
-        val cycle = database.habitCycleDao().getById(cycleId)
-            ?: throw CyclePointsException(CyclePointsRejection.UNKNOWN_CYCLE)
         HabitPeriodPersistence(database, policy, clock.instant())
-            .refresh(cycle.cycle.habitId, throughDate)
+            .refresh(cycleId, throughDate)
+            ?: throw CyclePointsException(CyclePointsRejection.UNKNOWN_CYCLE)
     }
 
     private suspend fun snapshot(cycleId: String): CyclePointsSnapshot {

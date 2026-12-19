@@ -25,12 +25,18 @@ interface HabitHistoryRepository {
     /** Sets the desired state for a local date. Repeating the same state is safe. */
     suspend fun setHabitCompleted(habitId: String, date: LocalDate, completed: Boolean)
 
-    /** Sets completion and materializes any missing eligible day-based plans in the same write. */
+    /** Sets completion and materializes missing eligible plans. A supplied cycle must own the write. */
     suspend fun setHabitCompletedWithSchedule(
         habitId: String,
         date: LocalDate,
-        completed: Boolean
-    ) = setHabitCompleted(habitId, date, completed)
+        completed: Boolean,
+        cycleId: String? = null
+    ) {
+        if (cycleId != null) {
+            throw HabitOperationException.CompletionRejected(HabitCompletionRejection.NOT_FOUND)
+        }
+        setHabitCompleted(habitId, date, completed)
+    }
 
     suspend fun recordDailyCheckIn(date: LocalDate)
 }

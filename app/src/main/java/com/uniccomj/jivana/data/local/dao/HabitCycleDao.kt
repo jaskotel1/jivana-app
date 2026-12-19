@@ -52,6 +52,6 @@ interface HabitCycleDao {
     @Query("SELECT * FROM habit_cycles WHERE habitId = :habitId")
     fun observeCycle(habitId: String): Flow<HabitCycleWithPauses?>
 
-    @Query("UPDATE habit_cycles SET archivedEpochDay = :epochDay WHERE habitId = :habitId")
-    suspend fun archive(habitId: String, epochDay: Long)
+    @Query("UPDATE habit_cycles SET archivedEpochDay = :epochDay WHERE id = :cycleId")
+    suspend fun archive(cycleId: String, epochDay: Long)
 }

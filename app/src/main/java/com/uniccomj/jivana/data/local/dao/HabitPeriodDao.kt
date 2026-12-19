@@ -36,7 +36,15 @@ interface HabitPeriodDao {
     suspend fun recordObservation(observation: HabitCycleObservationEntity)
 
     @Query(
-        "SELECT dateEpochDay FROM habit_completions WHERE habitId = :habitId ORDER BY dateEpochDay"
+        """
+        SELECT dateEpochDay FROM habit_completions
+        WHERE habitId = :habitId AND dateEpochDay BETWEEN :fromEpochDay AND :throughEpochDay
+        ORDER BY dateEpochDay
+        """
     )
-    suspend fun completedDates(habitId: String): List<Long>
+    suspend fun completedDates(
+        habitId: String,
+        fromEpochDay: Long,
+        throughEpochDay: Long
+    ): List<Long>
 }

@@ -5,6 +5,7 @@ import com.uniccomj.jivana.data.local.entity.HabitCycleObservationEntity
 import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.data.mapper.toEntity
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
+import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitSkipState
@@ -24,12 +25,12 @@ internal class HabitPeriodPersistence(
     private val dao get() = database.habitPeriodDao()
 
     suspend fun refresh(
-        habitId: String,
+        cycleId: String,
         onDate: LocalDate,
         correctedDate: LocalDate? = null
     ): HabitSkipState? {
-        val cycle = database.habitCycleDao().getCycle(habitId)?.toDomain() ?: return null
-        val habit = checkNotNull(database.habitDao().getById(habitId)).toDomain()
+        val cycle = database.habitCycleDao().getById(cycleId)?.toDomain() ?: return null
+        val habit = checkNotNull(database.habitDao().getById(cycle.habitId)).toDomain()
         val observed = dao.observedThrough(cycle.id)
         val through = maxOf(onDate.toEpochDay(), observed ?: Long.MIN_VALUE)
         val throughDate = LocalDate.ofEpochDay(through)
@@ -38,11 +39,10 @@ internal class HabitPeriodPersistence(
         }
         val history = dao.changes(cycle.id).map { it.toDomain() }
         val active = history.activeSkipChanges().map { it.skip }
-        val completions = dao.completedDates(habitId).map(LocalDate::ofEpochDay)
         val projection = SettleHabitPeriodsUseCase()(
             cycle,
             habit.schedule,
-            completions,
+            completedDatesWithin(cycle, throughDate),
             active,
             throughDate
         )
@@ -84,6 +84,18 @@ internal class HabitPeriodPersistence(
             canAdd = localStatus == HabitCycleStatus.ACTIVE &&
                 observedStatus == HabitCycleStatus.ACTIVE
         )
+    }
+
+    private suspend fun completedDatesWithin(
+        cycle: HabitCycle,
+        throughDate: LocalDate
+    ): List<LocalDate> {
+        val lastActiveDate = cycle.calendar.activeDates.lastOrNull() ?: return emptyList()
+        return dao.completedDates(
+            cycle.habitId,
+            cycle.startDate.toEpochDay(),
+            minOf(throughDate, lastActiveDate).toEpochDay()
+        ).map(LocalDate::ofEpochDay)
     }
 }
 

@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -215,6 +216,42 @@ class CyclePointsRepositoryTest {
     }
 
     @Test
+    fun archivedCycleReadsAndResetDoNotSettleAReplacementWithOverduePeriods() = runTest {
+        withDatabase { db ->
+            val first = Store(db, monday)
+            val old = first.create(HabitSchedule.Daily)
+            val oldCycleId = first.cycleId(old.id)
+            first.complete(old.id, monday, true, cycleId = oldCycleId)
+
+            val tuesday = Store(db, monday.plusDays(1))
+            tuesday.habits.archive(old.id, tuesday.today.atStartOfDay(ZoneOffset.UTC))
+            val current = tuesday.create(HabitSchedule.Daily, tuesday.today)
+            val currentCycleId = tuesday.cycleId(current.id)
+            val later = Store(db, monday.plusWeeks(1))
+
+            assertEquals(10L, later.points(oldCycleId).balance)
+            later.failures.observe(oldCycleId, later.today).first()
+            later.ledger.reset(oldCycleId, "archived-cycle-reset", later.today)
+            val oldPoints = later.points(oldCycleId)
+            assertEquals(0L, oldPoints.balance)
+            assertEquals(1, oldPoints.history.count { it.operation == CyclePointsOperation.RESET })
+
+            // A public read of the replacement would itself settle it and hide this regression.
+            assertNull(db.habitPeriodDao().observedThrough(currentCycleId))
+            assertTrue(db.habitPeriodDao().periods(currentCycleId).isEmpty())
+            assertNull(db.cyclePointsDao().epoch(currentCycleId))
+            assertTrue(db.cyclePointsDao().history(currentCycleId).isEmpty())
+            assertTrue(db.failureRecoveryDao().effects(currentCycleId).isEmpty())
+            assertTrue(db.failureRecoveryDao().reconciliations(currentCycleId).isEmpty())
+
+            later.failures.observe(currentCycleId, later.today).first()
+            assertTrue(db.habitPeriodDao().periods(currentCycleId).isNotEmpty())
+            assertTrue(db.failureRecoveryDao().effects(currentCycleId).isNotEmpty())
+            assertEquals(oldPoints, later.points(oldCycleId))
+        }
+    }
+
+    @Test
     fun balanceRatesAndResetHistorySurviveReopenAndConcurrentSynchronization() = runTest {
         val name = "cycle-points-${UUID.randomUUID()}.db"
         try {
@@ -324,6 +361,7 @@ class CyclePointsRepositoryTest {
             RoomHabitCycleRepository(db, HabitCyclePolicyDefaults.newCycle, pointsPolicy = policy)
         val skips = RoomHabitSkipRepository(db, pointsPolicy = policy)
         val ledger = RoomCyclePointsRepository(db, clock, policy)
+        val failures = RoomFailureRecoveryRepository(db, clock, policy)
         val complete =
             SetHabitCompletionUseCase(history)
 
