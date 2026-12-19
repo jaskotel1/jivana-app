@@ -1,14 +1,12 @@
 # Risk-based testing for Jivana MVP
 
-Policy approved by the owner in chat on 2026-12-14. This is the default verification
-policy for future work; story acceptance criteria and explicit owner instructions
-still take precedence. It changes test selection and timing, not assertions or
-product behavior. Historical audit and verification reports remain historical evidence.
-Their broad test runs are not mandatory templates for every subsequent change.
+During development before MVP release, use `devDebug` for JVM, instrumentation,
+Room migration and full regression testing. Select checks and checkpoints by risk.
+Keep the PROD variant, its configuration and all existing tests. Story acceptance
+criteria and explicit owner instructions still take precedence. Prior audit and
+verification reports document the runs for their recorded commits and configurations.
 
 ## Current tooling and coverage
-
-Reviewed at develop `67b95a4`:
 
 - [AGENTS.md](../../AGENTS.md) requires relevant checks and a focused PR to develop.
 - [Root Gradle configuration](../../build.gradle.kts): `qualityCheck` runs ktlint,
@@ -19,9 +17,9 @@ Reviewed at develop `67b95a4`:
   Room schemas are packaged as test assets.
 - [Android CI](../../.github/workflows/android-ci.yml): pushes to develop/master and
   PRs targeting them run `qualityCheck`, DEV/PROD debug unit tests and both debug
-  APK builds on JDK 17. There is no emulator job. Installing SDK Platform 37.0
-  does not execute API 37 tests. No workflow, dependency or Gradle setting is changed
-  by this policy.
+  APK builds on JDK 17. The workflow currently runs broader checks than this policy's
+  local development baseline. There is no emulator job. Installing SDK Platform 37.0
+  is a compilation requirement. See the [CI proposal](#proposed-ci-alignment).
 - Shared tests live in `app/src/test` and `app/src/androidTest`; flavor-only
   instrumentation lives in `app/src/androidTestDev` and `app/src/androidTestProd`.
 - Existing reports such as [habit creation](create-habit.md),
@@ -30,10 +28,6 @@ Reviewed at develop `67b95a4`:
   [the API 35 exception](../product/system-navigation-api35.md) identify useful
   regression cases. They are evidence for their recorded commits/configurations,
   not results for a new PR.
-
-No CI change is necessary to adopt this policy. Any later proposal to alter CI
-must first explain the problem, expected coverage, cost and retained gates to the owner.
-Do not disable a test or check to obtain green CI.
 
 ## Select tests from the change, not the whole backlog
 
@@ -45,13 +39,24 @@ can still be high risk. The matrix is guidance, not a way to waive an acceptance
 
 | Change and main risk | During development on API 35 unless noted | Additional verification when relevant |
 | --- | --- | --- |
-| Documentation only | Check content, local links, commands and diff scope | Pre-PR gate below; no emulator run unless executable behavior/configuration also changes |
+| Documentation only | Check content, local links, commands and diff scope | Run executable checks when the change affects them or acceptance criteria require them |
 | Isolated pure Kotlin logic | Related unit classes and immediate callers; boundary, error and duplicate-operation cases | Affected user journey if user-visible behavior changes; domain-only changes do not automatically require four Android versions |
 | Local UI or resource change | Focused Compose tests and real changed screen in PL/EN | 320 dp + 200% for target screens, significant layout changes or a concrete accessibility risk; temporary screens follow the baseline below |
 | Shared UI / Design System | Affected component tests plus representative consumers | Actual renders, touch/focus/contrast checks; platform versions only when platform behavior is implicated |
-| Domain, Room, migration or write flow | Related domain/ViewModel tests, transactions/migrations, real write/retry/restart path | DEV/PROD coverage as affected; platform/SQLite or Room upgrades trigger compatibility selection; major changes trigger the full merge checkpoint |
+| Domain, Room, migration or write flow | Related domain/ViewModel tests, transactions/migrations and real write/retry/restart paths in DEV | Select platform checks for SQLite or Room upgrades and use the full DEV checkpoint for major changes |
 | Navigation shell, lifecycle or process state | Routes, Back/Up/retap, draft, source return, rotation and real process restoration as separate cases | Targeted platform versions; Predictive Back where supported; canceled gestures, invalid-context fallback and offline/restart behavior |
-| SDK/build/dependency, permission, notification, system-bar or platform-render change | Focused tests for the affected integration, including errors and denied permissions | Targeted multi-version tests and appropriate flavor/release builds; include versions with known exceptions |
+| SDK/build/dependency, permission, notification, system-bar or platform-render change | Focused tests for the affected integration, including errors and denied permissions | Select affected platform versions, including known exceptions, and check PROD or release packaging when the change puts them at risk |
+
+### When to check PROD during development
+
+Run targeted PROD verification when a change affects its configuration or creates a
+specific risk of different behavior between variants. Examples include PROD source sets,
+application ID or manifest, Firebase configuration, Gradle flavor wiring, release packaging
+or navigation paths that differ between flavors. Record the risk and choose the smallest
+check that covers it. This can be a PROD build, lint for the affected variant, a focused
+test or a smoke check of the actual artifact. Run a release build early when the risk
+specifically affects release packaging or an acceptance criterion requires it.
+Report shared checks omitted in PROD as NOT RUN with the reason.
 
 ## Verification stages
 
@@ -79,13 +84,10 @@ to log output, batching and status checks.
 For executable changes, run once on the final coherent change, then rerun only what
 a later correction affects:
 
-1. `qualityCheck`.
-2. DEV and PROD debug unit tests.
-3. Appropriate APK builds: normally DEV debug and PROD debug. Add release builds when
-   release configuration, packaging, shrinking, dependencies or story requirements need
-   them. Do not build all four variants after every small edit.
-4. Focused instrumentation selected from the risk assessment. For documentation-only
-   changes, no device tests are required: document why they are not relevant.
+1. ktlint, detekt and DEV debug lint. Use aggregate `qualityCheck` at the release gate.
+2. DEV debug JVM tests.
+3. DEV debug APK build. Add targeted PROD or release checks when justified above.
+4. Risk-selected DEV instrumentation, including Room migrations when affected.
 5. Required visual/accessibility evidence according to the MVP baseline below.
    Include PL/EN at 320 dp / 200% for target screens, significant layout changes
    or a concrete accessibility risk, and any configurations required by the story.
@@ -98,7 +100,7 @@ If a filter selects zero tests, it provides no passing evidence.
 
 ### Before merging a major feature or at an integration checkpoint
 
-Run full DEV and PROD debug instrumentation on API 35 once after the feature is
+Run full DEV debug instrumentation on API 35 once after the feature is
 integrated and stable. Examples are the navigation shell, a shared persistence/cycle
 change, or completion of the end-to-end first-habit/daily-action/history journey.
 Document the checkpoint in the PR; do not imply that a checkpoint has happened merely
@@ -117,12 +119,13 @@ Done without the applicable authorization.
 
 ### Before MVP and every subsequent production release
 
-Run the full compatibility matrix for the release candidate: full DEV/PROD instrumentation
-and relevant acceptance journeys across supported release test versions (currently
-API 26, 35, 36 and 37), plus any newly supported/affected platform. Include migrations,
-upgrade/restart/offline, PL/EN, small screens/large text, accessibility, actual system bars
-and the relevant permissions/notifications. Check the production/release artifact,
-not only a DEV fixture. A missing image/device or service is BLOCKED/NOT RUN, never PASS.
+Run full DEV and PROD JVM and instrumentation regression, including Room migrations,
+and build both release variants for the release candidate. Complete the compatibility
+matrix across API 26, 35, 36 and 37 and any newly supported or affected platforms.
+Include relevant acceptance journeys, upgrade/restart/offline, PL/EN, small screens and
+large text, accessibility, actual system bars and relevant permissions/notifications.
+Verify the production release artifact. Mark omitted tests NOT RUN with the reason
+and report any blocker that keeps the release gate open.
 
 Release accessibility checks must include any required real service audit; semantics
 tests alone are not a TalkBack audit. A waiver granted for one story/run is not a global
@@ -188,7 +191,7 @@ an automatic full-suite run on every API after every edit.
 
 For example, JIV-130 still requires its already agreed navigation/lifecycle and platform
 checks. This policy does not cancel those requirements; it groups their targeted checks
-and reserves the full instrumentation suite for the stable major-feature merge gate.
+and reserves full DEV instrumentation for the stable major-feature merge gate.
 
 ## Commands and reproducible evidence
 
@@ -205,22 +208,36 @@ Focused examples using existing classes:
 ```shell
 ./gradlew :app:testDevDebugUnitTest --tests "com.uniccomj.jivana.presentation.habitcreate.CreateHabitViewModelTest"
 ./gradlew :app:connectedDevDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.uniccomj.jivana.presentation.habitcreate.CreateHabitNavigationTest"
+```
+
+Targeted PROD check when navigation changes could expose a DEV-only destination:
+
+```shell
 ./gradlew :app:connectedProdDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.uniccomj.jivana.presentation.navigation.ProdNavigationTest"
 ```
 
 Pre-PR baseline (device checks selected separately):
 
 ```shell
-./gradlew qualityCheck :app:testDevDebugUnitTest :app:testProdDebugUnitTest :app:assembleDevDebug :app:assembleProdDebug
+./gradlew :app:ktlintCheck :app:detekt :app:lintDevDebug :app:testDevDebugUnitTest :app:assembleDevDebug
 ```
 
 Full major-feature checkpoint on the selected API 35 emulator:
 
 ```shell
+./gradlew :app:connectedDevDebugAndroidTest
+```
+
+Release candidate regression and release builds (run device checks with the intended
+emulator and complete the compatibility matrix above):
+
+```shell
+./gradlew qualityCheck :app:testDevDebugUnitTest :app:testProdDebugUnitTest
+./gradlew :app:assembleDevRelease :app:assembleProdRelease
 ./gradlew :app:connectedDevDebugAndroidTest :app:connectedProdDebugAndroidTest
 ```
 
-Do not apply a class/method filter to that full run. After an interrupted or failed run,
+Do not apply a class/method filter to a full run. After an interrupted or failed run,
 verify its exit status and test report; a successful APK installation is not a test PASS.
 Use clean, isolated emulator test data and preserve device settings after visual tests.
 Activity recreation, background process death and force-stop/cold-start are different
@@ -232,7 +249,7 @@ scenarios and must be named accurately in evidence.
 | --- | --- |
 | Risk and scope | Changed behavior, affected consumers and rationale for the selected tests |
 | Executed | Commands/classes, tested commit, flavor/build, actual API/device, locale/font/window as relevant, executed count and result |
-| Omitted | NOT RUN/BLOCKED areas, specific reason, whether an acceptance/release gate remains open |
+| Omitted | NOT RUN for each omitted suite or material scenario, with the specific reason and any open acceptance/release gate |
 | Regression risk | Remaining failure modes and confidence limits; do not call a platform case verified from flags or semantics alone |
 | Before release | Additional compatibility, end-to-end, visual/accessibility or production-artifact checks still recommended/required |
 
@@ -241,3 +258,28 @@ explicitly. Never silently omit a failed attempt, transfer results between Andro
 versions, or claim a full suite from a filtered command. Historical counts and screenshots
 remain linked to their original run. If a required criterion cannot be checked, keep it
 open and explain the blocker rather than treating risk-based selection as a waiver.
+
+## Proposed CI alignment
+
+The [current Android CI workflow](../../.github/workflows/android-ci.yml) runs the shared
+JVM suite in DEV and PROD and builds both debug APKs on every eligible PR and push.
+The PROD build verifies a distinct package and configuration, whose routine coverage can
+move to targeted checks and the release gate.
+
+1. Keep the existing PR/push triggers, concurrency and required job identity. Use
+   DEV JVM tests and the DEV debug APK as the routine test and build steps. Run
+   ktlint and detekt once and use explicit DEV debug lint in the routine job
+   (`:app:ktlintCheck :app:detekt :app:lintDevDebug`). The current aggregate lint
+   in `qualityCheck` is broader. Keep that Gradle task available for broad checks.
+2. For changes with a documented PROD risk, run only the relevant PROD build, lint or
+   tests and attach the results to the PR. Before release, retain aggregate quality
+   checks, both release builds, full DEV/PROD regression and the compatibility matrix.
+   Device verification remains a separate gate.
+3. Keep post-merge CI on pushes to `develop` and `master` to verify the integrated
+   revision. Before adopting this proposal, compare comparable CI runs for
+   task coverage and duration. Verify that branch protection still recognizes the job
+   and that a change with PROD risk can be checked and reported.
+
+Expected savings come from one fewer routine JVM run and debug APK build and tighter
+lint scope. Retained checks cover shared behavior in DEV and variant differences when
+they are relevant. The workflow change is proposed here for review.

@@ -35,9 +35,8 @@ is the default choice for day-to-day development.
 ## Common commands
 
 ```shell
-./gradlew qualityCheck
+./gradlew :app:ktlintCheck :app:detekt :app:lintDevDebug
 ./gradlew testDevDebugUnitTest
-./gradlew testProdDebugUnitTest
 ./gradlew assembleDevDebug
 ```
 
@@ -48,8 +47,8 @@ See the root [README](../../README.md) for CI and branch workflow information.
 Shared Compose UI tests are located in `app/src/androidTest`; DEV Playground
 tests use `app/src/androidTestDev`, and PROD navigation tests use
 `app/src/androidTestProd`. They use JUnit 4 with AndroidX Test and require a
-connected Android device or running emulator. Canvas engine unit tests are
-shared in `app/src/test` and run for both flavors.
+connected Android device or running emulator. Canvas engine unit tests are shared
+in `app/src/test` and use DEV by default during MVP development.
 
 Run only the relevant classes during implementation, normally on API 35. For example:
 
@@ -57,17 +56,18 @@ Run only the relevant classes during implementation, normally on API 35. For exa
 ./gradlew :app:connectedDevDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.uniccomj.jivana.presentation.habitcreate.CreateHabitNavigationTest"
 ```
 
-The full-suite commands below are for major-feature merge gates, agreed integration
-checkpoints and release verification; they are not a per-edit checklist. Select the
-intended emulator with `ANDROID_SERIAL` and verify the actual device/API in the report.
-Do not run tests against an unrelated connected physical device.
-
-Run full DEV/PROD debug instrumentation with:
+For major-feature merge gates and agreed integration checkpoints, run full DEV
+debug instrumentation. Select the intended emulator with `ANDROID_SERIAL` and verify
+the actual device/API in the report.
 
 ```shell
 ./gradlew connectedDevDebugAndroidTest
-./gradlew connectedProdDebugAndroidTest
 ```
+
+Run targeted PROD checks only for a change to PROD configuration or a documented
+risk of variant differences. Full DEV and PROD regression, both release builds and
+the compatibility matrix belong to the [release gate](testing-strategy.md#before-mvp-and-every-subsequent-production-release).
+Report omitted suites as NOT RUN with the reason.
 
 ## Languages
 

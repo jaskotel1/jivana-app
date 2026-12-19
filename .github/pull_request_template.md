@@ -17,7 +17,8 @@
 | --- | --- | --- | --- |
 | | | | |
 
-- Areas NOT RUN / BLOCKED and specific reasons:
+- Tests NOT RUN and reasons, including omitted PROD coverage:
+- Blockers for required checks:
 - Acceptance or major-feature merge gates still open:
 - Residual regression risk:
 - Additional verification required or recommended before release:

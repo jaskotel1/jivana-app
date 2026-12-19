@@ -115,22 +115,19 @@ w katalogu zewnętrznym aplikacji na emulatorze.
 Raport migracji, wyniki i checklistę opisuje [jive-cleanup.md](jive-cleanup.md).
 
 Dobór testów i częstotliwość uruchamiania określa
-[strategia Risk-Based Testing](testing-strategy.md). Domyślny emulator to API 35;
-w trakcie zmian uruchamiaj testy dotyczące zmienianego zachowania. Poniższe polecenia
-pełnych zestawów służą punktom kontrolnym i nie są checklistą po każdej poprawce.
-
-Polecenia:
+[strategia Risk-Based Testing](testing-strategy.md). Domyślny wariant to `devDebug`
+na API 35. Dobierz testy JVM i instrumentacyjne do zmiany. Pełną instrumentację DEV
+uruchom przy scalaniu dużej funkcji lub na uzgodnionym punkcie kontrolnym.
 
 ```powershell
-.\gradlew.bat :app:testDevDebugUnitTest :app:testProdDebugUnitTest
-.\gradlew.bat :app:assembleDevDebug :app:assembleProdDebug
-.\gradlew.bat :app:assembleDevDebugAndroidTest :app:assembleProdDebugAndroidTest
-.\gradlew.bat qualityCheck
-.\gradlew.bat :app:detektDevDebug :app:detektProdDebug --continue
-# Na wybranym emulatorze/urządzeniu:
+.\gradlew.bat :app:testDevDebugUnitTest :app:assembleDevDebug
+# Pełna instrumentacja na wybranym emulatorze
 .\gradlew.bat :app:connectedDevDebugAndroidTest
-.\gradlew.bat :app:connectedProdDebugAndroidTest
 ```
+
+Jeśli zmiana może odsłonić trasę Playground w PROD, uruchom ukierunkowany
+`ProdNavigationTest` zgodnie z przykładem w strategii. Pełną regresję PROD wykonaj
+przed wydaniem. Pominięte kontrole oznacz jako NOT RUN i podaj przyczynę.
 
 ## Ograniczenia
 

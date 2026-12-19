@@ -47,8 +47,8 @@ Do not regenerate an unchanged screenshot set solely to attach a newer timestamp
 
 Summaries should state the result, changes, evidence, remaining risks and next action.
 Link the story or contract instead of repeating its full requirements. Report tests,
-omissions and reasons according to Risk-Based Testing. An unexecuted check remains
-NOT RUN or BLOCKED.
+omissions and reasons according to Risk-Based Testing. Mark omitted tests NOT RUN
+with the reason and record any blocker that prevents a required check.
 
 For documentation-only changes, validate the edited content, local links, examples and
 diff scope, and use git diff --check. JVM tests, APK builds, emulator runs and full

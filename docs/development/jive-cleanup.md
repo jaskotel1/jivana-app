@@ -190,13 +190,18 @@ Nie przeprowadzono pomiaru gwarantującego 60 Hz na fizycznych urządzeniach.
 
 ## Checklista manualna
 
-- Uruchomić DEV i PROD; potwierdzić wyśrodkowanego Jive Canvas na Home,
+W trakcie rozwoju używaj domyślnie `devDebug`. Kontrole PROD dobieraj według
+ryzyka różnic, a przed wydaniem wykonaj je w ramach odbioru obu wariantów. Wyniki
+wcześniejszej migracji dokumentują jej przebieg. [Strategia testowania](testing-strategy.md).
+
+- Uruchomić DEV i potwierdzić wyśrodkowanego Jive Canvas na Home,
   strój Default, oddech i mruganie oraz brak przycięcia postaci.
 - Sprawdzić Home na małym ekranie, po obrocie i przy większej skali tekstu.
 - Przenieść aplikację do tła i wznowić; sprawdzić zatrzymywanie i płynny powrót.
 - W DEV otworzyć Playground, sprawdzić wszystkie cztery animacje i trzy stroje,
   zmieniać ubranie podczas chodu i sprawdzić automatyczny powrót Happy do Idle.
 - Wrócić z Playground przyciskiem i systemowym gestem Wstecz.
-- Potwierdzić brak wejścia do Playground w PROD.
+- W PROD potwierdzić brak wejścia do Playground, jeśli zmiana wpływa na jego
+  rejestrację, widoczność lub konfigurację wariantu, oraz przed wydaniem.
 - Sprawdzić zachowanie po zmianach nawyków: dane i kondycja nadal się obliczają,
   a wygląd Home pozostaje świadomie Idle / Default.
