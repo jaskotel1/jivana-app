@@ -15,8 +15,13 @@ interface HabitCycleRepository {
     suspend fun startFirstCycle(habitId: String, onDate: LocalDate): HabitCycle
 
     /** Starts a pause on the given current local date. Repeated starts are idempotent. */
-    suspend fun pause(habitId: String, onDate: LocalDate)
+    suspend fun pause(habitId: String, onDate: LocalDate, cycleId: String? = null)
 
     /** Closes only the interval the caller observed, keeping later intervals safe from retries. */
-    suspend fun resume(habitId: String, pauseStart: LocalDate, onDate: LocalDate)
+    suspend fun resume(
+        habitId: String,
+        pauseStart: LocalDate,
+        onDate: LocalDate,
+        cycleId: String? = null
+    )
 }

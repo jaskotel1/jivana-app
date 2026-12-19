@@ -33,7 +33,9 @@ class RoomHabitSkipRepository @Inject constructor(
             "habit_cycle_observations"
         ).map {
             database.withTransaction {
-                HabitPeriodPersistence(database, pointsPolicy).refresh(habitId, onDate)
+                val cycleId = database.habitCycleDao().getCycle(habitId)?.cycle?.id
+                    ?: return@withTransaction null
+                HabitPeriodPersistence(database, pointsPolicy).refresh(cycleId, onDate)
             }
         }.distinctUntilChanged()
 
@@ -45,17 +47,16 @@ class RoomHabitSkipRepository @Inject constructor(
     ) = database.withTransaction {
         require(requestId.isNotBlank())
         if (isRepeatedRequest(requestId, skip, enabled)) return@withTransaction
-        val cycle = database.habitCycleDao().getById(skip.periodId.cycleId)?.cycle
-            ?: throw HabitSkipException(HabitSkipRejection.INACTIVE_CYCLE)
+        val cycleId = skip.periodId.cycleId
         val persistence = HabitPeriodPersistence(database, pointsPolicy)
-        val state = persistence.refresh(cycle.habitId, onDate)
+        val state = persistence.refresh(cycleId, onDate)
             ?: throw HabitSkipException(HabitSkipRejection.INACTIVE_CYCLE)
         state.rejection(skip, enabled)?.let { throw HabitSkipException(it) }
         val currentlyEnabled = skip in state.activeSkips
         dao.insertChange(
             HabitSkipChangeEntity(
                 requestId = requestId,
-                cycleId = cycle.id,
+                cycleId = cycleId,
                 periodEpochDay = skip.periodId.startDate.toEpochDay(),
                 unit = skip.unit,
                 dateEpochDay = onDate.toEpochDay(),
@@ -64,7 +65,7 @@ class RoomHabitSkipRepository @Inject constructor(
         )
         if (currentlyEnabled != enabled) {
             persistence.refresh(
-                cycle.habitId,
+                cycleId,
                 onDate,
                 correctedDate = skip.periodId.startDate
             )

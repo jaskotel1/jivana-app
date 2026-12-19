@@ -88,7 +88,8 @@ class RoomHabitRepository @Inject constructor(
     private suspend fun archiveActive(id: String, archivedAt: ZonedDateTime) {
         val archiveEpochDay = archivedAt.toLocalDate().toEpochDay()
         dao.archive(id, archivedAt.toInstant().toEpochMilli())
-        cycles.archive(id, archiveEpochDay)
+        // Room v9 guarantees one cycle per habit; pre-cycle habits have nothing to archive here.
+        cycles.getCycle(id)?.cycle?.id?.let { cycles.archive(it, archiveEpochDay) }
         database.habitHistoryDao().deleteUncompletedSchedulesAfter(id, archiveEpochDay)
     }
 

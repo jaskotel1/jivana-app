@@ -7,11 +7,13 @@ import com.uniccomj.jivana.data.mapper.toDomain
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.DailyHabitPerformance
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitScheduleProgress
 import com.uniccomj.jivana.domain.model.JiveCycleCondition
 import com.uniccomj.jivana.domain.model.JiveScoringSnapshot
 import com.uniccomj.jivana.domain.model.completionRejection
+import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.usecase.CalculateFailureRecoveryUseCase
@@ -48,7 +50,7 @@ class RoomHabitHistoryRepository @Inject constructor(
                     val cycle = database.habitCycleDao().getCycle(habitId)?.toDomain()
                         ?: return@mapNotNull null
                     val state = HabitPeriodPersistence(database, pointsPolicy, clock.instant())
-                        .refresh(habitId, throughDate) ?: return@mapNotNull null
+                        .refresh(cycle.id, throughDate) ?: return@mapNotNull null
                     JiveCycleCondition(cycle, CalculateFailureRecoveryUseCase()(state.periods))
                 }
                 // Both the optimized boundary and its rows belong to this transaction.
@@ -112,14 +114,16 @@ class RoomHabitHistoryRepository @Inject constructor(
     override suspend fun setHabitCompletedWithSchedule(
         habitId: String,
         date: LocalDate,
-        completed: Boolean
-    ) = setCompletion(habitId, date, completed, materializeSchedule = true)
+        completed: Boolean,
+        cycleId: String?
+    ) = setCompletion(habitId, date, completed, materializeSchedule = true, cycleId = cycleId)
 
     private suspend fun setCompletion(
         habitId: String,
         date: LocalDate,
         completed: Boolean,
-        materializeSchedule: Boolean
+        materializeSchedule: Boolean,
+        cycleId: String? = null
     ) {
         require(habitId.isNotBlank()) { "Habit id cannot be blank" }
         val changed = database.withTransaction {
@@ -127,7 +131,7 @@ class RoomHabitHistoryRepository @Inject constructor(
             val today = instant.atZone(clock.zone).toLocalDate()
             val entity = database.habitDao().getById(habitId)
             val habit = entity?.toDomain()
-            val cycle = database.habitCycleDao().getCycle(habitId)?.toDomain()
+            val cycle = cycleForCompletion(habitId, cycleId)
             val observedThrough = cycle?.let {
                 database.habitPeriodDao().observedThrough(it.id)?.let(LocalDate::ofEpochDay)
             }
@@ -152,14 +156,24 @@ class RoomHabitHistoryRepository @Inject constructor(
             if (progress != null) materializeScheduleThrough(progress, date)
 
             val periods = HabitPeriodPersistence(database, pointsPolicy, instant)
-            periods.refresh(habitId, today)
+            if (cycle != null) periods.refresh(cycle.id, today)
             val completionChanged = dao.writeHabitCompletion(habitId, epochDay, completed)
-            if (completionChanged) periods.refresh(habitId, today, correctedDate = date)
+            if (completionChanged && cycle != null) {
+                periods.refresh(cycle.id, today, correctedDate = date)
+            }
             completionChanged
         }
         if (changed && completed) {
             completionEvents.notifyCompletion()
         }
+    }
+
+    private suspend fun cycleForCompletion(habitId: String, cycleId: String?): HabitCycle? {
+        val cycles = database.habitCycleDao()
+        // The habit-only path also serves legacy records that have no Room v9 cycle.
+        if (cycleId == null) return cycles.getCycle(habitId)?.toDomain()
+        return cycles.getById(cycleId)?.takeIf { it.cycle.habitId == habitId }?.toDomain()
+            ?: throw HabitOperationException.CompletionRejected(HabitCompletionRejection.NOT_FOUND)
     }
 
     private suspend fun materializeScheduleThrough(

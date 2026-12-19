@@ -21,8 +21,9 @@ class TrackHabitCycleUseCase @Inject constructor(
         cycles.startFirstCycle(habitId, LocalDate.now(clock))
     }
 
-    suspend fun pause(habitId: String) = cycles.pause(habitId, LocalDate.now(clock))
+    suspend fun pause(habitId: String, cycleId: String? = null) =
+        cycles.pause(habitId, LocalDate.now(clock), cycleId)
 
-    suspend fun resume(habitId: String, pauseStart: LocalDate) =
-        cycles.resume(habitId, pauseStart, LocalDate.now(clock))
+    suspend fun resume(habitId: String, pauseStart: LocalDate, cycleId: String? = null) =
+        cycles.resume(habitId, pauseStart, LocalDate.now(clock), cycleId)
 }
