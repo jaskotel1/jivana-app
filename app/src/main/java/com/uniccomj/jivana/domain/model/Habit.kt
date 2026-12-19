@@ -18,9 +18,15 @@ data class Habit(
 }
 
 /** Cursor for materializing the dates of a day-based schedule. */
-data class HabitScheduleProgress(val habit: Habit, val scheduledThrough: LocalDate) {
+data class HabitScheduleProgress(
+    val habit: Habit,
+    val scheduledThrough: LocalDate,
+    val cycleId: String? = null,
+    val endDate: LocalDate? = null
+) {
     internal fun nextBatchEnd(throughDate: LocalDate): LocalDate {
-        val remainingDays = throughDate.toEpochDay() - scheduledThrough.toEpochDay()
+        val remainingDays = minOf(throughDate, endDate ?: throughDate).toEpochDay() -
+            scheduledThrough.toEpochDay()
         return scheduledThrough.plusDays(remainingDays.coerceAtMost(BatchDays))
     }
 

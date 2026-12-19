@@ -25,7 +25,7 @@ class RoomCyclePointsRepository @Inject constructor(
 
     override fun observe(cycleId: String, throughDate: LocalDate): Flow<CyclePointsSnapshot> =
         database.invalidationTracker.createFlow(
-            "habits", "habit_cycles", "habit_cycle_pauses", "habit_completions",
+            "habits", "habit_cycles", "habit_cycle_pauses", "cycle_completions",
             "habit_skip_changes", "habit_periods", "habit_cycle_observations",
             "cycle_points_events", "cycle_points_epochs"
         ).map {
@@ -50,6 +50,9 @@ class RoomCyclePointsRepository @Inject constructor(
                 return@withTransaction
             }
             refresh(cycleId, throughDate)
+            if (database.habitCycleDao().finalization(cycleId) != null) {
+                throw CyclePointsException(CyclePointsRejection.FINALIZED_CYCLE)
+            }
             val boundary = checkNotNull(database.habitPeriodDao().observedThrough(cycleId))
             CyclePointsPersistence(
                 database,
@@ -59,7 +62,7 @@ class RoomCyclePointsRepository @Inject constructor(
 
     private suspend fun refresh(cycleId: String, throughDate: LocalDate) {
         HabitPeriodPersistence(database, policy, clock.instant())
-            .refresh(cycleId, throughDate)
+            .refresh(cycleId, minOf(throughDate, LocalDate.now(clock)))
             ?: throw CyclePointsException(CyclePointsRejection.UNKNOWN_CYCLE)
     }
 

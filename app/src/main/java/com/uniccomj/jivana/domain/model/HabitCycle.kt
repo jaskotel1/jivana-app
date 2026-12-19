@@ -12,14 +12,17 @@ data class HabitCycle(
     val startDate: LocalDate,
     val policy: HabitCyclePolicySnapshot,
     val archivedOn: LocalDate? = null,
-    val pauses: List<HabitCyclePause> = emptyList()
+    val pauses: List<HabitCyclePause> = emptyList(),
+    val schedule: HabitSchedule = HabitSchedule.Daily,
+    val closedThrough: LocalDate? = null
 ) {
     val calendar = HabitCycleCalendar(id, startDate, pauses, archivedOn)
 
     fun progressOn(date: LocalDate): HabitCycleProgress {
         val endDate = calendar.endDate
-        val archived = archivedOn != null && date >= archivedOn
-        val completed = endDate != null && (date > endDate || (archived && archivedOn == endDate))
+        val archived = archivedOn != null && (date >= archivedOn || closedThrough != null)
+        val completed = endDate != null &&
+            (date > endDate || (closedThrough == endDate && archivedOn == null))
         val pause = pauses.lastOrNull { date in it }
         val status = when {
             completed -> HabitCycleStatus.COMPLETED

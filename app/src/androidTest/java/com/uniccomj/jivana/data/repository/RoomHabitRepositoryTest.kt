@@ -91,7 +91,7 @@ class RoomHabitRepositoryTest {
         assertTrue(repository.getPendingSchedules(end).isEmpty())
         assertEquals(
             end.toEpochDay(),
-            database.habitDao().getById(habit.id)!!.scheduledThroughEpochDay
+            database.habitCycleDao().getLatestCycle(habit.id)!!.cycle.scheduledThroughEpochDay
         )
     }
 
@@ -271,7 +271,7 @@ class RoomHabitRepositoryTest {
         } catch (_: IOException) {
             assertEquals(
                 start.toEpochDay(),
-                database.habitDao().getById(habit.id)!!.scheduledThroughEpochDay
+                database.habitCycleDao().getLatestCycle(habit.id)!!.cycle.scheduledThroughEpochDay
             )
             assertEquals(1, history.observeDailyPerformance(end).first().size)
         }
@@ -326,7 +326,7 @@ class RoomHabitRepositoryTest {
         assertTrue(history.observeDailyPerformance(start.plusDays(20)).first().isEmpty())
         assertEquals(
             start.toEpochDay(),
-            database.habitDao().getById(habit.id)!!.scheduledThroughEpochDay
+            database.habitCycleDao().getLatestCycle(habit.id)!!.cycle.scheduledThroughEpochDay
         )
     }
 }

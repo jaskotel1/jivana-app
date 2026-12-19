@@ -183,7 +183,8 @@ class CreateHabitNavigationTest {
             JivanaMigrations.Migration5To6,
             JivanaMigrations.Migration6To7,
             JivanaMigrations.Migration7To8,
-            JivanaMigrations.Migration8To9
+            JivanaMigrations.Migration8To9,
+            JivanaMigrations.Migration9To10
         ).build()
         try {
             database.openHelper.readableDatabase.query(
@@ -203,7 +204,7 @@ class CreateHabitNavigationTest {
                 assertEquals(5, cursor.getInt(6))
                 val habitId = cursor.getString(0)
                 database.openHelper.readableDatabase.query(
-                    "SELECT COUNT(*) FROM habit_schedules WHERE habitId = ?",
+                    "SELECT COUNT(*) FROM cycle_schedules JOIN habit_cycles ON id = cycleId WHERE habitId = ?",
                     arrayOf(habitId)
                 ).use { plan ->
                     plan.moveToFirst()

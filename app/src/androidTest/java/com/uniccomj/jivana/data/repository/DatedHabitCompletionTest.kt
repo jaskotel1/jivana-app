@@ -558,8 +558,8 @@ class DatedHabitCompletionTest {
 
         List(2) { async { current.setCompletion(habit.id, wednesday, true) } }.awaitAll()
         assertEquals(listOf(wednesday), current.completedDates(habit.id, monday, wednesday))
-        val savedHabit = checkNotNull(database.habitDao().getById(habit.id))
-        assertEquals(wednesday.toEpochDay(), savedHabit.scheduledThroughEpochDay)
+        val savedCycle = checkNotNull(database.habitCycleDao().getLatestCycle(habit.id)).cycle
+        assertEquals(wednesday.toEpochDay(), savedCycle.scheduledThroughEpochDay)
         assertEquals(wednesday.toEpochDay(), database.habitPeriodDao().observedThrough(cycle.id))
         val plannedDays = current.history.observeDailyPerformance(wednesday).first().map { it.date }
         assertEquals(listOf(monday, monday.plusDays(1), wednesday), plannedDays)
@@ -617,6 +617,7 @@ class DatedHabitCompletionTest {
     // Raw reads avoid the settlement side effects of the public observers.
     private fun completionTables(db: JivanaDatabase) = listOf(
         "habits", "habit_schedules", "habit_completions", "habit_day_interactions",
+        "cycle_schedules", "cycle_completions", "cycle_finalizations",
         "habit_cycle_observations", "habit_periods", "habit_skip_changes",
         "cycle_points_events", "cycle_points_periods", "cycle_points_epochs",
         "failure_effects", "failure_reconciliations"

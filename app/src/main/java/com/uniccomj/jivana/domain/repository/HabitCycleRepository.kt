@@ -1,6 +1,7 @@
 package com.uniccomj.jivana.domain.repository
 
 import com.uniccomj.jivana.domain.model.HabitCycle
+import com.uniccomj.jivana.domain.model.HabitCycleResult
 import com.uniccomj.jivana.domain.model.HabitCycleState
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -10,6 +11,19 @@ interface HabitCycleRepository {
     fun observeCycle(habitId: String): Flow<HabitCycle?>
 
     fun observeProgress(habitId: String, onDate: LocalDate): Flow<HabitCycleState?>
+
+    fun observeHistory(habitId: String): Flow<List<HabitCycle>>
+
+    suspend fun readCycleResult(cycleId: String): HabitCycleResult?
+
+    suspend fun archiveCycle(habitId: String, cycleId: String)
+
+    suspend fun continueHabit(
+        habitId: String,
+        previousCycleId: String,
+        startDate: LocalDate,
+        requestId: String
+    ): HabitCycle
 
     /** Explicit opt-in for an existing habit. A retry returns the original cycle. */
     suspend fun startFirstCycle(habitId: String, onDate: LocalDate): HabitCycle
@@ -25,3 +39,8 @@ interface HabitCycleRepository {
         cycleId: String? = null
     )
 }
+
+enum class CycleContinuationRejection { STALE_SOURCE, NOT_FINALIZED, START_DATE, REQUEST_CONFLICT }
+
+class CycleContinuationException(val reason: CycleContinuationRejection) :
+    IllegalArgumentException(reason.name)

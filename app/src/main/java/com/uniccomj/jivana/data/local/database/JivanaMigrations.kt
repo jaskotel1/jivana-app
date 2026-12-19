@@ -4,6 +4,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object JivanaMigrations {
+    val Migration9To10: Migration = RoomV10Migration
+
     // Historical SQL defaults are pinned to schema 8 behavior.
     internal const val LegacySkipLimit = "3"
     internal const val LegacyPauseStartLimit = "2"

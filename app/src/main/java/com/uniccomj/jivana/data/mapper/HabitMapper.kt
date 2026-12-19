@@ -13,18 +13,21 @@ fun HabitEntity.toDomain(): Habit = Habit(
     id = id,
     name = name,
     description = description,
-    schedule = when (scheduleType) {
+    schedule = decodeSchedule(scheduleType, scheduledDaysMask, weeklyTarget),
+    startDate = LocalDate.ofEpochDay(startEpochDay),
+    archivedAt = archivedAtEpochMillis?.let(Instant::ofEpochMilli)
+)
+
+internal fun decodeSchedule(type: HabitScheduleType, mask: Int, weeklyTarget: Int?): HabitSchedule =
+    when (type) {
         HabitScheduleType.DAILY -> HabitSchedule.Daily
 
         HabitScheduleType.WEEKLY_TARGET -> HabitSchedule.WeeklyTarget(requireNotNull(weeklyTarget))
 
         HabitScheduleType.LEGACY_WEEKDAYS -> HabitSchedule.LegacyWeekdays(
-            DayOfWeek.entries.filter { scheduledDaysMask and (1 shl it.ordinal) != 0 }.toSet()
+            DayOfWeek.entries.filter { mask and (1 shl it.ordinal) != 0 }.toSet()
         )
-    },
-    startDate = LocalDate.ofEpochDay(startEpochDay),
-    archivedAt = archivedAtEpochMillis?.let(Instant::ofEpochMilli)
-)
+    }
 
 fun Habit.toEntity(scheduledThrough: LocalDate): HabitEntity = HabitEntity(
     id = id,

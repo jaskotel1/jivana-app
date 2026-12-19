@@ -10,6 +10,7 @@ import com.uniccomj.jivana.domain.model.HabitSkipState
 import com.uniccomj.jivana.domain.repository.HabitSkipException
 import com.uniccomj.jivana.domain.repository.HabitSkipRejection
 import com.uniccomj.jivana.domain.repository.HabitSkipRepository
+import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -18,7 +19,8 @@ import kotlinx.coroutines.flow.map
 
 class RoomHabitSkipRepository @Inject constructor(
     private val database: JivanaDatabase,
-    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
+    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy(),
+    private val clock: Clock = Clock.systemDefaultZone()
 ) : HabitSkipRepository {
     private val dao get() = database.habitPeriodDao()
 
@@ -27,15 +29,16 @@ class RoomHabitSkipRepository @Inject constructor(
             "habits",
             "habit_cycles",
             "habit_cycle_pauses",
-            "habit_completions",
+            "cycle_completions",
             "habit_skip_changes",
             "habit_periods",
             "habit_cycle_observations"
         ).map {
             database.withTransaction {
-                val cycleId = database.habitCycleDao().getCycle(habitId)?.cycle?.id
+                val cycleId = database.habitCycleDao().getLatestCycle(habitId)?.cycle?.id
                     ?: return@withTransaction null
-                HabitPeriodPersistence(database, pointsPolicy).refresh(cycleId, onDate)
+                HabitPeriodPersistence(database, pointsPolicy, clock.instant())
+                    .refresh(cycleId, minOf(onDate, LocalDate.now(clock)))
             }
         }.distinctUntilChanged()
 
@@ -47,8 +50,12 @@ class RoomHabitSkipRepository @Inject constructor(
     ) = database.withTransaction {
         require(requestId.isNotBlank())
         if (isRepeatedRequest(requestId, skip, enabled)) return@withTransaction
+        val now = clock.instant()
+        if (onDate > now.atZone(clock.zone).toLocalDate()) {
+            throw HabitSkipException(HabitSkipRejection.INELIGIBLE_PERIOD)
+        }
         val cycleId = skip.periodId.cycleId
-        val persistence = HabitPeriodPersistence(database, pointsPolicy)
+        val persistence = HabitPeriodPersistence(database, pointsPolicy, now)
         val state = persistence.refresh(cycleId, onDate)
             ?: throw HabitSkipException(HabitSkipRejection.INACTIVE_CYCLE)
         state.rejection(skip, enabled)?.let { throw HabitSkipException(it) }
