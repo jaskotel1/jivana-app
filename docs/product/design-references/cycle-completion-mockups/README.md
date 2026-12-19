@@ -1,6 +1,6 @@
 # JIV-107 — Makiety zakończenia i kontynuacji cyklu
 
-**Do osobnej akceptacji wizualnej.** Plansze pokazują cały ekran wraz z przewijaną treścią, paskiem aplikacji i obszarami systemowymi. To statyczne projekty Playful Cozy, a daty i wartości są danymi przykładowymi. [Zaakceptowane decyzje i handoff](../../CYCLE_COMPLETION_PLAN.md) · [Design System](../../jivana-design-system.md).
+**Wszystkie 24 plansze PL/EN zaakceptowane wizualnie przez właściciela produktu 2026-12-19 w czacie JIV-107.** Zatwierdzona rewizja wizualna to `8dee1e6`. [PR #62](https://github.com/jaskotel1/jivana-app/pull/62). Plansze pokazują cały ekran wraz z przewijaną treścią, paskiem aplikacji i obszarami systemowymi. To statyczne projekty Playful Cozy, a daty i wartości są danymi przykładowymi. [Zaakceptowane decyzje i handoff](../../CYCLE_COMPLETION_PLAN.md) · [Design System](../../jivana-design-system.md).
 
 | Ekran | PL | EN | Zachowanie |
 | --- | --- | --- | --- |

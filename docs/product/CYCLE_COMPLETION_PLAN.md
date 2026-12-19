@@ -1,6 +1,17 @@
 # JIV-107 — Zakończenie cyklu i następny krok
 
-**D1–D7 zaakceptowane przez właściciela w czacie JIV-107. Akceptacja wizualna w toku.** Baza `origin/develop` na `08e3f81` po scaleniu PR #61. [Pełnoekranowe makiety PL/EN](design-references/cycle-completion-mockups/README.md) są gotowe do osobnego przeglądu. [JIV-107](https://linear.app/jivana/issue/JIV-107) · [PR #61](https://github.com/jaskotel1/jivana-app/pull/61).
+**Zaakceptowane produktowo i wizualnie — 2026-12-19.** Baza `origin/develop` na `08e3f81` po scaleniu PR #61. [Pełnoekranowe makiety PL/EN](design-references/cycle-completion-mockups/README.md) zostały zaakceptowane w komplecie. [JIV-107](https://linear.app/jivana/issue/JIV-107) · [PR #61](https://github.com/jaskotel1/jivana-app/pull/61).
+
+## Akceptacja końcowa — 2026-12-19
+
+Właściciel produktu Marek Janczak zaakceptował w czacie JIV-107 końcową specyfikację D1–D7 i wszystkie 24 makiety PL/EN na rewizji wizualnej `8dee1e6`. Akceptacja obejmuje poprawki pełnego kadru, chmurki, nawigacji Home zgodnej z JIV-130, widoków historycznych i archiwizacji oraz układu 320 dp / 200%. [Zgłoszenie i zapis akceptacji](https://linear.app/jivana/issue/JIV-107) · [PR #62](https://github.com/jaskotel1/jivana-app/pull/62) · [Zatwierdzona rewizja plansz](https://github.com/jaskotel1/jivana-app/tree/8dee1e6005599c2dfc48d296dd483b8d5a6a5d86/docs/product/design-references/cycle-completion-mockups).
+
+| Kryterium akceptacji JIV-107 | Zatwierdzony kontrakt |
+| --- | --- |
+| Podsumowanie po 60. aktywnej dacie i finalnym rozliczeniu | Sekcja 1 i D1. Ostatni częściowy tydzień WEEKLY_TARGET ma próg proporcjonalny i zamyka się na końcu cyklu. |
+| Tożsamość, saldo i historia kolejnego cyklu | Sekcje 3–4 i D3–D4. Ten sam `habitId`, nowe `cycleId`, saldo zero, aktualny snapshot oraz trwały dostęp do historii. Kontrakt wymaga migracji domenowej JIV-88. |
+| Uczciwa prezentacja ukończenia i obsługa schematu | Sekcje 2, 4–5 i D2, D7. Tekst mówi o zakończeniu cyklu. Kontynuacja wymaga jawnego następstwa oraz rozłącznych cykli. |
+| Dowód wizualny i przekazanie | Sekcje 6 i 8–9. Zatwierdzone plansze PL/EN, Back, odtworzenie i handoff dostępności dla JIV-88, JIV-80 i Home Stage 2. |
 
 ## 1. Kiedy cykl jest zakończony
 
@@ -84,9 +95,9 @@ Przy obecnej bazie `progressOn` wyznacza stan zakończenia z daty, indeks cykli 
 | D6 · Powiadomienie o miejscu | Jeden wspólny komunikat według trwałego klucza profilu i grantu, odporny na ponowienie i restart. Po potwierdzeniu prezentacji pozostaje aktualna pojemność. Przy braku miejsca pokazać powód i uprawnioną drogę do zwolnienia miejsca. |
 | D7 · Ton i Jive | Docenić ukończenie etapu bez deklaracji wyrobienia nawyku. Widoczny Jive zachowuje rzeczywistą kondycję, HIDDEN pokazuje kryjówkę, a historia używa statycznej oprawy. Odznaki według osobnej decyzji JIV-120. |
 
-## 8. Pełnoekranowe makiety do osobnej akceptacji
+## 8. Zaakceptowane makiety pełnoekranowe
 
-[Pakiet do przeglądu](design-references/cycle-completion-mockups/README.md) zawiera plansze PL/EN z paskami aplikacji i Androida oraz opisem nawigacji. Wykorzystuje pełny widok pokoju Stage 1, także w wariancie HIDDEN i przy 320 dp / 200%. JIV-118 otrzyma brief ze sceną w zaakceptowanych proporcjach, wariantem kryjówki, bezpiecznym polem tekstu i przypisaniem ilustracji do plansz. Ostateczne zasoby i makiety wymagają odrębnej akceptacji.
+[Pakiet zaakceptowanych makiet](design-references/cycle-completion-mockups/README.md) zawiera plansze PL/EN z paskami aplikacji i Androida oraz opisem nawigacji. Wykorzystuje pełny widok pokoju Stage 1, także w wariancie HIDDEN i przy 320 dp / 200%. JIV-118 otrzyma brief ze sceną w zaakceptowanych proporcjach, wariantem kryjówki, bezpiecznym polem tekstu i przypisaniem ilustracji do plansz. Akceptacja obejmuje plansze JIV-107. Przyszłe eksporty ilustracji w JIV-118 mają odrębny odbiór.
 
 | Plansze | Przypadki i oczekiwana decyzja wizualna |
 | --- | --- |
@@ -96,7 +107,7 @@ Przy obecnej bazie `progressOn` wyznacza stan zakończenia z daty, indeks cykli 
 | Następny krok | Ekran startu dziś i data późniejsza, zapis w toku, potwierdzona kontynuacja z dostępnym „Dodaj”. Osobna sekwencja odwrotna: dodanie → powrót do S9 z dostępną kontynuacją. |
 | Archiwum i awaria | Potwierdzenie archiwizacji w kontekście całego ekranu, odczyt S9 w historii, konflikt ostatniego miejsca w formularzu oraz błąd finalizacji z Retry. |
 
-Plansze obejmują wersje PL/EN na standardowym ekranie oraz reprezentatywny WEEKLY_TARGET przy 320 dp i 200% tekstu. Układ szeroki, fokus, brak zależności od koloru i ochronę pasków sprawdzić w rzeczywistym renderze. Plansze i decyzje powinny dostać link do dowodu przeglądu w JIV-107. Akceptacja projektu i plansz poprzedza wdrożenie właściwych etapów. [Design System](jivana-design-system.md) · [JIV-118](https://linear.app/jivana/issue/JIV-118).
+Plansze obejmują wersje PL/EN na standardowym ekranie oraz reprezentatywny WEEKLY_TARGET przy 320 dp i 200% tekstu. Układ szeroki, fokus, brak zależności od koloru i ochronę pasków sprawdzić w rzeczywistym renderze. Akceptację projektu i plansz zapisano w JIV-107. Wdrożenie wymaga odrębnego zlecenia. [Design System](jivana-design-system.md) · [JIV-118](https://linear.app/jivana/issue/JIV-118).
 
 ## 9. Przekazanie i weryfikacja oparta na ryzyku
 
