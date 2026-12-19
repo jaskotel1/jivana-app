@@ -27,16 +27,11 @@ To apply Kotlin formatting, run:
 ## Continuous integration
 
 GitHub Actions runs Android CI for pushes to `master` or `develop` and for pull
-requests targeting those branches. The workflow runs code quality checks, debug unit tests,
-and builds both the `devDebug` and `prodDebug` variants. It does not currently run
-emulator instrumentation, screenshots, TalkBack or a compatibility matrix. SDK 37.0
-in the workflow is a compilation dependency, not an emulator test result.
-
-The local development default is `devDebug` on API 35. Use the
-[testing strategy](docs/development/testing-strategy.md) to select DEV tests and
-regressions by risk, justify targeted PROD checks and prepare for MVP release.
-The strategy also documents the
-[proposal to align Android CI](docs/development/testing-strategy.md#proposed-ci-alignment).
+requests targeting those branches. The required job runs ktlint, detekt, DEV debug
+lint, DEV JVM tests and the DEV debug APK build. The separate PROD workflow covers
+targeted checks. Use the [testing strategy](docs/development/testing-strategy.md)
+to select device tests and meet the release gate.
+[Running targeted PROD checks](docs/development/testing-strategy.md#targeted-prod-ci).
 
 The local pre-PR baseline for executable changes is:
 

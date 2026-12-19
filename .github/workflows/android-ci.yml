@@ -43,14 +43,11 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Run quality checks
-        run: ./gradlew qualityCheck --no-daemon
+      - name: Run ktlint, detekt, and DEV debug lint
+        run: ./gradlew :app:ktlintCheck :app:detekt :app:lintDevDebug --no-daemon
 
-      - name: Run debug unit tests
-        run: ./gradlew testDevDebugUnitTest testProdDebugUnitTest --no-daemon
+      - name: Run DEV debug unit tests
+        run: ./gradlew :app:testDevDebugUnitTest --no-daemon
 
       - name: Build DEV debug APK
-        run: ./gradlew assembleDevDebug --no-daemon
-
-      - name: Build PROD debug APK
-        run: ./gradlew assembleProdDebug --no-daemon
+        run: ./gradlew :app:assembleDevDebug --no-daemon
