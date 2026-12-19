@@ -12,11 +12,17 @@
 | Wyczerpany limit miejsc | [PL](06-cap-pl.png) | [EN](06-cap-en.png) | Zarządzanie prowadzi do potwierdzenia archiwizacji. Kontynuacja jest dostępna przy zajętych 5 z 5 miejsc. |
 | Data startu nowego cyklu | [PL](07-next-pl.png) | [EN](07-next-en.png) | Jawny wybór dziś lub później. Up i Anuluj wracają do podsumowania. |
 | Powrót do podsumowania po zapisie | [PL](08-next-saved-pl.png) | [EN](08-next-saved-en.png) | Potwierdzony przyszły start i nadal dostępne dodanie nawyku. |
+| Potwierdzenie archiwizacji | [PL](09-archive-pl.png) | [EN](09-archive-en.png) | Anuluj lub Back zamyka dialog. Potwierdzenie zachowuje historię i zwalnia miejsce. |
+| Historia cyklu tylko do odczytu | [PL](10-history-pl.png) | [EN](10-history-en.png) | Stary wynik i zapisana ocena pozostają widoczne. Wróć do Postępu przywraca kontekst źródła. |
+| Home z cyklem zakończonym i drugim nawykiem aktywnym | [PL](11-home-two-habits-pl.png) | [EN](11-home-two-habits-en.png) | Podsumowanie jest dostępne z wybranej zakończonej karty. Drugi nawyk można wybrać bez odraczania decyzji. |
+| WEEKLY_TARGET, 320 dp i 200% tekstu | [PL](12-compact-320dp-200-pl.png) | [EN](12-compact-320dp-200-en.png) | Pełny pokój, chmurka w kolejnym panelu dopiero po stwierdzeniu kolizji, metryki i wybór oceny w jednej kolumnie. |
 
 Poniżej pierwsza plansza, w pełnej wysokości.
 
 ![Podsumowanie DAILY z istniejącym Jive’em, 70% i niezależnymi akcjami po cyklu](01-daily-pl.png)
 
-Karty mogą rosnąć do wysokości treści. Przy 320 dp i 200% tekstu metryki przechodzą do pojedynczej kolumny, opisy i daty zawijają się, a akcje zachowują pełną wysokość dotyku. Szczegół wyników obejmuje serię niepowodzeń. Opcjonalna ocena łatwości ma własny zapis w dalszej części przewijanej treści przed sekcją działań. W ścieżce „Dodaj nawyk” używamy zatwierdzonego katalogu i formularza, po udanym zapisie wracamy do S9. Artefakty działają jako podstawa kolejnego przeglądu kompozycji tych stanów. Odczyt TalkBack, rzeczywiste paski systemowe, fokus i zachowanie dynamicznego układu wymagają weryfikacji po implementacji.
+Każda plansza wykorzystująca pokój zachowuje cały obszar sceny z zaakceptowanego [renderu Home Stage 1](../jive-room/verification/home-equipped.png), z pozycjami wszystkich dziesięciu elementów i zachowaną pozycją oraz skalą Jive’a. W standardowych planszach jedna chmurka jest wewnątrz pokoju, z ogonkiem u widocznego Jive’a i bez ogonka w HIDDEN. Przy 320 dp i 200% tekstu pełny komunikat nie mieści się bezpiecznie w strefie chmurki, więc występuje raz, bez ogonka, tuż pod sceną. Historyczny ekran używa tej samej sceny jako statycznej oprawy bez komunikatu Jive’a. [JIV-110](../../JIVE_CONDITION_SPEC.md).
 
-Źródła oprawy to kadry z już zaakceptowanych plansz [Jive widoczny](../jive-condition-mockups/07-home-completed-pl.png) i [Jive ukryty](../jive-condition-mockups/03-home-hidden-pl.png). Kadry zachowują proporcje. Tekst plansz stanowi materiał wejściowy dla lokalizacji PL/EN w JIV-80.
+Wersja z widoczną postacią zachowuje piksele zatwierdzonego renderu w całej scenie poza nakładkami interfejsu. W widokach szczegółowych pole przycisku Menu odtwarza tło z istniejącego zasobu pokoju. Widoki bez postaci składają pełną scenę z tych samych warstw i współrzędnych Stage 1. [Manifest zasobów](../jive-room/exports.json).
+
+Ocena łatwości jest dostępna na wszystkich planszach podsumowania z otwartą decyzją. Przycisk zapisu staje się dostępny po wyborze odpowiedzi. W historii zapisana ocena jest tylko do odczytu. „Skuteczność / Success rate” zawsze ma jawny licznik i mianownik. Długie plansze pokazują cały pionowo przewijany widok z paskami aplikacji i Androida. Odczyt TalkBack, rzeczywiste paski, gest Back i zachowanie dynamicznego układu wymagają weryfikacji po implementacji.
