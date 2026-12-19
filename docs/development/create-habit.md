@@ -158,7 +158,8 @@ It uses Android's JSON reader because `MigrationTestHelper`'s schema deserialize
 encountered an `AbstractMethodError` with the existing transitive serialization
 runtime on this emulator; no dependency versions were changed to work around it.
 
-Validation commands:
+Commands used for the verification above. For current work, select checks using
+the [risk-based testing strategy](testing-strategy.md).
 
 ```powershell
 .\gradlew.bat qualityCheck :app:testDevDebugUnitTest :app:testProdDebugUnitTest --console=plain

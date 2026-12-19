@@ -354,15 +354,18 @@ verification. Story acceptance criteria and explicit owner requirements remain m
 this policy never weakens them.
 
 * API 35 / `devDebug`, standard screen width and 100% text are the development defaults.
+  Run JVM, instrumentation, Room migration and full development regression tests in DEV,
+  selecting scope and timing by risk.
 * During implementation, batch coherent changes and run tests for the changed behavior
   and its immediate dependencies. Do not run full instrumentation regression after each
   small fix. Rerun a wider suite only when new scope, failures or remaining risk justify it.
-* Before opening a PR, run `qualityCheck`, DEV/PROD debug unit tests, appropriate builds
-  (normally both debug variants), and instrumentation selected by risk. Release builds
-  are required when release configuration, packaging or acceptance criteria need them;
-  four builds are not the default after every edit.
-* Run full DEV/PROD instrumentation regression on API 35 before merging a major feature
-  or at an agreed integration checkpoint. A green JVM/build CI run does not replace it.
+* Before opening a PR with executable changes, run ktlint, detekt, DEV debug lint and JVM
+  tests, the DEV debug build and risk-selected DEV instrumentation, including affected migrations.
+* Run full DEV instrumentation on API 35 before merging a major feature or at an agreed
+  integration checkpoint. A green JVM/build CI run does not replace it.
+* During MVP development, run targeted PROD checks only for changes to PROD configuration
+  or a documented risk of variant differences. Avoid automatic reruns of shared tests.
+  Preserve the PROD variant, its configuration and all existing tests.
 * Do not automatically start API 26, 36 or 37 for routine changes. Use targeted
   multi-version tests for platform compatibility, SDK/dependency changes, notifications,
   permissions, system navigation/insets, lifecycle, platform-dependent rendering and
@@ -371,13 +374,15 @@ this policy never weakens them.
   Target screens, significant layout changes or a concrete accessibility risk require
   PL/EN checks at 320 dp / 200% text. Do not repeat the full visual matrix for small fixes.
   Existing story criteria remain binding; propose any criterion change for owner approval.
-* Run the full compatibility matrix before MVP release and subsequent production
-  releases, including required accessibility and actual-render checks.
+* Before MVP release and subsequent production releases, run full DEV and PROD regression,
+  build both release variants and complete the compatibility matrix, including required
+  accessibility and actual-render checks.
 * Never delete tests, weaken assertions, disable failing checks or skip story acceptance
   tests to shorten verification. Propose and justify CI changes before modifying CI.
 * Every implementation report and PR must state executed tests and results, omitted
   areas and why, residual regression risk, and recommended additional pre-release checks.
-  Record the commit/configuration and distinguish PASS, FAIL, BLOCKED and NOT RUN;
+  Mark omitted tests NOT RUN with a specific reason. Record the commit/configuration and
+  distinguish PASS, FAIL, BLOCKED and NOT RUN;
   never claim an unexecuted or historical test as a new PASS.
 
 ## Context and token efficiency

@@ -11,18 +11,17 @@
 
 ## Code quality
 
-Run all code quality checks:
+For pre-MVP development, run formatting checks, static analysis and DEV debug lint:
 
 ```shell
-./gradlew qualityCheck
+./gradlew :app:ktlintCheck :app:detekt :app:lintDevDebug
 ```
 
-Individual checks and formatting:
+Use `./gradlew qualityCheck` for aggregate quality checks at the release gate.
+To apply Kotlin formatting, run:
 
 ```shell
-./gradlew ktlintCheck
 ./gradlew ktlintFormat
-./gradlew detekt
 ```
 
 ## Continuous integration
@@ -33,15 +32,16 @@ and builds both the `devDebug` and `prodDebug` variants. It does not currently r
 emulator instrumentation, screenshots, TalkBack or a compatibility matrix. SDK 37.0
 in the workflow is a compilation dependency, not an emulator test result.
 
-API 35 is the default development emulator. Run focused tests during implementation;
-use [the testing strategy](docs/development/testing-strategy.md) for PR gates,
-major-feature regression checkpoints and release compatibility checks. This policy
-does not change the existing CI workflow or any story acceptance criteria.
+The local development default is `devDebug` on API 35. Use the
+[testing strategy](docs/development/testing-strategy.md) to select DEV tests and
+regressions by risk, justify targeted PROD checks and prepare for MVP release.
+The strategy also documents the
+[proposal to align Android CI](docs/development/testing-strategy.md#proposed-ci-alignment).
 
-The local equivalent of the primary quality gate is:
+The local pre-PR baseline for executable changes is:
 
 ```shell
-./gradlew qualityCheck
+./gradlew :app:ktlintCheck :app:detekt :app:lintDevDebug :app:testDevDebugUnitTest :app:assembleDevDebug
 ```
 
 ## Branch Workflow
@@ -69,7 +69,7 @@ A typical change follows this process:
 2. Create a working branch, for example
    `git switch -c feature/habit-creation`.
 3. Implement and commit the focused change.
-4. Run `./gradlew qualityCheck` and the relevant tests locally.
+4. Run the local checks selected by the testing strategy.
 5. Push the working branch and open a pull request to `develop`.
 6. Wait for review and a successful Android CI run.
 7. Prefer **Squash and merge** when merging the pull request to `develop`, then
