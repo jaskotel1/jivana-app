@@ -924,7 +924,7 @@ class HabitMigrationTest {
         }
         val policy = HabitCapacityPolicy()
         try {
-            repeat(2) {
+            repeat(3) { opening ->
                 withMigratedDatabase(name) { db ->
                     val sql = db.openHelper.writableDatabase
                     assertEquals(11, sql.version)
@@ -938,8 +938,14 @@ class HabitMigrationTest {
                     assertEquals(60L, state.qualifyingDays)
                     assertEquals(2, state.grantedSlots)
                     assertEquals(0, state.occupiedSlots)
-                    assertEquals(1L, state.pendingGrants.single().id.thresholdNumber)
-                    assertEquals(end, state.pendingGrants.single().qualifyingDate)
+                    if (opening < 2) {
+                        val grant = state.pendingGrants.single()
+                        assertEquals(1L, grant.id.thresholdNumber)
+                        assertEquals(end, grant.qualifyingDate)
+                        if (opening == 1) repository.acknowledgePresented(setOf(grant.id))
+                    } else {
+                        assertTrue(state.pendingGrants.isEmpty())
+                    }
                     assertEquals(
                         before,
                         policyMigrationHistory(cycleOwned = true) {
