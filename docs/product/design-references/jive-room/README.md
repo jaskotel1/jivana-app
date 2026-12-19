@@ -1,5 +1,9 @@
 # JIV-85 Stage 1 - integration accepted
 
+The accepted Stage 1 room is the free starter room in the current
+[product scope](../../JIVANA_MVP_EXPANSION_SPEC.md). Future room ownership,
+decor and vacation visuals have their own approval gates and Linear issues.
+
 ## Final integration acceptance - 2026-12-17
 
 The owner accepted the integration of the Stage 1 room with develop `2207d1c`
@@ -73,7 +77,7 @@ and Back behavior. System insets and the accepted bottom navigation are unchange
 The DEV-only Playground action scrolls with the existing Home controls, instead
 of reserving a fixed panel below them. No new habit cards/actions were implemented.
 
-## Focused verification — API 35, devDebug, 411 dp, font 100%
+## Focused verification â€” API 35, devDebug, 411 dp, font 100%
 
 - Basic application/Android-test compilation and Kotlin formatting: PASS.
 - Seven distinct focused instrumentation tests: PASS (four existing Jive/Home
@@ -97,7 +101,7 @@ Full regression, other emulators, PROD/release builds and 320 dp/200% were not r
 as explicitly scoped. Other layouts remain a regression risk and require later
 risk-based checks before feature acceptance. PR stays Draft; no merge.
 
-## Final furniture positioning — 2026-12-15
+## Final furniture positioning â€” 2026-12-15
 
 Sofa and rear plant increased proportionally by 17.5%, retaining their bottom
 anchors and layer order. Pouf width remains 18%; its center moved from x=0.16 to

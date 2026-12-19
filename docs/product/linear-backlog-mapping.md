@@ -1,5 +1,28 @@
 # Rzeczywisty backlog Linear i kolejność prac
 
+## Aktualizacja po akceptacji audytu wpływu
+
+| Obszar | Aktualny zakres i istniejące zadania |
+| --- | --- |
+| MVP oraz Home Stage 2 | JIV-88 jest P0 w bieżącym milestone. JIV-107 → JIV-88 → JIV-85. JIV-88 dostarcza model i migrację również dla JIV-80, JIV-84, JIV-87 i JIV-122. Zastąpiono JIV-87 → JIV-88 relacją odwrotną. JIV-81 → JIV-83 → JIV-85/JIV-111. JIV-85 → JIV-117 to weryfikacja całego Home. |
+| Cykl i lokalne ścieżki | JIV-80/82/104/105/106/108/109 obejmują odpowiednio następny cykl, Progress, katalog i onboarding. JIV-112/113/114/115 obejmują preferencje i dane profilu. JIV-118/119 uwzględniają zatwierdzone briefy i kategorie. |
+| Osiągnięcia i odbiór | JIV-120 zatwierdza wczesne odznaki i korekty. JIV-121/122 realizują zaakceptowane reguły i kolekcję. JIV-123/124/125/126/87 obejmują dowody akceptacji, testy i wydanie. JIV-131/132 pozostają źródłami bezpiecznej korekty i snapshotu. |
+| Post-MVP | JIV-127 → JIV-89/92/128/129, własność i osobne zatwierdzenie cen oraz nagród. JIV-91 pozostaje odrębnym trybem utrwalania. JIV-135 to bezpłatne wakacje. |
+| Społecznościowe | JIV-90 obejmuje konto i synchronizację. JIV-93 i JIV-120 stosują wspólne [zasady serii regularności](JIVANA_MVP_EXPANSION_SPEC.md#seria-regularności). JIV-94 osobno liczy skuteczność ligową, w której Skip i sukces warunkowy nie są pełnymi sukcesami. |
+
+| Nowe zadanie | Priorytet | Twarde blokady |
+| --- | --- | --- |
+| [JIV-133 — wyzwania](https://linear.app/jivana/issue/JIV-133) | P3 | JIV-90, JIV-94 |
+| [JIV-134 — znajomi i zaproszenia](https://linear.app/jivana/issue/JIV-134) | P3 | JIV-90 |
+| [JIV-135 — bezpłatne wakacje](https://linear.app/jivana/issue/JIV-135) | P2 | JIV-88, JIV-110, JIV-117 |
+| [JIV-136 — wizyty w pokojach](https://linear.app/jivana/issue/JIV-136) | P3 | JIV-90, JIV-92, JIV-134 |
+
+Zaktualizowano milestone’y **Product Experience, UI/UX & MVP Completion** i **Post-MVP**. Historyczny **MVP v2.3** pozostaje zapisem poprzedniego zakresu. Odczyt po zapisie potwierdził 86 dostępnych zadań i 165 relacji blokujących. Sortowanie topologiczne objęło wszystkie 86 zadań. Statusy istniejących zadań zachowały wartości ze snapshotu wejściowego. [Aktualna roadmapa](proposed-mvp-roadmap.md).
+
+## Historyczny snapshot audytu 2026-12-10
+
+Poniższy zapis odtwarza wcześniejsze priorytety, milestone’y i zalecenia dla ich wersji produktu.
+
 Data: 2026-12-10. Audyt początkowy: develop `db67da7472f0204a62cbd4ed80f68e84ff148330`; końcowa aktualizacja: **`a1d5b423f8b3f9a9522a98461c1c0fe6db70a5b8`**, po scaleniu PR #43 w trakcie pracy. Repozytorium: [jaskotel1/jivana-app](https://github.com/jaskotel1/jivana-app). Projekt: [istniejąca Jivana](https://linear.app/jivana/project/jivana-33fb697c218a).
 
 ## LINEAR BACKLOG CREATED
