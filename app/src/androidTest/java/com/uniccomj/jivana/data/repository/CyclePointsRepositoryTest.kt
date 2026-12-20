@@ -367,7 +367,7 @@ class CyclePointsRepositoryTest {
 
         suspend fun create(schedule: HabitSchedule, start: LocalDate = monday) = CreateHabitUseCase(
             habits,
-            clock
+            clock.forFixtureStart(start)
         ).createWithSchedule("Habit", "", schedule, startDate = start)
 
         suspend fun cycleId(habitId: String) = checkNotNull(cycles.observeCycle(habitId).first()).id

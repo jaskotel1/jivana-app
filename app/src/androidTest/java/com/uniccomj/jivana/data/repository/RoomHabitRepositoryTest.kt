@@ -126,12 +126,17 @@ class RoomHabitRepositoryTest {
         assertEquals(listOf(daily), repository.getPendingSchedules(end).map { it.habit })
         ensure()
         repository.archive(daily.id, archiveTime)
+        val createWeekly =
+            CreateHabitUseCase(repository, Clock.fixed(archiveTime.toInstant(), archiveTime.zone))
         val weeklyHabits = (1..7).map { goal ->
             val schedule = HabitSchedule.WeeklyTarget(goal)
-            val habit = create.createWithSchedule("Exercise", "", schedule, "weekly-$goal")
+            val habit = createWeekly.createWithSchedule("Exercise", "", schedule, "weekly-$goal")
             assertEquals(habit, repository.getById(habit.id))
             assertEquals(schedule, repository.getById(habit.id)?.schedule)
-            assertEquals(habit, create.createWithSchedule("Exercise", "", schedule, "weekly-$goal"))
+            assertEquals(
+                habit,
+                createWeekly.createWithSchedule("Exercise", "", schedule, "weekly-$goal")
+            )
             assertTrue(repository.getPendingSchedules(end).isEmpty())
             assertEquals(false, ensure())
             repository.archive(habit.id, archiveTime)
@@ -145,7 +150,7 @@ class RoomHabitRepositoryTest {
         assertTrue(performance.all { it.plannedHabitCount == 1 })
         for (weekly in weeklyHabits) {
             val entity = database.habitDao().getById(weekly.id)!!
-            assertEquals(start.toEpochDay(), entity.scheduledThroughEpochDay)
+            assertEquals(end.toEpochDay(), entity.scheduledThroughEpochDay)
         }
     }
 

@@ -8,6 +8,8 @@ sealed class HabitOperationException(message: String) : IllegalArgumentException
 
     class ActiveHabitsChanged : HabitOperationException("The active habits have changed")
 
+    class ClosedProfileDate : HabitOperationException("The cycle date is already closed")
+
     class CompletionRejected(val reason: HabitCompletionRejection) :
         HabitOperationException(reason.name)
 

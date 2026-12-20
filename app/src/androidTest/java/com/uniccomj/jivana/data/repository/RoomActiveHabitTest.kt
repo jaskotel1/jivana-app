@@ -62,7 +62,8 @@ class RoomActiveHabitTest {
             }
             assertTrue(wrongToken.exceptionOrNull() is HabitOperationException.RequestTokenConflict)
             val archived = repository.archive(first.id, archiveDay.atStartOfDay(ZoneOffset.UTC))
-            val second = create.createWithSchedule("Read", "", HabitSchedule.Daily, "second")
+            val second = CreateHabitUseCase(repository, clockOn(archiveDay))
+                .createWithSchedule("Read", "", HabitSchedule.Daily, "second")
             assertEquals(
                 archived,
                 create.createWithSchedule("Water", "", HabitSchedule.Daily, "first")
@@ -112,7 +113,10 @@ class RoomActiveHabitTest {
                 assertEquals(listOf(first), updates.receive())
                 repository.archive(first.id, archiveDay.atStartOfDay(ZoneOffset.UTC))
                 assertEquals(emptyList<Habit>(), updates.receive())
-                val replacement = create.createWithSchedule(
+                val replacement = CreateHabitUseCase(
+                    repository,
+                    clockOn(archiveDay)
+                ).createWithSchedule(
                     "Read",
                     "",
                     HabitSchedule.WeeklyTarget(3)
@@ -249,8 +253,12 @@ class RoomActiveHabitTest {
         }
     }
 
-    private fun repository(database: JivanaDatabase) =
-        RoomHabitRepository(database, history(database), HabitCyclePolicyDefaults.newCycle)
+    private fun repository(database: JivanaDatabase) = RoomHabitRepository(
+        database,
+        history(database),
+        HabitCyclePolicyDefaults.newCycle,
+        clock = clockOn(start)
+    )
 
     private fun history(database: JivanaDatabase) = RoomHabitHistoryRepository(
         database,

@@ -121,7 +121,9 @@ internal class CycleLifecyclePersistence(
             observed ?: today,
             LocalDate.ofEpochDay(final.lastActiveEpochDay).plusDays(1)
         )
-        if (startDate < earliest) reject(CycleContinuationRejection.START_DATE)
+        if (startDate < earliest || database.isClosedProfileDate(startDate)) {
+            reject(CycleContinuationRejection.START_DATE)
+        }
         return cycles.insertCycle(habit, startDate, policy, source.id)
     }
 

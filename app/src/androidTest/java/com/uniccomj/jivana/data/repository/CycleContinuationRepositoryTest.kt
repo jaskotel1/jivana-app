@@ -178,16 +178,19 @@ class CycleContinuationRepositoryTest {
             val first = early.create(HabitSchedule.Daily)
             val interrupted = checkNotNull(early.cycles.observeCycle(first).first())
             early.cycles.archiveCycle(first, interrupted.id)
+            val later = store(db, lastDay.plusDays(1))
+            assertEquals(
+                HabitCycleResultStatus.INTERRUPTED,
+                later.cycles.readCycleResult(interrupted.id)?.status
+            )
+        }
+        openDatabase().useDatabase { db ->
             val daySixty = store(db, lastDay)
             val second = daySixty.create(HabitSchedule.Daily)
             val archived = checkNotNull(daySixty.cycles.observeCycle(second).first())
             daySixty.cycles.archiveCycle(second, archived.id)
             assertNull(daySixty.cycles.readCycleResult(archived.id)?.summary)
             val later = store(db, lastDay.plusDays(1))
-            assertEquals(
-                HabitCycleResultStatus.INTERRUPTED,
-                later.cycles.readCycleResult(interrupted.id)?.status
-            )
             val result = checkNotNull(later.cycles.readCycleResult(archived.id))
             assertEquals(HabitCycleResultStatus.FINALIZED, result.status)
             assertEquals(lastDay, result.summary?.lastActiveDate)
@@ -264,7 +267,7 @@ class CycleContinuationRepositoryTest {
 
         suspend fun create(schedule: HabitSchedule): String = CreateHabitUseCase(
             habits,
-            clock
+            clock.forFixtureStart(monday)
         ).createWithSchedule("Habit", "", schedule, startDate = monday).id
     }
 }

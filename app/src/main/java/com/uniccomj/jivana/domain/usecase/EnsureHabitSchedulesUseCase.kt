@@ -1,15 +1,18 @@
 package com.uniccomj.jivana.domain.usecase
 
+import com.uniccomj.jivana.domain.repository.HabitCapacityRepository
 import com.uniccomj.jivana.domain.repository.HabitRepository
 import java.time.Clock
 import java.time.LocalDate
 
 class EnsureHabitSchedulesUseCase(
     private val repository: HabitRepository,
-    private val clock: Clock
+    private val clock: Clock,
+    private val capacity: HabitCapacityRepository? = null
 ) {
     /** Returns whether unfinished progress was found, including work committed by another caller. */
     suspend operator fun invoke(throughDate: LocalDate = LocalDate.now(clock)): Boolean {
+        capacity?.refresh()
         var hadPendingSchedules = false
         do {
             val pending = repository.getPendingSchedules(minOf(throughDate, LocalDate.now(clock)))

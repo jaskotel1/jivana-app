@@ -184,7 +184,8 @@ class CreateHabitNavigationTest {
             JivanaMigrations.Migration6To7,
             JivanaMigrations.Migration7To8,
             JivanaMigrations.Migration8To9,
-            JivanaMigrations.Migration9To10
+            JivanaMigrations.Migration9To10,
+            JivanaMigrations.Migration10To11
         ).build()
         try {
             database.openHelper.readableDatabase.query(

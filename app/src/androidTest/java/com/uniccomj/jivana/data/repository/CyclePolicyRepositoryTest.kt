@@ -172,9 +172,10 @@ class CyclePolicyRepositoryTest {
         val habits = RoomHabitRepository(db, history, policy)
         private val skips = RoomHabitSkipRepository(db)
 
-        suspend fun create(habit: Habit) = habits.create(habit, emptySet()).let {
-            checkNotNull(cycles.observeCycle(it.id).first())
-        }
+        suspend fun create(habit: Habit) =
+            habits.createForDate(habit, emptySet(), habit.startDate, habit.startDate).let {
+                checkNotNull(cycles.observeCycle(it.id).first())
+            }
 
         suspend fun cycleState(habitId: String, date: LocalDate) =
             checkNotNull(cycles.observeProgress(habitId, date).first())

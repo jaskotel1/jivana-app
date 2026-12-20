@@ -449,11 +449,14 @@ class DatedHabitCompletionTest {
     @Test
     fun closedDailyAndWeeklyPeriodsCanBeCorrectedDuringAnOpenPause() = runTest {
         val scenarios = listOf(
-            Triple(HabitSchedule.Daily, monday.plusDays(2), 10L),
-            Triple(HabitSchedule.WeeklyTarget(1), monday.plusWeeks(1), 50L)
+            Triple(HabitSchedule.Daily, 2L, 10L),
+            Triple(HabitSchedule.WeeklyTarget(1), 7L, 50L)
         )
-        for ((schedule, pause, reward) in scenarios) {
-            val habit = store.create(schedule, monday)
+        for ((index, scenario) in scenarios.withIndex()) {
+            val (schedule, daysUntilPause, reward) = scenario
+            val start = monday.plusWeeks(2L * index)
+            val pause = start.plusDays(daysUntilPause)
+            val habit = store.create(schedule, start)
             val paused = CompletionStore(database, clockOn(pause))
             paused.cycles.pause(habit.id, pause)
             val cycle = paused.cycle(habit.id)
@@ -469,12 +472,12 @@ class DatedHabitCompletionTest {
             }
             assertEquals(beforeRejected, completionTables(database))
 
-            paused.history.setHabitCompleted(habit.id, monday, true)
+            paused.history.setHabitCompleted(habit.id, start, true)
             val corrected = database.habitPeriodDao().periods(cycle.id).first()
             assertEquals(before.revision + 1, corrected.revision)
             assertEquals(before.settledEpochDay, corrected.settledEpochDay)
             assertEquals(reward, ledger.observe(cycle.id, pause).first().balance)
-            paused.setCompletion(habit.id, monday, false)
+            paused.setCompletion(habit.id, start, false)
             val undone = database.habitPeriodDao().periods(cycle.id).first()
             assertEquals(before.revision + 2, undone.revision)
             assertEquals(before.settledEpochDay, undone.settledEpochDay)
@@ -656,7 +659,7 @@ class DatedHabitCompletionTest {
         val setCompletion = SetHabitCompletionUseCase(history)
 
         suspend fun create(schedule: HabitSchedule, date: LocalDate): Habit =
-            CreateHabitUseCase(habits, clock)
+            CreateHabitUseCase(habits, clock.forFixtureStart(date))
                 .createWithSchedule("Habit", "", schedule, startDate = date)
 
         suspend fun completedDates(id: String, from: LocalDate, through: LocalDate) =

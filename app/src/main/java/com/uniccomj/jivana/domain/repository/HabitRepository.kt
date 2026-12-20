@@ -10,6 +10,13 @@ interface HabitRepository {
     /** Atomically saves the definition and initial plan; the same id is an idempotent retry. */
     suspend fun create(habit: Habit, initialDates: Set<LocalDate>): Habit
 
+    suspend fun createForDate(
+        habit: Habit,
+        initialDates: Set<LocalDate>,
+        today: LocalDate,
+        requestedStart: LocalDate?
+    ): Habit = create(habit, initialDates)
+
     suspend fun getById(id: String): Habit?
 
     /** Includes every active habit so that callers can resolve pre-existing conflicts. */

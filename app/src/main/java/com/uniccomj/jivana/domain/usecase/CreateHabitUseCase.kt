@@ -66,7 +66,8 @@ class CreateHabitUseCase(private val repository: HabitRepository, private val cl
         }
         val schedule = resolveSchedule()
         require(requestToken.isNotBlank())
-        val firstDay = startDate ?: today()
+        val today = today()
+        val firstDay = startDate ?: today
         val habit = Habit(
             id = UUID.nameUUIDFromBytes(requestToken.toByteArray(Charsets.UTF_8)).toString(),
             name = normalizedName,
@@ -79,7 +80,7 @@ class CreateHabitUseCase(private val repository: HabitRepository, private val cl
         } else {
             emptySet()
         }
-        return repository.create(habit, initialDates)
+        return repository.createForDate(habit, initialDates, today, startDate)
     }
 
     companion object {

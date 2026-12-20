@@ -139,6 +139,8 @@ class CreateHabitViewModel @Inject constructor(
                 draft.copy(saveFailure = HabitSaveFailure.ACTIVE_HABIT)
             } catch (_: HabitOperationException.RequestTokenConflict) {
                 draft.copy(saveFailure = HabitSaveFailure.REQUEST_TOKEN)
+            } catch (_: HabitOperationException.ClosedProfileDate) {
+                draft.copy(saveFailure = HabitSaveFailure.STORAGE)
             } catch (_: IOException) {
                 draft.copy(saveFailure = HabitSaveFailure.STORAGE)
             } catch (_: SQLiteException) {

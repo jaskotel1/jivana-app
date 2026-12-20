@@ -4,6 +4,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 object JivanaMigrations {
+    val Migration10To11: Migration = RoomV11Migration
     val Migration9To10: Migration = RoomV10Migration
 
     // Historical SQL defaults are pinned to schema 8 behavior.
