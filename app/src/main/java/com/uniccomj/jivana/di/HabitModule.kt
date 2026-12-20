@@ -1,6 +1,7 @@
 package com.uniccomj.jivana.di
 
 import com.uniccomj.jivana.data.repository.RoomHabitCapacityRepository
+import com.uniccomj.jivana.data.repository.RoomHomeHabitSnapshotRepository
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
 import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
@@ -8,6 +9,7 @@ import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
 import com.uniccomj.jivana.domain.repository.HabitCapacityRepository
 import com.uniccomj.jivana.domain.repository.HabitRepository
+import com.uniccomj.jivana.domain.repository.HomeHabitSnapshotRepository
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import dagger.Module
@@ -29,6 +31,11 @@ object HabitModule {
     fun provideHabitCapacityRepository(
         repository: RoomHabitCapacityRepository
     ): HabitCapacityRepository = repository
+
+    @Provides
+    fun provideHomeHabitSnapshotRepository(
+        repository: RoomHomeHabitSnapshotRepository
+    ): HomeHabitSnapshotRepository = repository
 
     @Provides
     fun provideCyclePointsPolicy(): CyclePointsPolicy = CyclePointsPolicy()

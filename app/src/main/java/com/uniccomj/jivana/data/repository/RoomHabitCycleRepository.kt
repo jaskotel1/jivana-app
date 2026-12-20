@@ -100,16 +100,24 @@ class RoomHabitCycleRepository @Inject constructor(
                 val cycle =
                     cycles.getLatestCycle(habitId)?.toDomain() ?: return@withTransaction null
                 val habit = checkNotNull(habits.getById(habitId))
-                val progress = cycle.progressOn(onDate)
-                HabitCycleState(
-                    cycle.id,
-                    progress,
-                    cycle.pauseAllowance(),
-                    pauseRejection(cycle, habit, onDate),
-                    progress.pause?.let { resumeRejection(cycle, it.startDate, onDate) }
-                )
+                readProgress(cycle, habit, onDate)
             }
         }.distinctUntilChanged()
+
+    internal suspend fun readProgress(
+        cycle: HabitCycle,
+        habit: HabitEntity,
+        onDate: LocalDate
+    ): HabitCycleState {
+        val progress = cycle.progressOn(onDate)
+        return HabitCycleState(
+            cycle.id,
+            progress,
+            cycle.pauseAllowance(),
+            pauseRejection(cycle, habit, onDate),
+            progress.pause?.let { resumeRejection(cycle, it.startDate, onDate) }
+        )
+    }
 
     override suspend fun startFirstCycle(habitId: String, onDate: LocalDate): HabitCycle =
         database.withTransaction {
@@ -129,7 +137,8 @@ class RoomHabitCycleRepository @Inject constructor(
                 ?: throw PauseChangeRejected(HabitPauseRejection.INACTIVE_CYCLE)
             if (cycle.hasPauseAlready(onDate)) return@withTransaction
             pauseRejection(cycle, habit, onDate)?.let { throw PauseChangeRejected(it) }
-            HabitPeriodPersistence(database, pointsPolicy).refresh(cycle.id, onDate)
+            HabitPeriodPersistence(database, pointsPolicy, clock.instant())
+                .refresh(cycle.id, onDate, attestClosure = false)
             cycles.insertPause(HabitCyclePauseEntity(cycle.id, onDate.toEpochDay(), null))
         }
 

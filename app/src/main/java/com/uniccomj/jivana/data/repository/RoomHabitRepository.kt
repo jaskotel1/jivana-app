@@ -238,7 +238,8 @@ internal suspend fun JivanaDatabase.archiveHabitAndCycle(
         val end = cycle.calendar.endDate
         val observed = habitPeriodDao().observedThrough(cycle.id)?.let(LocalDate::ofEpochDay)
         if (end != null && maxOf(date, observed ?: date) > end) {
-            HabitPeriodPersistence(this, policy, archivedAt.toInstant()).refresh(cycle.id, date)
+            HabitPeriodPersistence(this, policy, archivedAt.toInstant())
+                .refresh(cycle.id, date, attestClosure = false)
             checkNotNull(cycles.finalization(cycle.id))
         } else {
             cycles.archive(cycle.id, date.toEpochDay())
@@ -246,4 +247,5 @@ internal suspend fun JivanaDatabase.archiveHabitAndCycle(
         }
     }
     habitDao().archive(habitId, archivedAt.toInstant().toEpochMilli())
+    jiveReturnDao().invalidate()
 }

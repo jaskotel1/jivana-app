@@ -27,8 +27,14 @@ class RoomFailureRecoveryRepository @Inject constructor(
         ).map {
             database.withTransaction {
                 val now = clock.instant()
+                val today = now.atZone(clock.zone).toLocalDate()
                 HabitPeriodPersistence(database, pointsPolicy, now)
-                    .refresh(cycleId, minOf(throughDate, now.atZone(clock.zone).toLocalDate()))
+                    .refresh(
+                        cycleId,
+                        minOf(throughDate, today),
+                        attestClosure =
+                            throughDate >= today
+                    )
                     ?: throw CyclePointsException(CyclePointsRejection.UNKNOWN_CYCLE)
                 FailureRecoveryPersistence(database).synchronize(cycleId, now)
             }

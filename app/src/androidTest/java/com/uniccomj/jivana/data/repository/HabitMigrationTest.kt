@@ -56,7 +56,7 @@ class HabitMigrationTest {
         val database = openMigratedDatabase(databaseName)
         try {
             // Opening runs the production migration and Room's generated schema validation.
-            assertEquals(11, database.openHelper.writableDatabase.version)
+            assertEquals(12, database.openHelper.writableDatabase.version)
             database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM habits").use {
                 it.moveToFirst()
                 assertEquals(0, it.getInt(0))
@@ -138,7 +138,7 @@ class HabitMigrationTest {
         }
         val migrated = openMigratedDatabase(name)
         try {
-            assertEquals(11, migrated.openHelper.writableDatabase.version)
+            assertEquals(12, migrated.openHelper.writableDatabase.version)
         } finally {
             migrated.close()
         }
@@ -213,7 +213,7 @@ class HabitMigrationTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = openMigratedDatabase(name)
         try {
-            assertEquals(11, database.openHelper.writableDatabase.version)
+            assertEquals(12, database.openHelper.writableDatabase.version)
             val history = RoomHabitHistoryRepository(
                 database,
                 JiveScoringConfig(),
@@ -266,7 +266,7 @@ class HabitMigrationTest {
                     )
                 val newPolicy = HabitCyclePolicySnapshot(5, 1)
                 val repository = RoomHabitCycleRepository(db, newPolicy)
-                assertEquals(11, db.openHelper.writableDatabase.version)
+                assertEquals(12, db.openHelper.writableDatabase.version)
                 assertNull(repository.observeCycle("weekly").first())
                 history.setHabitCompleted("weekly", start, false)
                 assertTrue(
@@ -336,7 +336,7 @@ class HabitMigrationTest {
         }
         try {
             withMigratedDatabase(name) { db ->
-                assertEquals(11, db.openHelper.writableDatabase.version)
+                assertEquals(12, db.openHelper.writableDatabase.version)
                 val cycle = checkNotNull(db.habitCycleDao().getLatestCycle("daily"))
                 assertEquals("cycle", cycle.cycle.id)
                 assertEquals(epochDay, cycle.cycle.startEpochDay)
@@ -432,7 +432,7 @@ class HabitMigrationTest {
         }
         try {
             val saved = withMigratedDatabase(name) { db ->
-                assertEquals(11, db.openHelper.writableDatabase.version)
+                assertEquals(12, db.openHelper.writableDatabase.version)
                 assertTrue(db.cyclePointsDao().history("cycle").isEmpty())
                 assertEquals(0L, db.cyclePointsDao().balance("cycle"))
                 assertEquals(listOf(2, 0), db.habitPeriodDao().periods("cycle").map { it.revision })
@@ -472,7 +472,8 @@ class HabitMigrationTest {
         JivanaMigrations.Migration7To8,
         JivanaMigrations.Migration8To9,
         JivanaMigrations.Migration9To10,
-        JivanaMigrations.Migration10To11
+        JivanaMigrations.Migration10To11,
+        JivanaMigrations.Migration11To12
     ).build()
 
     @Test
@@ -532,7 +533,7 @@ class HabitMigrationTest {
         }
         try {
             withMigratedDatabase(name) { db ->
-                assertEquals(11, db.openHelper.writableDatabase.version)
+                assertEquals(12, db.openHelper.writableDatabase.version)
                 assertEquals(10L, db.cyclePointsDao().balance("cycle"))
                 assertEquals("saved-award", db.cyclePointsDao().history("cycle").single().id)
                 assertEquals(10L, db.cyclePointsDao().period("cycle", day)?.creditedPoints)
@@ -637,7 +638,7 @@ class HabitMigrationTest {
             repeat(2) {
                 withMigratedDatabase(name) { db ->
                     val sql = db.openHelper.writableDatabase
-                    assertEquals(11, sql.version)
+                    assertEquals(12, sql.version)
                     assertEquals(
                         before,
                         policyMigrationHistory(cycleOwned = true) {
@@ -673,7 +674,7 @@ class HabitMigrationTest {
         val cycle =
             "SELECT id, habitId, startEpochDay, archivedEpochDay FROM habit_cycles ORDER BY id"
         val tables = listOf(
-            "habits", "habit_cycle_pauses", "habit_schedules", "habit_completions",
+            "habit_cycle_pauses", "habit_schedules", "habit_completions",
             "habit_day_interactions", "habit_skip_changes", "habit_periods",
             "habit_cycle_observations", "cycle_points_epochs", "cycle_points_periods",
             "cycle_points_events", "failure_effects", "failure_reconciliations"
@@ -685,7 +686,11 @@ class HabitMigrationTest {
                 "SELECT * FROM $it ORDER BY rowid"
             }
         }
-        return (listOf(cycle) + selects).map { select ->
+        // Compare every original habit column. The v11 fixture separately verifies the new order.
+        val habits = "SELECT id, name, description, scheduledDaysMask, startEpochDay, " +
+            "archivedAtEpochMillis, scheduledThroughEpochDay, scheduleType, weeklyTarget " +
+            "FROM habits ORDER BY rowid"
+        return (listOf(cycle, habits) + selects).map { select ->
             query(select).use { cursor ->
                 List(cursor.count) {
                     check(cursor.moveToNext())
@@ -723,7 +728,7 @@ class HabitMigrationTest {
             repeat(2) {
                 withMigratedDatabase(name) { db ->
                     val sql = db.openHelper.writableDatabase
-                    assertEquals(11, sql.version)
+                    assertEquals(12, sql.version)
                     assertEquals(
                         before,
                         policyMigrationHistory(cycleOwned = true) {
@@ -927,7 +932,7 @@ class HabitMigrationTest {
             repeat(3) { opening ->
                 withMigratedDatabase(name) { db ->
                     val sql = db.openHelper.writableDatabase
-                    assertEquals(11, sql.version)
+                    assertEquals(12, sql.version)
                     val repository = RoomHabitCapacityRepository(
                         db,
                         clockOn(today),
@@ -953,6 +958,61 @@ class HabitMigrationTest {
                         }
                     )
                     sql.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+                }
+            }
+        } finally {
+            ApplicationProvider.getApplicationContext<Context>().deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun versionElevenAssignsStableOrderWithoutInventingReturnEvidenceAcrossReopen() = runTest {
+        val name = "habit-migration-v11-creation-order"
+        val start = LocalDate.of(2026, 1, 5)
+        try {
+            createLegacyDatabase(name, sourceVersion = 11).use { fixture ->
+                listOf("later" to 4L, "b" to 0L, "a" to 0L).forEach { (id, offset) ->
+                    val date = start.plusDays(offset).toEpochDay()
+                    fixture.execSQL(
+                        "INSERT INTO habits VALUES (?, 'Read', NULL, 127, ?, NULL, ?, 'DAILY', NULL)",
+                        arrayOf<Any>(id, date, date)
+                    )
+                }
+            }
+            repeat(2) { opening ->
+                withMigratedDatabase(name) { db ->
+                    val habits = db.habitDao().getActiveInCreationOrder()
+                    assertEquals(
+                        if (opening ==
+                            0
+                        ) {
+                            listOf("a", "b", "later")
+                        } else {
+                            listOf("a", "later")
+                        },
+                        habits.map { it.id }
+                    )
+                    assertEquals(
+                        if (opening ==
+                            0
+                        ) {
+                            listOf(1L, 2L, 3L)
+                        } else {
+                            listOf(1L, 3L)
+                        },
+                        habits.map { it.creationOrder }
+                    )
+                    assertEquals(null, db.jiveReturnDao().latest())
+                    val sql = db.openHelper.writableDatabase
+                    assertEquals(12, sql.version)
+                    sql.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
+                    if (opening == 0) db.habitDao().archive("b", 123L)
+                }
+                if (opening == 0) {
+                    // Inspect the same row after reopening, including archived source data.
+                    withMigratedDatabase(name) { db ->
+                        assertEquals(2L, db.habitDao().getById("b")?.creationOrder)
+                    }
                 }
             }
         } finally {

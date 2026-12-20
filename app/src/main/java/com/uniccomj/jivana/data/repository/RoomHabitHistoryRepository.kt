@@ -49,19 +49,29 @@ class RoomHabitHistoryRepository @Inject constructor(
             "habit_periods", "habit_cycle_observations"
         ).map {
             database.withTransaction {
-                val projections = database.habitDao().getActiveIds().mapNotNull { habitId ->
-                    val cycle = database.habitCycleDao().getLatestCycle(habitId)?.toDomain()
-                        ?: return@mapNotNull null
-                    val state = HabitPeriodPersistence(database, pointsPolicy, clock.instant())
-                        .refresh(cycle.id, minOf(throughDate, LocalDate.now(clock)))
-                        ?: return@mapNotNull null
+                val now = clock.instant()
+                val today = now.atZone(clock.zone).toLocalDate()
+                val cycleDao = database.habitCycleDao()
+                val ids = database.habitDao().getActiveIds().mapNotNull { habitId ->
+                    cycleDao.getLatestCycle(habitId)?.cycle?.id
+                }
+                val states = HabitPeriodPersistence(database, pointsPolicy, now).refreshAll(
+                    ids,
+                    minOf(throughDate, today),
+                    attestClosure = throughDate >= today
+                )
+                val projections = states.values.map { state ->
+                    val cycle = checkNotNull(cycleDao.getById(state.cycleId)).toDomain()
                     JiveCycleCondition(cycle, CalculateFailureRecoveryUseCase()(state.periods))
                 }
                 // Both the optimized boundary and its rows belong to this transaction.
-                val activity = dailyPerformance(throughDate, includeWeeklyActivity = true).first()
+                val activity = readJiveActivity(throughDate)
                 JiveScoringSnapshot(activity, projections)
             }
         }.distinctUntilChanged()
+
+    internal suspend fun readJiveActivity(throughDate: LocalDate): List<DailyHabitPerformance> =
+        dailyPerformance(throughDate, includeWeeklyActivity = true).first()
 
     override fun observeDailyPerformance(
         throughDate: LocalDate
@@ -242,7 +252,7 @@ class RoomHabitHistoryRepository @Inject constructor(
     ): Boolean {
         if (materializeSchedule) database.materializeCyclePlans(cycle, date)
         val periods = HabitPeriodPersistence(database, pointsPolicy, instant)
-        periods.refresh(cycle.id, today)
+        periods.refresh(cycle.id, today, attestClosure = date == today && completed)
         val changed = dao.writeCycleCompletion(cycle.id, date.toEpochDay(), completed)
         if (changed) periods.refresh(cycle.id, today, correctedDate = date)
         return changed

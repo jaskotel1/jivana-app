@@ -12,6 +12,9 @@ interface FailureRecoveryDao {
     @Query("SELECT * FROM failure_effects WHERE cycleId = :cycleId ORDER BY triggerEpochDay, id")
     suspend fun effects(cycleId: String): List<FailureEffectEntity>
 
+    @Query("SELECT * FROM failure_effects WHERE id = :id")
+    suspend fun effect(id: String): FailureEffectEntity?
+
     @Insert
     suspend fun insertEffect(effect: FailureEffectEntity)
 

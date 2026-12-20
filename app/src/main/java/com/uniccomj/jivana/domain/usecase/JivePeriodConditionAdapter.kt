@@ -2,6 +2,7 @@ package com.uniccomj.jivana.domain.usecase
 
 import com.uniccomj.jivana.domain.model.FailureMoodDirective
 import com.uniccomj.jivana.domain.model.FailureRecoveryProjection
+import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveCycleCondition
@@ -15,9 +16,7 @@ class JivePeriodConditionAdapter(private val scorer: JiveConditionScorer) {
         cycles: List<JiveCycleCondition>,
         onDate: LocalDate
     ): JiveCondition {
-        val qualifying = cycles.filter {
-            it.cycle.progressOn(onDate).status in QualifyingStatuses
-        }
+        val qualifying = cycles.filter { it.cycle.qualifiesForJiveCondition(onDate) }
         if (qualifying.isEmpty()) return activityCondition
         return activityCondition.copy(
             mood = qualifying.map { mood(it.failures) }.minBy { MoodLevels.indexOf(it) },
@@ -55,8 +54,6 @@ class JivePeriodConditionAdapter(private val scorer: JiveConditionScorer) {
     }
 
     private companion object {
-        val QualifyingStatuses = setOf(HabitCycleStatus.ACTIVE, HabitCycleStatus.PAUSED)
-
         // JiveMood declaration order is not the semantic hierarchy.
         val MoodLevels = listOf(
             JiveMood.DEVASTATED,
@@ -69,3 +66,9 @@ class JivePeriodConditionAdapter(private val scorer: JiveConditionScorer) {
         )
     }
 }
+
+internal fun HabitCycle.qualifiesForJiveCondition(onDate: LocalDate): Boolean =
+    when (progressOn(onDate).status) {
+        HabitCycleStatus.ACTIVE, HabitCycleStatus.PAUSED -> true
+        else -> false
+    }

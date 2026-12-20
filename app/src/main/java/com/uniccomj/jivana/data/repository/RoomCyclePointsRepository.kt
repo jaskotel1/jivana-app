@@ -61,8 +61,10 @@ class RoomCyclePointsRepository @Inject constructor(
         }
 
     private suspend fun refresh(cycleId: String, throughDate: LocalDate) {
-        HabitPeriodPersistence(database, policy, clock.instant())
-            .refresh(cycleId, minOf(throughDate, LocalDate.now(clock)))
+        val now = clock.instant()
+        val today = now.atZone(clock.zone).toLocalDate()
+        HabitPeriodPersistence(database, policy, now)
+            .refresh(cycleId, minOf(throughDate, today), attestClosure = throughDate >= today)
             ?: throw CyclePointsException(CyclePointsRejection.UNKNOWN_CYCLE)
     }
 
