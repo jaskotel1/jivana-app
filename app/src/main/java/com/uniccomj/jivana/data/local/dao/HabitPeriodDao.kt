@@ -24,7 +24,7 @@ interface HabitPeriodDao {
     suspend fun periods(cycleId: String): List<HabitPeriodEntity>
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertPeriod(period: HabitPeriodEntity)
+    suspend fun insertPeriod(period: HabitPeriodEntity): Long
 
     @Update
     suspend fun correctPeriod(period: HabitPeriodEntity)

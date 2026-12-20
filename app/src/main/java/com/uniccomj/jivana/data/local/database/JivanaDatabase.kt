@@ -9,6 +9,7 @@ import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
 import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
+import com.uniccomj.jivana.data.local.dao.JiveReturnDao
 import com.uniccomj.jivana.data.local.entity.CycleCompletionEntity
 import com.uniccomj.jivana.data.local.entity.CycleContinuationRequestEntity
 import com.uniccomj.jivana.data.local.entity.CycleFinalizationEntity
@@ -29,6 +30,7 @@ import com.uniccomj.jivana.data.local.entity.HabitPeriodEntity
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
 import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
 import com.uniccomj.jivana.data.local.entity.HabitSlotGrantEntity
+import com.uniccomj.jivana.data.local.entity.JiveReturnEntity
 import com.uniccomj.jivana.data.local.entity.ProfileActiveDateEntity
 
 @Database(
@@ -53,9 +55,10 @@ import com.uniccomj.jivana.data.local.entity.ProfileActiveDateEntity
         CycleContinuationRequestEntity::class,
         HabitCapacityEntity::class,
         ProfileActiveDateEntity::class,
-        HabitSlotGrantEntity::class
+        HabitSlotGrantEntity::class,
+        JiveReturnEntity::class
     ],
-    version = 11,
+    version = 12,
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {
@@ -66,4 +69,5 @@ abstract class JivanaDatabase : RoomDatabase() {
     abstract fun cyclePointsDao(): CyclePointsDao
     abstract fun failureRecoveryDao(): FailureRecoveryDao
     abstract fun habitCapacityDao(): HabitCapacityDao
+    abstract fun jiveReturnDao(): JiveReturnDao
 }
