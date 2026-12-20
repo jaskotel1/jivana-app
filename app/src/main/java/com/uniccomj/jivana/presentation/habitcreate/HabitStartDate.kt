@@ -13,6 +13,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,7 +34,7 @@ import java.time.format.FormatStyle
 internal fun HabitStartDate(
     selectedDate: LocalDate?,
     enabled: Boolean,
-    today: () -> LocalDate,
+    today: LocalDate,
     onDateChange: (LocalDate?) -> Unit
 ) {
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
@@ -61,15 +62,17 @@ internal fun HabitStartDate(
         }
     }
     if (pickerOpen) {
-        HabitDatePicker(
-            selectedDate = selectedDate,
-            today = remember { today() },
-            onDismiss = { pickerOpen = false },
-            onConfirm = { date ->
-                onDateChange(date)
-                pickerOpen = false
-            }
-        )
+        key(today) {
+            HabitDatePicker(
+                selectedDate = selectedDate,
+                today = today,
+                onDismiss = { pickerOpen = false },
+                onConfirm = { date ->
+                    onDateChange(date)
+                    pickerOpen = false
+                }
+            )
+        }
     }
 }
 

@@ -91,6 +91,7 @@ fun CreateHabitRoute(viewModel: CreateHabitViewModel, onBack: () -> Unit) {
 @Composable
 private fun CreateHabitForm(state: CreateHabitUiState, viewModel: CreateHabitViewModel) {
     val scroll = rememberScrollState()
+    val today by viewModel.dates.collectAsState(initial = viewModel.today())
     val nameFocus = remember { FocusRequester() }
     LaunchedEffect(state.validationError) {
         if (state.validationError != null) {
@@ -121,7 +122,7 @@ private fun CreateHabitForm(state: CreateHabitUiState, viewModel: CreateHabitVie
         HabitStartDate(
             selectedDate = state.startDate,
             enabled = state.canEdit,
-            today = viewModel.today,
+            today = today,
             onDateChange = viewModel::updateStartDate
         )
         state.saveFailure?.let { failure ->

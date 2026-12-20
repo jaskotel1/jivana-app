@@ -45,7 +45,8 @@ fun AppNavHost(
     startDestination: AppDestination = AppDestination.Home,
     jiveReactions: Flow<JiveReaction> = emptyFlow(),
     createHabitFactory: ViewModelProvider.Factory? = null,
-    habitManagement: HabitManagementViewModel? = null
+    habitManagement: HabitManagementViewModel? = null,
+    developmentFactory: ViewModelProvider.Factory? = null
 ) {
     NavHost(
         navController = navController,
@@ -66,6 +67,7 @@ fun AppNavHost(
             SettingsDestination(navController::returnToSource)
         }
         developmentDestinations(navController)
+        variantDevelopmentDestinations(navController, developmentFactory)
     }
 }
 
@@ -177,6 +179,7 @@ private fun HomeDestination(
                 )
             }
             DevelopmentHomeAction(navController, Modifier.padding(vertical = 8.dp))
+            VariantDevelopmentHomeAction(navController, Modifier.padding(vertical = 8.dp))
         }
     }
 }

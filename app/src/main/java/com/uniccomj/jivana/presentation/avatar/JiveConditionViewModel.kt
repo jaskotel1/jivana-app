@@ -3,6 +3,7 @@ package com.uniccomj.jivana.presentation.avatar
 import android.database.sqlite.SQLiteException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.uniccomj.jivana.domain.time.BusinessTime
 import com.uniccomj.jivana.domain.usecase.ObserveJiveConditionUseCase
 import com.uniccomj.jivana.presentation.localDateChanges
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,7 +25,8 @@ import kotlinx.coroutines.flow.onStart
 class JiveConditionViewModel @Inject constructor(
     private val observeJiveCondition: ObserveJiveConditionUseCase,
     private val controller: JiveConditionController,
-    private val clock: Clock
+    private val clock: Clock,
+    private val time: BusinessTime = BusinessTime(clock)
 ) : ViewModel() {
     private val refreshRequests = MutableStateFlow(0L)
     private val mutableRefreshFailed = MutableStateFlow(false)
@@ -60,6 +62,6 @@ class JiveConditionViewModel @Inject constructor(
 
     /** Lifecycle cancels this monitor in the background; resume always catches up first. */
     suspend fun refreshWhileResumed() {
-        localDateChanges(clock).collect { refreshForCurrentDay() }
+        time.localDateChanges().collect { refreshForCurrentDay() }
     }
 }
