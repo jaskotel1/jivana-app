@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-/** Coordinates time changes with interactive writes in a session that can change its clock. */
+/** Serializes clock changes with commands and observations that write business state in LAB. */
 class BusinessTime(val clock: Clock, serialized: Boolean = false) {
     private val writes = if (serialized) Mutex() else null
     private val revision = MutableStateFlow(0L)

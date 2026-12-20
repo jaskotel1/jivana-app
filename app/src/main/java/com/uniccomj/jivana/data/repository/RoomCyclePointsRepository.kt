@@ -9,6 +9,7 @@ import com.uniccomj.jivana.domain.model.CyclePointsSnapshot
 import com.uniccomj.jivana.domain.repository.CyclePointsException
 import com.uniccomj.jivana.domain.repository.CyclePointsRejection
 import com.uniccomj.jivana.domain.repository.CyclePointsRepository
+import com.uniccomj.jivana.domain.time.BusinessTime
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
@@ -19,7 +20,8 @@ import kotlinx.coroutines.flow.map
 class RoomCyclePointsRepository @Inject constructor(
     private val database: JivanaDatabase,
     private val clock: Clock,
-    private val policy: CyclePointsPolicy = CyclePointsPolicy()
+    private val policy: CyclePointsPolicy = CyclePointsPolicy(),
+    private val time: BusinessTime = BusinessTime(clock)
 ) : CyclePointsRepository {
     private val dao get() = database.cyclePointsDao()
 
@@ -29,7 +31,7 @@ class RoomCyclePointsRepository @Inject constructor(
             "habit_skip_changes", "habit_periods", "habit_cycle_observations",
             "cycle_points_events", "cycle_points_epochs"
         ).map {
-            database.withTransaction {
+            database.withBusinessTime(time) {
                 refresh(cycleId, throughDate)
                 snapshot(cycleId)
             }

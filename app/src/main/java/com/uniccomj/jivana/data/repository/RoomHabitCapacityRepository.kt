@@ -8,6 +8,7 @@ import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
 import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
 import com.uniccomj.jivana.domain.model.HabitSlotGrantId
 import com.uniccomj.jivana.domain.repository.HabitCapacityRepository
+import com.uniccomj.jivana.domain.time.BusinessTime
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
@@ -19,7 +20,8 @@ class RoomHabitCapacityRepository @Inject constructor(
     private val database: JivanaDatabase,
     private val clock: Clock,
     policy: HabitCapacityPolicy,
-    availability: HabitCapacityAvailability
+    availability: HabitCapacityAvailability,
+    private val time: BusinessTime = BusinessTime(clock)
 ) : HabitCapacityRepository {
     private val persistence = HabitCapacityPersistence(database, policy, availability)
 
@@ -30,7 +32,7 @@ class RoomHabitCapacityRepository @Inject constructor(
         "habits",
         "habit_cycles",
         "habit_cycle_pauses"
-    ).map { refresh() }.distinctUntilChanged()
+    ).map { time.write { refresh() } }.distinctUntilChanged()
 
     override suspend fun refresh(): HabitCapacity = database.withTransaction {
         persistence.snapshot(persistence.reconcile(LocalDate.now(clock)))

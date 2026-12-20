@@ -2,6 +2,7 @@ package com.uniccomj.jivana.devtestlab
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.database.sqlite.SQLiteException
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -25,11 +26,18 @@ import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import com.uniccomj.jivana.domain.usecase.ManageCyclePointsUseCase
 import com.uniccomj.jivana.domain.usecase.ManageHabitSkipsUseCase
+import com.uniccomj.jivana.presentation.localDateChanges
 import dagger.Lazy
 import java.io.File
 import java.time.LocalDate
 import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -119,6 +127,43 @@ class LabStoreTest {
     }
 
     @Test
+    fun failedCommitKeepsProposedDateInvisibleToHome() = withLab { fixture ->
+        val initial = fixture.prepare("daily")
+        val time = fixture.environment.businessTime
+        val revision = time.changes.value
+        val observedDate = CompletableDeferred<LocalDate>()
+        coroutineScope {
+            fixture.commitFailure.armed = true
+            val update = async {
+                try {
+                    fixture.advance(7)
+                    error("Expected the transaction to fail")
+                } catch (expected: SQLiteException) {
+                    assertEquals("Forced LAB commit failure", expected.message)
+                }
+            }
+            try {
+                withTimeout(10_000) { fixture.commitFailure.beforeCommit.await() }
+                val home = async {
+                    try {
+                        observedDate.complete(time.localDateChanges().first())
+                    } finally {
+                        fixture.commitFailure.finish.countDown()
+                    }
+                    fixture.observeHome()
+                }
+                update.await()
+                assertEquals(initial.snapshot, home.await())
+                assertEquals(initial.snapshot.date, observedDate.await())
+            } finally {
+                fixture.commitFailure.finish.countDown()
+            }
+        }
+        assertEquals(initial, fixture.store.inspect())
+        assertEquals(revision, time.changes.value)
+    }
+
+    @Test
     fun replacementRollsBackAndResetKeepsNormalDevData() = withLab { fixture ->
         val normal = File(fixture.context.noBackupFilesDir.parentFile, "normal-dev-sentinel")
         normal.writeText("DEV")
@@ -163,11 +208,12 @@ class LabStoreTest {
         lateinit var store: LabStore
             private set
         val environment = AppEnvironment(context, Lazy { store })
+        val commitFailure = LabCommitFailure()
         private val database = Room.databaseBuilder(
             context,
             JivanaDatabase::class.java,
             environment.databaseName
-        ).build()
+        ).openHelperFactory(commitFailure).build()
         private val clock = environment.businessTime.clock
         private val policy = HabitCyclePolicyDefaults.newCycle
         private val capacity = HabitCapacityPolicy()
@@ -180,7 +226,8 @@ class LabStoreTest {
         private val cycles = RoomHabitCycleRepository(database, policy, points, clock, capacity)
         private val snapshots = RoomHomeHabitSnapshotRepository(
             database, clock, history, cycles, EnsureHabitSchedulesUseCase(habits, clock),
-            JiveConditionScorer(scoring), points, capacity, HabitCapacityAvailability()
+            JiveConditionScorer(scoring), points, capacity, HabitCapacityAvailability(),
+            environment.businessTime
         )
         private val actions = LabScenarioActions(
             database, environment, scoring, points, capacity, policy, cycles, snapshots,
@@ -200,6 +247,8 @@ class LabStoreTest {
         suspend fun advance(days: Long = 1): LabReadout = store.update {
             it.copy(simulated = checkNotNull(it.simulated).plusDays(days))
         }
+
+        suspend fun observeHome() = snapshots.observe(emptyFlow()).first()
 
         suspend fun act(index: Int, action: LabAction): LabReadout = store.update {
             actions.apply(snapshots.snapshot().habits[index], action, "test/${UUID.randomUUID()}")

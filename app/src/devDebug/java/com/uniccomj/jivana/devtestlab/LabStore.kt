@@ -48,28 +48,20 @@ internal class LabStore @Inject constructor(
     ): LabReadout = environment.businessTime.write {
         // Do not cancel between the database commit and publishing the observable revision.
         withContext(NonCancellable) {
-            var previous: LabState? = null
-            var committed = false
-            try {
-                val readout = database.withTransaction {
-                    val sql = storage()
-                    val before = sql.read()
-                    previous = before
-                    if (replace) sql.clearScenarioData()
-                    val next = operation(before)
-                    val at = next.simulated ?: ZonedDateTime.now()
-                    val snapshot = clock.at(at) { snapshots.snapshot() }
-                    sql.save(next)
-                    // Publish before Room releases other readers waiting on this transaction.
-                    clock.publish(next.simulated)
-                    readout(next, snapshot)
-                }
-                committed = true
-                environment.businessTime.invalidate()
-                readout
-            } finally {
-                if (!committed) previous?.let { clock.publish(it.simulated) }
+            val readout = database.withTransaction {
+                val sql = storage()
+                val before = sql.read()
+                if (replace) sql.clearScenarioData()
+                val next = operation(before)
+                val at = next.simulated ?: ZonedDateTime.now()
+                val snapshot = clock.at(at) { snapshots.snapshot() }
+                sql.save(next)
+                readout(next, snapshot)
             }
+            // Write observers also take the business-time lock before entering Room.
+            clock.publish(readout.state.simulated)
+            environment.businessTime.invalidate()
+            readout
         }
     }
 

@@ -32,9 +32,10 @@ internal object JiveModule {
     fun provideObserveJiveConditionUseCase(
         repository: HabitHistoryRepository,
         scorer: JiveConditionScorer,
-        ensureHabitSchedules: EnsureHabitSchedulesUseCase
+        ensureHabitSchedules: EnsureHabitSchedulesUseCase,
+        time: BusinessTime
     ): ObserveJiveConditionUseCase =
-        ObserveJiveConditionUseCase(repository, scorer, ensureHabitSchedules)
+        ObserveJiveConditionUseCase(repository, scorer, ensureHabitSchedules, time)
 
     @Provides
     @Singleton
