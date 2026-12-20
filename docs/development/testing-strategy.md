@@ -58,6 +58,22 @@ test or a smoke check of the actual artifact. Run a release build early when the
 specifically affects release packaging or an acceptance criterion requires it.
 Report shared checks omitted in PROD as NOT RUN with the reason.
 
+## DEV session preflight
+
+Before standard `devDebug` instrumentation, including the full regression, confirm that
+the selected test emulator uses **normal DEV data** and **device time**. Record the
+confirmed mode and device API in the run evidence.
+
+- Open **DEV Test Lab** and check the data and clock labels on the installed build.
+  If LAB is active, use **Exit LAB**, close the app as prompted, and relaunch it.
+  Verify **Normal DEV data** and **Device time** after the relaunch. The **Use device
+  time** action changes only the clock and leaves the LAB database selected.
+- Run LAB instrumentation with an isolated LAB fixture or a dedicated LAB test
+  environment. Keep it separate from the ordinary DEV regression session.
+- Preserve existing DEV and LAB data. If a test requires a clean data set, use a
+  dedicated test instance or fixture. If the run starts in the wrong mode, retain
+  its result and record the environment and diagnosis. Keep existing test assertions.
+
 ## Verification stages
 
 ### During implementation
