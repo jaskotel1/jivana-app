@@ -231,6 +231,7 @@ internal suspend fun JivanaDatabase.archiveHabitAndCycle(
         throw HabitOperationException.ActiveHabitsChanged()
     }
     val date = archivedAt.toLocalDate()
+    if (isClosedProfileDate(date)) throw HabitOperationException.ClosedProfileDate()
     if (cycle == null) {
         habitHistoryDao().deleteUncompletedSchedulesAfter(habitId, date.toEpochDay())
     } else if (cycle.closedThrough == null) {

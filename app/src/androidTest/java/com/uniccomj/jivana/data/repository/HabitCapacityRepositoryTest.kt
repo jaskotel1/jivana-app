@@ -295,6 +295,116 @@ class HabitCapacityRepositoryTest {
     }
 
     @Test
+    fun individualArchiveRejectsRollbackAndKeepsCommittedRetryIdempotent() = runTest {
+        assertSingleArchiveRespectsProfileWindow(scoped = false)
+    }
+
+    @Test
+    fun cycleArchiveRejectsRollbackAndKeepsCommittedRetryIdempotent() = runTest {
+        assertSingleArchiveRespectsProfileWindow(scoped = true)
+    }
+
+    private suspend fun assertSingleArchiveRespectsProfileWindow(scoped: Boolean) {
+        withDatabase { db ->
+            val cycleId = seedCycle(db, "habit", start)
+            val today = start.plusDays(3)
+            val closedPlan = today.minusDays(1)
+            val rollback = closedPlan.minusDays(1)
+            val policy = HabitCapacityPolicy(daysPerThreshold = 2)
+            val history = history(db, clockOn(today))
+            history.scheduleHabit("habit", setOf(start, closedPlan))
+            history.setHabitCompletedWithSchedule("habit", start, true, cycleId)
+            val habits = RoomHabitRepository(db, history, cyclePolicy, capacityPolicy = policy)
+            val savedCycle = db.habitCycleDao().getById(cycleId)
+            val saved = capacity(db, today, policy).refresh()
+            assertEquals(2, saved.grantedSlots)
+            assertEquals(1, saved.pendingGrants.size)
+
+            suspend fun archive(date: LocalDate) {
+                if (scoped) {
+                    RoomHabitCycleRepository(
+                        db,
+                        cyclePolicy,
+                        clock = clockOn(date),
+                        capacityPolicy = policy
+                    ).archiveCycle("habit", cycleId)
+                } else {
+                    habits.archive("habit", date.atStartOfDay(ZoneOffset.UTC))
+                }
+            }
+
+            for (closedDate in listOf(rollback, closedPlan)) {
+                assertTrue(
+                    "Cycle-scoped: $scoped, closed date: $closedDate",
+                    runCatching { archive(closedDate) }.exceptionOrNull()
+                        is HabitOperationException.ClosedProfileDate
+                )
+            }
+            assertNull(habits.getById("habit")?.archivedAt)
+            assertEquals(savedCycle, db.habitCycleDao().getById(cycleId))
+            val calendar = db.habitHistoryDao()
+            assertTrue(calendar.hasCyclePlan(cycleId, closedPlan.toEpochDay()))
+            assertEquals(listOf(start.toEpochDay()), calendar.cycleCompletedDays(cycleId))
+            assertEquals(saved, capacity(db, rollback, policy).refresh())
+
+            archive(today)
+            archive(rollback)
+            assertEquals(clockOn(today).instant(), habits.getById("habit")?.archivedAt)
+            assertEquals(
+                today.toEpochDay(),
+                db.habitCycleDao().getById(cycleId)?.cycle?.archivedEpochDay
+            )
+            assertEquals(
+                saved.pendingGrants,
+                capacity(db, today, policy).refresh().pendingGrants
+            )
+        }
+    }
+
+    @Test
+    fun legacyConflictResolutionRejectsRollbackForTheWholeSelection() = runTest {
+        withDatabase { db ->
+            seedCycle(db, "keep", start)
+            val cycleId = seedCycle(db, "remove", start)
+            val legacy = Habit("legacy", "Legacy", null, HabitSchedule.Daily, start)
+            db.habitDao().insert(legacy.toEntity(start))
+            val ids = setOf("keep", "remove", legacy.id)
+            val today = start.plusDays(3)
+            val closedPlan = today.minusDays(1)
+            val rollback = closedPlan.minusDays(1)
+            val policy = HabitCapacityPolicy(daysPerThreshold = 2)
+            val history = history(db, clockOn(today))
+            history.scheduleHabit("remove", setOf(closedPlan))
+            history.scheduleHabit(legacy.id, setOf(closedPlan))
+            val habits = RoomHabitRepository(db, history, cyclePolicy, capacityPolicy = policy)
+            val saved = capacity(db, today, policy).refresh()
+            val savedCycle = db.habitCycleDao().getById(cycleId)
+            val archiveAt = rollback.atStartOfDay(ZoneOffset.UTC)
+            assertTrue(
+                runCatching {
+                    habits.resolveActiveHabitConflict("keep", ids, archiveAt)
+                }.exceptionOrNull() is HabitOperationException.ClosedProfileDate
+            )
+            assertEquals(ids, db.habitDao().getActiveIds().toSet())
+            assertEquals(savedCycle, db.habitCycleDao().getById(cycleId))
+            assertTrue(db.habitHistoryDao().hasCyclePlan(cycleId, closedPlan.toEpochDay()))
+            assertTrue(db.habitHistoryDao().hasPlannedDate(legacy.id, closedPlan.toEpochDay()))
+            assertEquals(saved, capacity(db, rollback, policy).refresh())
+
+            habits.resolveActiveHabitConflict("keep", ids, today.atStartOfDay(ZoneOffset.UTC))
+            assertTrue(
+                runCatching {
+                    habits.resolveActiveHabitConflict("keep", ids, archiveAt)
+                }.exceptionOrNull() is HabitOperationException.ActiveHabitsChanged
+            )
+            assertEquals(listOf("keep"), db.habitDao().getActiveIds())
+            assertEquals(clockOn(today).instant(), habits.getById(legacy.id)?.archivedAt)
+            assertEquals(clockOn(today).instant(), habits.getById("remove")?.archivedAt)
+            assertEquals(saved.pendingGrants, capacity(db, today, policy).refresh().pendingGrants)
+        }
+    }
+
+    @Test
     fun changingTimeZoneKeepsClosedDateKeysAndDeduplication() = runTest {
         withDatabase { db ->
             seedCycle(db, "habit", start)
