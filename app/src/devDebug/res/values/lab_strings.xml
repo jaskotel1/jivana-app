@@ -29,6 +29,16 @@
     <string name="lab_capacity">Unlock a profile slot</string>
     <string name="lab_parallel">Parallel cycles · Pause / Resume / Skip</string>
     <string name="lab_recovery">Points · RESET · HIDDEN · RETURN</string>
+    <string name="lab_motivation_weekend">Motivation · DAILY and Saturday 0/3</string>
+    <string name="lab_motivation_success">Motivation · DAILY and Wednesday 3/3</string>
+    <string name="lab_motivation_state">Motivation %1$s · %2$s · reason %3$s</string>
+    <string name="lab_motivation_source">Habit %1$s\nCycle %2$s · period %3$s</string>
+    <string name="lab_motivation_inputs">Target %1$d · completed %2$d · Skip %3$d · required %4$d\nOpportunities %5$d · consecutive failures %6$d</string>
+    <string name="lab_motivation_feasibility">Full target reachable %1$s · threshold reachable %2$s\nEligible to prompt today %3$s</string>
+    <string name="lab_motivation_deadline">Period deadline %1$s\nNext intensity check %2$s</string>
+    <string name="lab_motivation_yes">yes</string>
+    <string name="lab_motivation_no">no</string>
+    <string name="lab_motivation_missing">—</string>
     <string name="lab_capacity_state">Slots %1$d/%2$d · closed active profile dates %3$d</string>
     <string name="lab_loaded">Prepared scenario · %1$s</string>
     <string name="lab_hidden">Jive · HIDDEN</string>

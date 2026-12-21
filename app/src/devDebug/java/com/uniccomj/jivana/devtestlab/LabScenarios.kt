@@ -49,6 +49,12 @@ internal object LabScenarios {
         },
         LabScenario("recovery", R.string.lab_recovery) {
             recovery()
+        },
+        LabScenario("motivation-weekend", R.string.lab_motivation_weekend) {
+            motivation("motivation-weekend", lastDateOffset = 5, reachWeeklyTarget = false)
+        },
+        LabScenario("motivation-success", R.string.lab_motivation_success) {
+            motivation("motivation-success", lastDateOffset = 2, reachWeeklyTarget = true)
         }
     )
 
@@ -93,6 +99,30 @@ internal object LabScenarios {
             complete(second)
         }
         return date.plusDays(2)
+    }
+
+    private suspend fun LabScenarioActions.motivation(
+        id: String,
+        lastDateOffset: Int,
+        reachWeeklyTarget: Boolean
+    ): ZonedDateTime {
+        val first = firstCycle(id, HabitSchedule.Daily, HabitCycleLengthDays)
+        val monday = start.plusDays(HabitCycleLengthDays.toLong() + 3)
+        lateinit var daily: LabCycle
+        lateinit var weekly: LabCycle
+        at(monday) {
+            settle()
+            daily = continueCycle(first, "lab/$id/continue")
+            weekly = create("B · WEEKLY_TARGET", HabitSchedule.WeeklyTarget(3), "lab/$id/second")
+        }
+        for (offset in 0..lastDateOffset) {
+            at(monday.plusDays(offset.toLong())) {
+                settle()
+                if (offset < lastDateOffset) complete(daily)
+                if (reachWeeklyTarget) complete(weekly)
+            }
+        }
+        return monday.plusDays(lastDateOffset.toLong()).withHour(17).withMinute(59)
     }
 
     private val HabitSchedule.label: String

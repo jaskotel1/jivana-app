@@ -1,6 +1,7 @@
 package com.uniccomj.jivana.domain.model
 
 import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -50,7 +51,9 @@ class HomeJiveReturnSessionTest {
         HabitCapacity(1, 0, 0, null, null, emptyList(), null),
         JiveCondition(hidden = hidden),
         sequence,
-        proof
+        proof,
+        ZoneOffset.UTC,
+        emptyMap()
     )
 
     private companion object {

@@ -15,16 +15,21 @@ import com.uniccomj.jivana.domain.repository.HomeHabitSnapshotRepository
 import com.uniccomj.jivana.domain.time.BusinessTime
 import com.uniccomj.jivana.domain.usecase.CalculateFailureRecoveryUseCase
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
+import com.uniccomj.jivana.domain.usecase.EvaluateHabitMotivationUseCase
 import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JivePeriodConditionAdapter
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RoomHomeHabitSnapshotRepository @Inject constructor(
@@ -41,21 +46,39 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
 ) : HomeHabitSnapshotRepository {
     private val capacity = HabitCapacityPersistence(database, capacityPolicy, capacityAvailability)
     private val periodCondition = JivePeriodConditionAdapter(scorer)
+    private val evaluateMotivation = EvaluateHabitMotivationUseCase()
 
-    override fun observe(refreshes: Flow<Unit>): Flow<HomeHabitSnapshot> = merge(
-        database.invalidationTracker.createFlow(
-            "habits", "habit_cycles", "habit_cycle_pauses", "habit_schedules",
-            "habit_completions", "cycle_completions", "cycle_schedules", "habit_day_interactions",
-            "habit_skip_changes", "habit_periods", "habit_cycle_observations",
-            "cycle_points_events", "cycle_finalizations", "failure_effects", "jive_returns",
-            "profile_habit_capacity", "profile_active_dates", "profile_habit_slot_grants"
-        ).map { },
-        refreshes
-    ).map { time.write { snapshot() } }.distinctUntilChanged()
+    override fun observe(refreshes: Flow<Unit>): Flow<HomeHabitSnapshot> = flow {
+        coroutineScope {
+            val signals = Channel<Unit>(Channel.CONFLATED)
+            launch {
+                merge(roomChanges(), refreshes, time.changes.map { }).collect { signals.send(it) }
+            }
+            signals.receive()
+            while (true) {
+                val snapshot = time.write { snapshot() }
+                emit(snapshot)
+                clock.awaitHomeSnapshotRefresh(
+                    snapshot.date,
+                    snapshot.zone,
+                    snapshot.nextMotivationRefreshAt,
+                    signals
+                )
+            }
+        }
+    }.distinctUntilChanged()
+
+    private fun roomChanges(): Flow<Unit> = database.invalidationTracker.createFlow(
+        "habits", "habit_cycles", "habit_cycle_pauses", "habit_schedules",
+        "habit_completions", "cycle_completions", "cycle_schedules", "habit_day_interactions",
+        "habit_skip_changes", "habit_periods", "habit_cycle_observations",
+        "cycle_points_events", "cycle_finalizations", "failure_effects", "jive_returns",
+        "profile_habit_capacity", "profile_active_dates", "profile_habit_slot_grants"
+    ).map { }
 
     internal suspend fun snapshot(): HomeHabitSnapshot = database.withTransaction {
-        val now = clock.instant()
-        val date = now.atZone(clock.zone).toLocalDate()
+        val now = clock.instant().atZone(clock.zone)
+        val date = now.toLocalDate()
         val profile = capacity.reconcile(date)
         schedules.ensureOnDate(date)
 
@@ -63,7 +86,7 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
         val cycleIds = habits.associate { habit ->
             habit.id to database.habitCycleDao().getLatestCycle(habit.id)?.cycle?.id
         }
-        val periodStates = HabitPeriodPersistence(database, pointsPolicy, now)
+        val periodStates = HabitPeriodPersistence(database, pointsPolicy, now.toInstant())
             .refreshAll(cycleIds.values.filterNotNull(), date)
         val canChangeToday = !database.isClosedProfileDate(date)
         val cards = habits.map { habit ->
@@ -79,7 +102,16 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
             date
         )
         val (sequence, proof) = JiveReturnPersistence(database).read(condition.hidden, date)
-        HomeHabitSnapshot(date, cards, capacity.snapshot(profile), condition, sequence, proof)
+        HomeHabitSnapshot(
+            date,
+            cards,
+            capacity.snapshot(profile),
+            condition,
+            sequence,
+            proof,
+            now.zone,
+            cards.associate { it.habitId to evaluateMotivation(it, now) }
+        )
     }
 
     private suspend fun readCycle(habit: HabitEntity, skips: HabitSkipState): HomeHabitCycle {

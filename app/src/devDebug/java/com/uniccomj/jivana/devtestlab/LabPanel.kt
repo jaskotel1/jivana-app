@@ -44,7 +44,9 @@ import com.uniccomj.jivana.core.ui.components.PrimaryButton
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
+import com.uniccomj.jivana.domain.model.HabitMotivation
 import com.uniccomj.jivana.domain.model.HomeHabit
+import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -299,7 +301,15 @@ private fun LabResults(
         )
     }
     if (freshReturn != null) Text(stringResource(R.string.lab_fresh_return, freshReturn))
+    if (snapshot.habits.isEmpty()) {
+        LabMotivationResult(
+            snapshot.selectedMotivation(null),
+            snapshot.zone
+        )
+    }
     snapshot.habits.forEach { habit ->
+        Text(habit.habit.name, style = MaterialTheme.typography.titleMedium)
+        LabMotivationResult(snapshot.motivationByHabit.getValue(habit.habitId), snapshot.zone)
         LabHabitResult(habit, readout.resetCounts[habit.cycleId] ?: 0, model, enabled)
     }
     if (LabScenarios.entries.any { it.id == readout.state.scenarioId && it.canAddSecondHabit }) {
@@ -310,6 +320,61 @@ private fun LabResults(
         )
     }
 }
+
+@Composable
+private fun LabMotivationResult(motivation: HabitMotivation, zone: ZoneId) {
+    val context = motivation.context
+    val missing = stringResource(R.string.lab_motivation_missing)
+    Text(
+        stringResource(
+            R.string.lab_motivation_state,
+            context.intensity.name,
+            context.event.name,
+            motivation.reason?.name ?: missing
+        ),
+        Modifier.testTag("test_lab_motivation")
+    )
+    Text(
+        stringResource(
+            R.string.lab_motivation_source,
+            context.habitId ?: missing,
+            context.cycleId ?: missing,
+            context.periodId?.startDate?.toString() ?: missing
+        )
+    )
+    val progress = motivation.progress ?: return
+    val period = progress.period
+    Text(
+        stringResource(
+            R.string.lab_motivation_inputs,
+            period.effectiveTarget,
+            period.completedDays,
+            period.skipCount,
+            period.requiredAfterSkip,
+            progress.remainingOpportunities,
+            progress.consecutiveFailures
+        )
+    )
+    Text(
+        stringResource(
+            R.string.lab_motivation_feasibility,
+            labYesNo(progress.fullTargetReachable),
+            labYesNo(progress.thresholdReachable),
+            labYesNo(motivation.canPromptForGoalToday)
+        )
+    )
+    Text(
+        stringResource(
+            R.string.lab_motivation_deadline,
+            motivation.validUntil?.atZone(zone)?.toString() ?: missing,
+            motivation.nextChangeAt?.atZone(zone)?.toString() ?: missing
+        )
+    )
+}
+
+@Composable
+private fun labYesNo(value: Boolean) =
+    stringResource(if (value) R.string.lab_motivation_yes else R.string.lab_motivation_no)
 
 @Composable
 private fun LabHabitResult(
@@ -326,7 +391,6 @@ private fun LabHabitResult(
         progress.activeDays
     }
     val period = cycle.skips.periods.lastOrNull { it.settledOn != null }
-    Text(habit.habit.name, style = MaterialTheme.typography.titleMedium)
     Text(
         stringResource(
             R.string.lab_habit_result,

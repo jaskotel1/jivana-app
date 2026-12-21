@@ -29,6 +29,16 @@
     <string name="lab_capacity">Odblokowanie miejsca</string>
     <string name="lab_parallel">Równoległe cykle · Pause / Resume / Skip</string>
     <string name="lab_recovery">Punkty · RESET · HIDDEN · RETURN</string>
+    <string name="lab_motivation_weekend">Motywacja · DAILY i sobota 0/3</string>
+    <string name="lab_motivation_success">Motywacja · DAILY i środa 3/3</string>
+    <string name="lab_motivation_state">Motywacja %1$s · %2$s · powód %3$s</string>
+    <string name="lab_motivation_source">Nawyk %1$s\nCykl %2$s · okres %3$s</string>
+    <string name="lab_motivation_inputs">Cel %1$d · wykonania %2$d · Skip %3$d · wymagane %4$d\nOkazje %5$d · kolejne porażki %6$d</string>
+    <string name="lab_motivation_feasibility">Pełny cel wykonalny %1$s · próg wykonalny %2$s\nPonaglenie dzisiaj %3$s</string>
+    <string name="lab_motivation_deadline">Koniec okresu %1$s\nKolejna kontrola intensywności %2$s</string>
+    <string name="lab_motivation_yes">tak</string>
+    <string name="lab_motivation_no">nie</string>
+    <string name="lab_motivation_missing">—</string>
     <string name="lab_capacity_state">Miejsca %1$d/%2$d · zamknięte daty aktywności profilu %3$d</string>
     <string name="lab_loaded">Przygotowany scenariusz · %1$s</string>
     <string name="lab_hidden">Jive · HIDDEN</string>
