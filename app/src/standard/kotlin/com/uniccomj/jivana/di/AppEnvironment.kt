@@ -7,6 +7,7 @@ import javax.inject.Singleton
 
 @Singleton
 internal class AppEnvironment @Inject constructor() {
+    val isLab = false
     val databaseName = "jivana.db"
     val businessTime = BusinessTime(DeviceClock())
     val requiresRestore = false

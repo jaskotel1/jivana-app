@@ -59,4 +59,11 @@
     <string name="lab_cancel">Cancel</string>
     <string name="lab_next">Next</string>
     <string name="lab_apply">Apply</string>
+    <string name="lab_messages">Jive message preview</string>
+    <string name="lab_message_choose">Choose source or demo key</string>
+    <string name="lab_message_snapshot">Current snapshot</string>
+    <string name="lab_message_demo">Demo text only</string>
+    <string name="lab_message_next">Next variant</string>
+    <string name="lab_message_fallback">Toggle semantic fallback</string>
+    <string name="lab_message_language">Preview language %1$s</string>
 </resources>

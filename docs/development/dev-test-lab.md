@@ -103,6 +103,10 @@ F3 zapisuje jeden RESET dla A i nie zmienia salda B. Od F4 seria zamkniętych po
 3. Przygotuj **Motywacja · DAILY i środa 3/3**. Weekly pokazuje TARGET_REACHED i brak ponaglenia. Okres nadal jest otwarty. Porównaj to z neutralnym statusem po Skip. Sprawdź, że zmiana widoczności w scenariuszu RESET / HIDDEN / RETURN jest osobnym odczytem.
 4. Z istniejących scenariuszy dni 59/60/61 i końca tygodnia odczytaj diagnostykę w ostatnim dniu oraz po rozliczeniu. Po cofnięciu daty do zamkniętego okresu nie pojawia się ponaglenie. W trybie czasu urządzenia otwarty panel odświeża diagnostykę po granicy czasowej.
 
+## Podgląd katalogu JIV-83
+
+Otwórz **Podgląd komunikatów Jive’a** w izolowanej sesji LAB. Wybierz bieżący snapshot i nawyk, aby porównać odczyt z intensywnością JIV-81. W trybie demonstracyjnym wybierz klucz, przewiń warianty i porównaj tekst zastępczy. Przełączenie PL/EN zachowuje identyfikator wariantu. Demonstracyjny RETURN pokazuje tekst bez zmiany widoczności ani zapisu zdarzenia. Podgląd nie korzysta z historii wariantów zwykłej sesji.
+
 ## Odbiór UI po integracji
 
 W bazie z JIV-88 dostępne są odczyty i operacje LAB dla wielu nawyków. Zwykłe tworzenie kolejnych nawyków, selektor Home, przyznanie miejsca w UI i jeden dymek RETURN w tej samej wizycie wymagają [JIV-85 Stage 2](https://linear.app/jivana/issue/JIV-85). Po integracji powtórz powyższe przypadki w zwykłym Home, uwzględniając odtworzenie wyboru, akcje po `habitId/cycleId` i RETURN połączony z finalizacją 60/60. Po ponownym przygotowaniu scenariusza RETURN rozpocznij nową wizytę na Home, aby ustalić punkt odniesienia dla świeżego dowodu. Odbiór kontynuacji z normalnego Home wymaga [JIV-80](https://linear.app/jivana/issue/JIV-80).
