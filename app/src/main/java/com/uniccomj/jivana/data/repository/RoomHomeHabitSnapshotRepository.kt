@@ -12,6 +12,7 @@ import com.uniccomj.jivana.domain.model.HomeHabit
 import com.uniccomj.jivana.domain.model.HomeHabitCycle
 import com.uniccomj.jivana.domain.model.HomeHabitSnapshot
 import com.uniccomj.jivana.domain.repository.HomeHabitSnapshotRepository
+import com.uniccomj.jivana.domain.time.BusinessTime
 import com.uniccomj.jivana.domain.usecase.CalculateFailureRecoveryUseCase
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
@@ -35,7 +36,8 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
     private val scorer: JiveConditionScorer,
     private val pointsPolicy: CyclePointsPolicy,
     capacityPolicy: HabitCapacityPolicy,
-    capacityAvailability: HabitCapacityAvailability
+    capacityAvailability: HabitCapacityAvailability,
+    private val time: BusinessTime = BusinessTime(clock)
 ) : HomeHabitSnapshotRepository {
     private val capacity = HabitCapacityPersistence(database, capacityPolicy, capacityAvailability)
     private val periodCondition = JivePeriodConditionAdapter(scorer)
@@ -49,7 +51,7 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
             "profile_habit_capacity", "profile_active_dates", "profile_habit_slot_grants"
         ).map { },
         refreshes
-    ).map { snapshot() }.distinctUntilChanged()
+    ).map { time.write { snapshot() } }.distinctUntilChanged()
 
     internal suspend fun snapshot(): HomeHabitSnapshot = database.withTransaction {
         val now = clock.instant()

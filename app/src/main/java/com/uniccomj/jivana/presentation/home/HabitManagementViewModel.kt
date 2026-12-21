@@ -11,6 +11,7 @@ import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.repository.HabitPauseRejection
 import com.uniccomj.jivana.domain.repository.HabitSkipException
 import com.uniccomj.jivana.domain.repository.HabitSkipRejection
+import com.uniccomj.jivana.domain.time.BusinessTime
 import com.uniccomj.jivana.domain.usecase.ManageActiveHabitsUseCase
 import com.uniccomj.jivana.domain.usecase.ManageHabitSkipsUseCase
 import com.uniccomj.jivana.domain.usecase.TrackHabitCycleUseCase
@@ -50,7 +51,8 @@ class HabitManagementViewModel @Inject constructor(
     private val manage: ManageActiveHabitsUseCase,
     private val track: TrackHabitCycleUseCase,
     private val clock: Clock,
-    private val manageSkips: ManageHabitSkipsUseCase
+    private val manageSkips: ManageHabitSkipsUseCase,
+    private val time: BusinessTime = BusinessTime(clock)
 ) : ViewModel() {
     private val currentDate = MutableStateFlow(LocalDate.now(clock))
     private val mutableState = MutableStateFlow(HabitManagementState())
@@ -98,7 +100,7 @@ class HabitManagementViewModel @Inject constructor(
     }
 
     suspend fun refreshWhileResumed() {
-        localDateChanges(clock).collect { date ->
+        time.localDateChanges().collect { date ->
             if (date != currentDate.value) mutableState.update { it.copy(pauseError = null) }
             currentDate.value = date
         }
@@ -114,7 +116,7 @@ class HabitManagementViewModel @Inject constructor(
         }
         viewModelScope.launch {
             try {
-                action()
+                time.write(action)
             } catch (_: HabitOperationException.ActiveHabitsChanged) {
                 mutableState.update { it.copy(failed = true) }
             } catch (_: HabitOperationException.ClosedProfileDate) {

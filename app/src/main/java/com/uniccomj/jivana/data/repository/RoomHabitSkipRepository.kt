@@ -10,6 +10,7 @@ import com.uniccomj.jivana.domain.model.HabitSkipState
 import com.uniccomj.jivana.domain.repository.HabitSkipException
 import com.uniccomj.jivana.domain.repository.HabitSkipRejection
 import com.uniccomj.jivana.domain.repository.HabitSkipRepository
+import com.uniccomj.jivana.domain.time.BusinessTime
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
@@ -20,7 +21,8 @@ import kotlinx.coroutines.flow.map
 class RoomHabitSkipRepository @Inject constructor(
     private val database: JivanaDatabase,
     private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy(),
-    private val clock: Clock = Clock.systemDefaultZone()
+    private val clock: Clock = Clock.systemDefaultZone(),
+    private val time: BusinessTime = BusinessTime(clock)
 ) : HabitSkipRepository {
     private val dao get() = database.habitPeriodDao()
 
@@ -34,9 +36,9 @@ class RoomHabitSkipRepository @Inject constructor(
             "habit_periods",
             "habit_cycle_observations"
         ).map {
-            database.withTransaction {
+            database.withBusinessTime(time) {
                 val cycleId = database.habitCycleDao().getLatestCycle(habitId)?.cycle?.id
-                    ?: return@withTransaction null
+                    ?: return@withBusinessTime null
                 val now = clock.instant()
                 val today = now.atZone(clock.zone).toLocalDate()
                 HabitPeriodPersistence(database, pointsPolicy, now)

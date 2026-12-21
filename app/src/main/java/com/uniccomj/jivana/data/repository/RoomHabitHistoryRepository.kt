@@ -17,6 +17,7 @@ import com.uniccomj.jivana.domain.model.completionRejection
 import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
 import com.uniccomj.jivana.domain.repository.HabitHistoryRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
+import com.uniccomj.jivana.domain.time.BusinessTime
 import com.uniccomj.jivana.domain.usecase.CalculateFailureRecoveryUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import java.time.Clock
@@ -37,7 +38,8 @@ class RoomHabitHistoryRepository @Inject constructor(
     private val scoringConfig: JiveScoringConfig,
     private val completionEvents: HabitCompletionEvents,
     private val clock: Clock,
-    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy()
+    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy(),
+    private val time: BusinessTime = BusinessTime(clock)
 ) : HabitHistoryRepository {
     private val dao get() = database.habitHistoryDao()
 
@@ -48,7 +50,7 @@ class RoomHabitHistoryRepository @Inject constructor(
             "habit_day_interactions", "habit_skip_changes",
             "habit_periods", "habit_cycle_observations"
         ).map {
-            database.withTransaction {
+            database.withBusinessTime(time) {
                 val now = clock.instant()
                 val today = now.atZone(clock.zone).toLocalDate()
                 val cycleDao = database.habitCycleDao()

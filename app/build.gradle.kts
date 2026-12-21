@@ -66,6 +66,14 @@ android {
     }
 }
 
+androidComponents {
+    onVariants { variant ->
+        if (variant.name != "devDebug") {
+            checkNotNull(variant.sources.kotlin).addStaticSourceDirectory("src/standard/kotlin")
+        }
+    }
+}
+
 ktlint {
     version.set(libs.versions.ktlint.get())
     android.set(true)

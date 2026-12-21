@@ -24,8 +24,8 @@ import java.time.temporal.TemporalAdjusters
 /** Call inside the same Room transaction as the source read or explicit correction. */
 internal class HabitPeriodPersistence(
     private val database: JivanaDatabase,
-    private val pointsPolicy: CyclePointsPolicy = CyclePointsPolicy(),
-    private val createdAt: Instant = Instant.now()
+    private val pointsPolicy: CyclePointsPolicy,
+    private val createdAt: Instant
 ) {
     private val dao get() = database.habitPeriodDao()
 

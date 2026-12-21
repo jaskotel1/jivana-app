@@ -356,6 +356,10 @@ this policy never weakens them.
 * API 35 / `devDebug`, standard screen width and 100% text are the development defaults.
   Run JVM, instrumentation, Room migration and full development regression tests in DEV,
   selecting scope and timing by risk.
+* Before standard DEV instrumentation, confirm the selected emulator uses normal DEV data
+  and the device clock. Run LAB tests in their own isolated environment. Preserve existing
+  data when switching sessions. Follow the [DEV session preflight](docs/development/testing-strategy.md#dev-session-preflight)
+  and record the confirmed mode in the test evidence.
 * During implementation, batch coherent changes and run tests for the changed behavior
   and its immediate dependencies. Do not run full instrumentation regression after each
   small fix. Rerun a wider suite only when new scope, failures or remaining risk justify it.

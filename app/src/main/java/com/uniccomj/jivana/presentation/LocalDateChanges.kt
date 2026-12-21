@@ -1,11 +1,14 @@
 package com.uniccomj.jivana.presentation
 
+import com.uniccomj.jivana.domain.time.BusinessTime
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 
@@ -28,3 +31,6 @@ internal fun localDateChanges(clock: Clock) = flow {
 }
 
 private const val MaximumDateCheckMillis = 60_000L
+
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun BusinessTime.localDateChanges() = changes.flatMapLatest { localDateChanges(clock) }

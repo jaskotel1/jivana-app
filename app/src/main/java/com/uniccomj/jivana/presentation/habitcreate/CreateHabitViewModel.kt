@@ -6,8 +6,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.repository.HabitOperationException
+import com.uniccomj.jivana.domain.time.BusinessTime
+import com.uniccomj.jivana.domain.time.DeviceClock
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.HabitValidationException
+import com.uniccomj.jivana.presentation.localDateChanges
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.IOException
 import java.time.LocalDate
@@ -15,12 +18,14 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 class CreateHabitViewModel @Inject constructor(
     private val createHabit: CreateHabitUseCase,
-    private val savedState: SavedStateHandle
+    private val savedState: SavedStateHandle,
+    private val time: BusinessTime = BusinessTime(DeviceClock())
 ) : ViewModel() {
     private val requestToken =
         savedState.get<String>(RequestKey) ?: UUID.randomUUID().toString().also {
@@ -42,6 +47,7 @@ class CreateHabitViewModel @Inject constructor(
     )
     val state = mutableState.asStateFlow()
     internal val today = createHabit::today
+    internal val dates = time.localDateChanges().map { today() }
 
     internal fun openForm(
         template: HabitTemplate? = null,
@@ -123,13 +129,15 @@ class CreateHabitViewModel @Inject constructor(
                 } else {
                     HabitSchedule.Daily
                 }
-                createHabit.createWithSchedule(
-                    name = input.name,
-                    description = input.description,
-                    schedule = schedule,
-                    requestToken = requestToken,
-                    startDate = input.startDate
-                )
+                time.write {
+                    createHabit.createWithSchedule(
+                        name = input.name,
+                        description = input.description,
+                        schedule = schedule,
+                        requestToken = requestToken,
+                        startDate = input.startDate
+                    )
+                }
                 savedState[SavedKey] = true
                 savedState.clearHabitDraft()
                 CreateHabitUiState(saved = true)

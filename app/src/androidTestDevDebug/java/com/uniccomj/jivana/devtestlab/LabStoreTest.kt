@@ -1,0 +1,260 @@
+package com.uniccomj.jivana.devtestlab
+
+import android.content.Context
+import android.content.ContextWrapper
+import android.database.sqlite.SQLiteException
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.uniccomj.jivana.data.local.database.JivanaDatabase
+import com.uniccomj.jivana.data.repository.RoomCyclePointsRepository
+import com.uniccomj.jivana.data.repository.RoomHabitCycleRepository
+import com.uniccomj.jivana.data.repository.RoomHabitHistoryRepository
+import com.uniccomj.jivana.data.repository.RoomHabitRepository
+import com.uniccomj.jivana.data.repository.RoomHabitSkipRepository
+import com.uniccomj.jivana.data.repository.RoomHomeHabitSnapshotRepository
+import com.uniccomj.jivana.di.AppEnvironment
+import com.uniccomj.jivana.domain.model.CyclePointsPolicy
+import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
+import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
+import com.uniccomj.jivana.domain.model.HabitCompletionEvents
+import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
+import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
+import com.uniccomj.jivana.domain.model.HomeJiveReturnSession
+import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
+import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
+import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
+import com.uniccomj.jivana.domain.usecase.ManageCyclePointsUseCase
+import com.uniccomj.jivana.domain.usecase.ManageHabitSkipsUseCase
+import com.uniccomj.jivana.presentation.localDateChanges
+import dagger.Lazy
+import java.io.File
+import java.time.LocalDate
+import java.util.UUID
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class LabStoreTest {
+    @Test
+    fun boundariesAndCapacityFollowRealPeriodClosures() = withLab { fixture ->
+        val daily = fixture.prepare("daily")
+        assertEquals(59, daily.snapshot.habits.single().currentCycle!!.state.progress.activeDays)
+        val day60 = fixture.advance()
+        val lastDay = day60.snapshot.habits.single().currentCycle!!
+        assertEquals(60, lastDay.state.progress.activeDays)
+        assertEquals(HabitCycleResultStatus.IN_PROGRESS, lastDay.resultStatus)
+        assertNull(lastDay.skips.periods.last().settledOn)
+        assertEquals(1, day60.snapshot.capacity.grantedSlots)
+        val day61 = fixture.advance()
+        assertEquals(60L, day61.snapshot.capacity.qualifyingDays)
+        assertEquals(2, day61.snapshot.capacity.grantedSlots)
+        assertEquals(
+            HabitCycleResultStatus.FINALIZED,
+            day61.snapshot.habits.single().currentCycle!!.resultStatus
+        )
+
+        val weekly = fixture.prepare("weekly")
+        val untilLast = fixture.advance()
+        assertEquals(weekly.snapshot.date.plusDays(1), untilLast.snapshot.date)
+        val lastWeek = untilLast.snapshot.habits.single().currentCycle!!
+        assertEquals(HabitCycleResultStatus.IN_PROGRESS, lastWeek.resultStatus)
+        assertNull(lastWeek.skips.periods.last().settledOn)
+        assertEquals(
+            HabitCycleResultStatus.FINALIZED,
+            fixture.advance().snapshot.habits.single().currentCycle!!.resultStatus
+        )
+        val repeat = fixture.prepare("daily")
+        assertEquals(daily.state, repeat.state)
+        assertEquals(daily.snapshot.capacity, repeat.snapshot.capacity)
+        assertEquals(daily.snapshot.habits.single().habit, repeat.snapshot.habits.single().habit)
+        assertEquals(
+            daily.snapshot.habits.single().currentCycle!!.balance,
+            repeat.snapshot.habits.single().currentCycle!!.balance
+        )
+        assertEquals(LocalDate.of(2027, 3, 3), repeat.snapshot.date)
+    }
+
+    @Test
+    fun realFailuresRestoreVisibilityOnceAndSurviveReopen() = withLab { fixture ->
+        val initial = fixture.prepare("recovery")
+        val a = initial.snapshot.habits.first()
+        val b = initial.snapshot.habits.last()
+        val f3 = fixture.advance(2)
+        assertEquals(1, f3.resetCounts[a.cycleId])
+        assertEquals(0, f3.resetCounts[b.cycleId])
+        assertEquals(20L, f3.snapshot.habits.last().currentCycle!!.balance)
+        val hidden = fixture.advance(2)
+        assertTrue(hidden.snapshot.condition.hidden)
+        val visit = HomeJiveReturnSession()
+        assertNull(visit.accept(hidden.snapshot))
+        fixture.act(0, LabAction.COMPLETE)
+        val aSucceeded = fixture.advance()
+        assertTrue(aSucceeded.snapshot.condition.hidden)
+        assertNull(visit.accept(aSucceeded.snapshot))
+        fixture.act(1, LabAction.COMPLETE)
+        val recovered = fixture.advance()
+        assertFalse(recovered.snapshot.condition.hidden)
+        assertEquals(b.cycleId, visit.accept(recovered.snapshot)?.periodId?.cycleId)
+        assertNull(visit.accept(fixture.store.inspect().snapshot))
+
+        Fixture(fixture.context).use { reopened ->
+            reopened.store.restore()
+            val saved = reopened.store.inspect()
+            assertEquals(recovered.state, saved.state)
+            assertEquals(recovered.snapshot.returnSequence, saved.snapshot.returnSequence)
+            assertNull(HomeJiveReturnSession().accept(saved.snapshot))
+            val earlier = reopened.advance(-2)
+            assertEquals(saved.resetCounts, earlier.resetCounts)
+            assertEquals(saved.snapshot.returnSequence, earlier.snapshot.returnSequence)
+            val actual = reopened.store.update { it.copy(simulated = null) }
+            assertNull(actual.state.simulated)
+            assertEquals(2, actual.snapshot.habits.size)
+        }
+    }
+
+    @Test
+    fun failedCommitKeepsProposedDateInvisibleToHome() = withLab { fixture ->
+        val initial = fixture.prepare("daily")
+        val time = fixture.environment.businessTime
+        val revision = time.changes.value
+        val observedDate = CompletableDeferred<LocalDate>()
+        coroutineScope {
+            fixture.commitFailure.armed = true
+            val update = async {
+                try {
+                    fixture.advance(7)
+                    error("Expected the transaction to fail")
+                } catch (expected: SQLiteException) {
+                    assertEquals("Forced LAB commit failure", expected.message)
+                }
+            }
+            try {
+                withTimeout(10_000) { fixture.commitFailure.beforeCommit.await() }
+                val home = async {
+                    try {
+                        observedDate.complete(time.localDateChanges().first())
+                    } finally {
+                        fixture.commitFailure.finish.countDown()
+                    }
+                    fixture.observeHome()
+                }
+                update.await()
+                assertEquals(initial.snapshot, home.await())
+                assertEquals(initial.snapshot.date, observedDate.await())
+            } finally {
+                fixture.commitFailure.finish.countDown()
+            }
+        }
+        assertEquals(initial, fixture.store.inspect())
+        assertEquals(revision, time.changes.value)
+    }
+
+    @Test
+    fun replacementRollsBackAndResetKeepsNormalDevData() = withLab { fixture ->
+        val normal = File(fixture.context.noBackupFilesDir.parentFile, "normal-dev-sentinel")
+        normal.writeText("DEV")
+        val original = fixture.prepare("parallel")
+        assertEquals(2, original.snapshot.habits.size)
+        assertNotEquals(
+            original.snapshot.habits.first().cycleId,
+            original.snapshot.habits.last().cycleId
+        )
+        try {
+            fixture.store.update(replace = true) { error("Interrupted setup") }
+            error("Expected setup to fail")
+        } catch (expected: IllegalStateException) {
+            assertEquals("Interrupted setup", expected.message)
+        }
+        assertEquals(original.state, fixture.store.inspect().state)
+        assertEquals(2, fixture.store.inspect().snapshot.habits.size)
+        assertNotNull(fixture.environment.labClock.reading())
+        val reset = fixture.store.update(replace = true) { LabState() }
+        assertEquals(LabState(), reset.state)
+        assertTrue(reset.snapshot.habits.isEmpty())
+        assertTrue(reset.resetCounts.isEmpty())
+        assertEquals("DEV", normal.readText())
+    }
+
+    private fun withLab(test: suspend (Fixture) -> Unit) = runBlocking {
+        val target = InstrumentationRegistry.getInstrumentation().targetContext
+        val directory = File(target.cacheDir, "lab-test-${UUID.randomUUID()}").apply { mkdirs() }
+        val context = object : ContextWrapper(target) {
+            override fun getNoBackupFilesDir() = File(directory, "no-backup").apply { mkdirs() }
+        }
+        try {
+            AppEnvironment(context, Lazy { error("Unexpected store") }).selectForNextStart(true)
+            Fixture(context).use { test(it) }
+        } finally {
+            directory.deleteRecursively()
+        }
+        Unit
+    }
+
+    private class Fixture(val context: Context) : AutoCloseable {
+        lateinit var store: LabStore
+            private set
+        val environment = AppEnvironment(context, Lazy { store })
+        val commitFailure = LabCommitFailure()
+        private val database = Room.databaseBuilder(
+            context,
+            JivanaDatabase::class.java,
+            environment.databaseName
+        ).openHelperFactory(commitFailure).build()
+        private val clock = environment.businessTime.clock
+        private val policy = HabitCyclePolicyDefaults.newCycle
+        private val capacity = HabitCapacityPolicy()
+        private val points = CyclePointsPolicy()
+        private val scoring = JiveScoringConfig()
+        private val history =
+            RoomHabitHistoryRepository(database, scoring, HabitCompletionEvents(), clock, points)
+        private val habits =
+            RoomHabitRepository(database, history, policy, points, capacity, clock = clock)
+        private val cycles = RoomHabitCycleRepository(database, policy, points, clock, capacity)
+        private val snapshots = RoomHomeHabitSnapshotRepository(
+            database, clock, history, cycles, EnsureHabitSchedulesUseCase(habits, clock),
+            JiveConditionScorer(scoring), points, capacity, HabitCapacityAvailability(),
+            environment.businessTime
+        )
+        private val actions = LabScenarioActions(
+            database, environment, scoring, points, capacity, policy, cycles, snapshots,
+            ManageHabitSkipsUseCase(RoomHabitSkipRepository(database, points, clock), clock),
+            ManageCyclePointsUseCase(RoomCyclePointsRepository(database, clock, points), clock)
+        )
+
+        init {
+            store = LabStore(database, environment, snapshots)
+        }
+
+        suspend fun prepare(id: String): LabReadout = store.update(replace = true) {
+            val scenario = LabScenarios.entries.single { it.id == id }
+            LabState(scenario.prepare(actions), id)
+        }
+
+        suspend fun advance(days: Long = 1): LabReadout = store.update {
+            it.copy(simulated = checkNotNull(it.simulated).plusDays(days))
+        }
+
+        suspend fun observeHome() = snapshots.observe(emptyFlow()).first()
+
+        suspend fun act(index: Int, action: LabAction): LabReadout = store.update {
+            actions.apply(snapshots.snapshot().habits[index], action, "test/${UUID.randomUUID()}")
+            it
+        }
+
+        override fun close() = database.close()
+    }
+}
