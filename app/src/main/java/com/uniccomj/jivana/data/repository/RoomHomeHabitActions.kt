@@ -58,7 +58,8 @@ class RoomHomeHabitActions @Inject constructor(
                     habitId,
                     context.requireCycleId(),
                     action.date,
-                    action.completed
+                    action.completed,
+                    now
                 )
                 if (recorded) {
                     return HomeHabitActionResult.RECORDED

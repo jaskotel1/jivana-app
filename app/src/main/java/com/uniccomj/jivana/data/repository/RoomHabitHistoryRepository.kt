@@ -22,6 +22,7 @@ import com.uniccomj.jivana.domain.usecase.CalculateFailureRecoveryUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import java.time.Clock
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -166,13 +167,14 @@ class RoomHabitHistoryRepository @Inject constructor(
         cycleId: String?
     ) = setCompletion(habitId, date, completed, materializeSchedule = true, cycleId = cycleId)
 
-    /** The caller owns commit and routes feedback to the originating card. */
+    /** The caller owns commit and supplies the same time used to verify the card. */
     internal suspend fun setCardCompletion(
         habitId: String,
         cycleId: String,
         date: LocalDate,
-        completed: Boolean
-    ): Boolean = writeCompletion(habitId, date, completed, true, cycleId) && completed
+        completed: Boolean,
+        verifiedAt: ZonedDateTime
+    ): Boolean = writeCompletion(habitId, date, completed, true, cycleId, verifiedAt) && completed
 
     private suspend fun setCompletion(
         habitId: String,
@@ -190,12 +192,14 @@ class RoomHabitHistoryRepository @Inject constructor(
         date: LocalDate,
         completed: Boolean,
         materializeSchedule: Boolean,
-        cycleId: String?
+        cycleId: String?,
+        verifiedAt: ZonedDateTime? = null
     ): Boolean {
         require(habitId.isNotBlank()) { "Habit id cannot be blank" }
         return database.withTransaction {
-            val instant = clock.instant()
-            val today = instant.atZone(clock.zone).toLocalDate()
+            val now = verifiedAt ?: ZonedDateTime.now(clock)
+            val instant = now.toInstant()
+            val today = now.toLocalDate()
             val entity = database.habitDao().getById(habitId)
             val cycle = cycleForCompletion(habitId, cycleId)
             val habit = entity?.toDomain()?.let {

@@ -30,6 +30,7 @@ import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.repository.HomeHabitAction
 import com.uniccomj.jivana.domain.repository.HomeHabitActionResult
 import com.uniccomj.jivana.domain.repository.HomeHabitContext
+import com.uniccomj.jivana.domain.time.BusinessTime
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
@@ -38,7 +39,12 @@ import com.uniccomj.jivana.domain.usecase.ManageHabitSkipsUseCase
 import com.uniccomj.jivana.presentation.localDateChanges
 import dagger.Lazy
 import java.io.File
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -188,6 +194,26 @@ class LabStoreTest {
         assertEquals(b.habitId, archived.resolveSelection(a.habitId)?.habitId)
         assertEquals(1, archived.capacity.freeSlots)
         assertFalse(archived.capacity.canCreate)
+    }
+
+    @Test
+    fun lastDayCompletionUsesVerifiedDateAcrossMidnight() = withLab { fixture ->
+        fixture.prepare("daily")
+        val lastDay = fixture.advance().snapshot
+        val before = lastDay.date.plusDays(1).atStartOfDay(lastDay.zone).minusSeconds(1)
+        fixture.completeThroughClockChange(lastDay.homeContext(0), before, before.plusSeconds(1))
+    }
+
+    @Test
+    fun lastDayCompletionUsesVerifiedZoneWhenDeviceZoneChanges() = withLab { fixture ->
+        fixture.prepare("daily")
+        val lastDay = fixture.advance().snapshot
+        val before = lastDay.date.atStartOfDay(lastDay.zone).plusMinutes(1)
+        fixture.completeThroughClockChange(
+            lastDay.homeContext(0),
+            before,
+            before.withZoneSameInstant(ZoneOffset.UTC)
+        )
     }
 
     private fun HomeHabitSnapshot.homeContext(index: Int): HomeHabitContext {
@@ -369,6 +395,37 @@ class LabStoreTest {
             it.copy(simulated = checkNotNull(it.simulated).plusDays(days))
         }
 
+        suspend fun completeThroughClockChange(
+            context: HomeHabitContext,
+            before: ZonedDateTime,
+            after: ZonedDateTime
+        ) {
+            val changingClock = ClockChangesAfterFirstRead(before, after)
+            val historyWithChangingClock = RoomHabitHistoryRepository(
+                database,
+                scoring,
+                HabitCompletionEvents(),
+                changingClock,
+                points
+            )
+            val commands = RoomHomeHabitActions(
+                database,
+                BusinessTime(changingClock),
+                habits,
+                cycles,
+                historyWithChangingClock,
+                skips
+            )
+            val result = commands.execute(
+                context,
+                HomeHabitAction.Completion(context.date, completed = true)
+            )
+            assertEquals(HomeHabitActionResult.RECORDED, result)
+            val updated = checkNotNull(observeHome().habits.single().currentCycle)
+            assertTrue(context.date in updated.completedDates)
+            assertEquals(HabitCycleResultStatus.IN_PROGRESS, updated.resultStatus)
+        }
+
         suspend fun observeHome() = snapshots.observe(emptyFlow()).first()
 
         suspend fun observeWatchful(habitId: String, observedCalm: CompletableDeferred<Unit>) =
@@ -387,5 +444,27 @@ class LabStoreTest {
         }
 
         override fun close() = database.close()
+    }
+
+    private class ClockChangesAfterFirstRead(
+        private val before: ZonedDateTime,
+        private val after: ZonedDateTime
+    ) : Clock() {
+        private var reads = 0
+
+        override fun instant(): Instant = if (reads++ ==
+            0
+        ) {
+            before.toInstant()
+        } else {
+            after.toInstant()
+        }
+
+        override fun getZone(): ZoneId = if (reads <= 1) before.zone else after.zone
+
+        override fun withZone(zone: ZoneId): Clock = ClockChangesAfterFirstRead(
+            before.withZoneSameInstant(zone),
+            after.withZoneSameInstant(zone)
+        )
     }
 }
