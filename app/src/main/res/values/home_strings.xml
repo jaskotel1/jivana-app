@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_action_stale">The habit or date changed. Check the current card and try again.</string>
+    <string name="home_selected_habit">Selected habit: %1$s</string>
+    <string name="home_capacity_title">Habit slots</string>
+    <string name="home_capacity_counts">Granted: %1$d · In use: %2$d · Free: %3$d</string>
+    <string name="home_capacity_progress">Next slot: %1$d of %2$d closed active days</string>
+    <string name="home_capacity_full">All habit slots are in use. Archive a habit to free a slot.</string>
+    <string name="home_capacity_over">More habits are in use than there are slots. Bring the number in use below the number granted to add another habit.</string>
+    <string name="home_capacity_unavailable">Adding another habit is currently unavailable.</string>
+    <string name="home_finalizing">Finalizing your cycle</string>
+    <string name="home_daily">Daily</string>
+    <string name="home_weekly">Weekly target</string>
+    <string name="home_selected_days">Selected weekdays</string>
+    <string name="home_schedule_date">%1$s · %2$s</string>
+    <string name="home_not_done">Not completed today</string>
+    <string name="home_done_today">Completed today</string>
+    <string name="home_skipped_today">Skipped today</string>
+    <string name="home_no_obligation">No obligation today</string>
+    <string name="home_complete_for_date">Complete %1$s for %2$s</string>
+    <string name="home_saving">Saving…</string>
+    <string name="home_habit_options">More options for %1$s</string>
+    <string name="home_archive_confirmation">Archive “%1$s”? The cycle will stop, its history will be kept and a habit slot will be freed.</string>
+    <string name="home_points">Cycle points: %1$d</string>
+    <string name="home_week_range">%1$s – %2$s</string>
+    <string name="home_week_stats">Configured target %1$d per week · This period’s threshold %2$d · Active days %3$d</string>
+    <string name="home_week_counts">Actual completions %1$d · Skip units %2$d · Required after Skip %3$d</string>
+    <string name="home_week_target_reached">Target reached. Settlement follows at the end of the period.</string>
+    <string name="home_week_skip_reached">Threshold after Skip reached. The period is still open.</string>
+    <string name="home_read_only">Read only</string>
+    <string name="home_correct">Correct entry</string>
+    <string name="home_correct_date">Date: %1$s</string>
+    <string name="home_correct_add">Mark completed</string>
+    <string name="home_correct_undo">Undo completion</string>
+    <string name="home_correct_recorded">Completion is recorded for this date.</string>
+    <string name="home_correct_unrecorded">No completion is recorded for this date.</string>
+    <string name="home_correct_settled">This period was settled. A correction can change its outcome, points and Jive’s condition.</string>
+    <string name="home_correct_confirm">Undo the completion for “%1$s” on %2$s?</string>
+    <string name="home_correct_outside_cycle">This date is outside the editable dates of this cycle.</string>
+    <string name="home_correct_paused_date">This date was paused.</string>
+    <string name="home_correct_no_dates">There are no dates available for correction.</string>
+    <string name="home_pause_confirmation">Pause includes today. The cycle will show %1$d of %2$d active days and keep its history. Pause starts remaining before this change: %3$d.</string>
+    <string name="home_pause_completion_exists">A completion is already recorded. Use Correct entry before pausing.</string>
+    <string name="home_skip_confirmation">Use one neutral Skip for %1$s – %2$s? Remaining before this change: %3$d. Required completions after Skip: %4$d. A Skip awards no points.</string>
+    <plurals name="home_cycle_remaining">
+        <item quantity="one">%d active day left</item>
+        <item quantity="other">%d active days left</item>
+    </plurals>
+</resources>

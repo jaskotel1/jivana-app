@@ -2,9 +2,11 @@ package com.uniccomj.jivana.presentation.habitcreate
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -85,8 +87,8 @@ class CreateHabitNavigationTest {
         compose.onNodeWithTag("habit_active_name").assertTextContains(name)
         compose.onNodeWithTag("habit_create_open").assertDoesNotExist()
         compose.onNodeWithText(
-            text(R.string.habit_active_limit)
-        ).assertIsDisplayed()
+            text(R.string.home_capacity_full)
+        ).assertExists()
         verifyPersistedHabit(name, start, archived = false)
         compose.onNodeWithTag(
             "habit_cycle_progress"
@@ -101,10 +103,12 @@ class CreateHabitNavigationTest {
         verifySkipSurvivesActivityRecreation()
 
         compose.mainClock.advanceTimeBy(700)
+        click("habit_options")
+        waitForTag("habit_archive_open")
         click("habit_archive_open")
         compose.mainClock.advanceTimeBy(500)
         compose.onNodeWithText(
-            text(R.string.habit_archive_confirmation, name),
+            text(R.string.home_archive_confirmation, name),
             useUnmergedTree = true
         ).assertIsDisplayed()
         verifyPersistedHabit(name, start, archived = false)
@@ -117,7 +121,10 @@ class CreateHabitNavigationTest {
     private fun verifyPauseSurvivesActivityRecreation() {
         click("habit_pause_open")
         compose.mainClock.advanceTimeBy(500)
-        compose.onNodeWithText(text(R.string.habit_pause_confirmation), useUnmergedTree = true)
+        compose.onNodeWithText(
+            text(R.string.home_pause_confirmation, 0, 60, 2),
+            useUnmergedTree = true
+        )
             .assertIsDisplayed()
         click("habit_pause_confirm")
         waitForTag("habit_resume")
@@ -127,17 +134,19 @@ class CreateHabitNavigationTest {
         compose.onNodeWithTag("habit_cycle_progress")
             .assertTextContains(text(R.string.habit_cycle_paused, 0, 60))
         click("habit_resume")
-        waitForTag("habit_pause_open")
+        val resumedProgress = text(R.string.habit_cycle_day, 1, 60)
+        compose.waitUntil(10_000) {
+            compose.mainClock.advanceTimeBy(32)
+            compose.onAllNodes(hasTestTag("habit_cycle_progress") and hasText(resumedProgress))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithTag("habit_cycle_progress")
-            .assertTextContains(text(R.string.habit_cycle_day, 1, 60))
+            .assertTextContains(resumedProgress)
+        compose.onNodeWithTag("habit_pause_open").assertIsNotEnabled()
     }
 
     private fun verifySkipSurvivesActivityRecreation() {
-        compose.waitUntil(10_000) {
-            compose.mainClock.advanceTimeBy(32)
-            compose.onAllNodes(hasTestTag("habit_skip_open") and isEnabled())
-                .fetchSemanticsNodes().isNotEmpty()
-        }
+        waitForEnabledTag("habit_skip_open")
         click("habit_skip_open")
         waitForTag("habit_skip_confirm")
         compose.activityRule.scenario.recreate()
@@ -165,6 +174,13 @@ class CreateHabitNavigationTest {
         compose.waitUntil(timeoutMillis = 10_000) {
             compose.mainClock.advanceTimeBy(32)
             compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun waitForEnabledTag(tag: String) {
+        compose.waitUntil(10_000) {
+            compose.mainClock.advanceTimeBy(32)
+            compose.onAllNodes(hasTestTag(tag) and isEnabled()).fetchSemanticsNodes().isNotEmpty()
         }
     }
 

@@ -24,6 +24,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.core.ui.theme.JivanaTheme
 import com.uniccomj.jivana.domain.model.HabitPeriod
 import com.uniccomj.jivana.domain.model.HabitPeriodId
+import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitSkipChange
 import com.uniccomj.jivana.domain.model.HabitSkipState
 import java.time.LocalDate
@@ -55,18 +57,28 @@ class HabitSkipPanelTest {
             ) {
                 JivanaTheme {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        HabitSkipPanel(state, false, null) { skip, enabled ->
+                        val onChange: (
+                            HabitSkip,
+                            Boolean,
+                            String
+                        ) -> Unit = { skip, enabled, token ->
                             val corrected = period.copy(
                                 skipCount = if (enabled) 1 else 0,
                                 settledOn = monday.plusWeeks(1)
                             )
-                            val change = HabitSkipChange("request", skip, monday, enabled)
+                            val change = HabitSkipChange(token, skip, monday, enabled)
                             state = state.copy(
                                 periods = listOf(corrected),
                                 currentPeriod = corrected,
                                 history = state.history + change
                             )
                         }
+                        HomeWeeklyProgress(
+                            HabitSchedule.WeeklyTarget(3),
+                            checkNotNull(state.currentPeriod)
+                        )
+                        HabitSkipAction(state, false, onChange)
+                        SkipHistory(state, false, onChange)
                     }
                 }
             }
@@ -76,7 +88,7 @@ class HabitSkipPanelTest {
         compose.onNodeWithTag("habit_skip_confirm").performClick()
         compose.onNodeWithText("Conditional success with Skip").assertIsDisplayed()
         compose.onNodeWithText(
-            "Actual completions 2 · original target 3 · target after Skip 2"
+            "Actual completions 2 · Skip units 1 · Required after Skip 2"
         ).assertIsDisplayed()
         compose.onNodeWithTag("habit_skip_open").assertIsNotEnabled()
         compose.onNodeWithText("Skip limit reached: 1").performScrollTo().assertIsDisplayed()

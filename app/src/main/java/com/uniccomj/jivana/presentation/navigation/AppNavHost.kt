@@ -21,6 +21,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.uniccomj.jivana.R
@@ -31,21 +32,21 @@ import com.uniccomj.jivana.domain.model.JiveReaction
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitRoute
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitViewModel
 import com.uniccomj.jivana.presentation.home.AddHabitButton
-import com.uniccomj.jivana.presentation.home.HabitManagementPanel
-import com.uniccomj.jivana.presentation.home.HabitManagementViewModel
+import com.uniccomj.jivana.presentation.home.HomeHabitPanel
 import com.uniccomj.jivana.presentation.home.HomeScreen
+import com.uniccomj.jivana.presentation.home.HomeViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-fun AppNavHost(
+internal fun AppNavHost(
     jiveCondition: JiveCondition,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
     startDestination: AppDestination = AppDestination.Home,
     jiveReactions: Flow<JiveReaction> = emptyFlow(),
     createHabitFactory: ViewModelProvider.Factory? = null,
-    habitManagement: HabitManagementViewModel? = null,
+    homeViewModel: HomeViewModel? = null,
     developmentFactory: ViewModelProvider.Factory? = null
 ) {
     NavHost(
@@ -53,7 +54,7 @@ fun AppNavHost(
         startDestination = startDestination.sectionRoute,
         modifier = modifier.fillMaxSize()
     ) {
-        mainSections(jiveCondition, jiveReactions, navController, habitManagement)
+        mainSections(jiveCondition, jiveReactions, navController, homeViewModel)
         composable(AppDestination.CreateHabit.route) { createEntry ->
             val createHabitViewModel: CreateHabitViewModel = viewModel(
                 viewModelStoreOwner = createEntry,
@@ -75,7 +76,7 @@ private fun NavGraphBuilder.mainSections(
     condition: JiveCondition,
     reactions: Flow<JiveReaction>,
     navController: NavHostController,
-    habitManagement: HabitManagementViewModel?
+    homeViewModel: HomeViewModel?
 ) {
     MainTab.entries.forEach { tab ->
         navigation(tab.destination.route, tab.graphRoute) {
@@ -87,7 +88,7 @@ private fun NavGraphBuilder.mainSections(
                             condition,
                             reactions,
                             navController,
-                            habitManagement
+                            homeViewModel
                         )
 
                         MainTab.Progress -> SectionEntryScreen(R.string.navigation_progress_intro)
@@ -156,26 +157,29 @@ private fun HomeDestination(
     condition: JiveCondition,
     reactions: Flow<JiveReaction>,
     navController: NavHostController,
-    habitManagement: HabitManagementViewModel?
+    homeViewModel: HomeViewModel?
 ) {
     val openCreateHabit = {
         navController.navigate(AppDestination.CreateHabit.route) { launchSingleTop = true }
     }
-    HomeScreen(condition, Modifier.fillMaxSize(), reactions) {
+    val state = homeViewModel?.state?.collectAsState()?.value
+    val entry by navController.currentBackStackEntryAsState()
+    val homeReactions = when {
+        homeViewModel == null -> reactions
+        entry?.destination?.route == AppDestination.Home.route -> homeViewModel.reactions
+        else -> emptyFlow()
+    }
+    HomeScreen(state?.snapshot?.condition ?: condition, Modifier.fillMaxSize(), homeReactions) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (habitManagement == null) {
+            if (homeViewModel == null || state == null) {
                 AddHabitButton(openCreateHabit)
             } else {
-                val state by habitManagement.state.collectAsState()
-                HabitManagementPanel(
+                HomeHabitPanel(
                     state = state,
                     onCreateHabit = openCreateHabit,
-                    onArchive = habitManagement::archive,
-                    onResolveConflict = habitManagement::resolveConflict,
-                    onStartCycle = habitManagement::startCycle,
-                    onPause = habitManagement::pause,
-                    onResume = habitManagement::resume,
-                    onSetSkip = habitManagement::setSkip
+                    onSelect = homeViewModel::select,
+                    onAction = homeViewModel::execute,
+                    onRetry = homeViewModel::retry
                 )
             }
             DevelopmentHomeAction(navController, Modifier.padding(vertical = 8.dp))

@@ -1,6 +1,6 @@
 package com.uniccomj.jivana.presentation.home
 
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,59 +19,53 @@ import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitSkipState
-import com.uniccomj.jivana.domain.repository.HabitSkipRejection
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import java.util.UUID
 
 @Composable
-internal fun HabitSkipPanel(
+internal fun HabitSkipAction(
     state: HabitSkipState,
     working: Boolean,
-    error: HabitSkipRejection?,
-    onSetSkip: (HabitSkip, Boolean) -> Unit
+    onSetSkip: (HabitSkip, Boolean, String) -> Unit
 ) {
     val period = state.currentPeriod
     val nextSkip = state.nextSkip
-    var confirming by rememberSaveable(state.cycleId, nextSkip?.id) { mutableStateOf(false) }
-    SkipAllowanceText(state)
-    period?.let {
-        Text(
-            stringResource(
-                R.string.habit_skip_progress,
-                it.completedDays,
-                it.effectiveTarget,
-                it.requiredAfterSkip
-            )
-        )
-        Text(
-            stringResource(periodOutcomeResource(it.outcome)),
-            Modifier.testTag("habit_period_outcome")
-        )
-    }
+    var confirmedSkipId by rememberSaveable { mutableStateOf<String?>(null) }
+    var requestId by rememberSaveable { mutableStateOf<String?>(null) }
     SecondaryButton(
         label = stringResource(R.string.habit_skip_use),
-        onClick = { confirming = true },
+        onClick = {
+            confirmedSkipId = nextSkip?.id
+            requestId = UUID.randomUUID().toString()
+        },
         enabled = !working && nextSkip != null,
-        modifier = Modifier.testTag("habit_skip_open")
+        modifier = Modifier.fillMaxWidth().testTag("habit_skip_open")
     )
-    if (confirming && nextSkip != null) {
+    SkipAllowanceText(state)
+    val token = requestId
+    val pendingSkip = nextSkip?.takeIf { it.id == confirmedSkipId }
+    if (pendingSkip != null && period != null && token != null) {
+        val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+            .withLocale(LocalConfiguration.current.locales[0])
         SkipConfirmationDialog(
+            message = stringResource(
+                R.string.home_skip_confirmation,
+                period.id.startDate.format(formatter),
+                period.endDate.format(formatter),
+                state.remaining,
+                (period.requiredAfterSkip - 1).coerceAtLeast(0)
+            ),
             enabled = !working,
-            onDismiss = { confirming = false },
+            onDismiss = { confirmedSkipId = null },
             onConfirm = {
-                confirming = false
-                onSetSkip(nextSkip, true)
+                confirmedSkipId = null
+                onSetSkip(pendingSkip, true, token)
             }
         )
     }
-    SkipHistory(state, working, onSetSkip)
-    if (error != null && (error != HabitSkipRejection.LIMIT_REACHED || state.remaining > 0)) {
-        val message = when (error) {
-            HabitSkipRejection.LIMIT_REACHED -> R.string.habit_skip_limit_changed
-            HabitSkipRejection.INACTIVE_CYCLE -> R.string.habit_skip_inactive
-            else -> R.string.habit_skip_ineligible
-        }
-        Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+    if (nextSkip == null && state.remaining > 0) {
+        Text(stringResource(R.string.habit_skip_ineligible))
     }
 }
 
@@ -93,9 +87,13 @@ private fun SkipAllowanceText(state: HabitSkipState) {
 }
 
 @Composable
-private fun SkipConfirmationDialog(enabled: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+private fun SkipConfirmationDialog(
+    message: String,
+    enabled: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
     val title = stringResource(R.string.habit_skip_use)
-    val message = stringResource(R.string.habit_skip_confirmation)
     ConfirmationDialog(
         title = title,
         message = message,
@@ -108,10 +106,10 @@ private fun SkipConfirmationDialog(enabled: Boolean, onDismiss: () -> Unit, onCo
 }
 
 @Composable
-private fun SkipHistory(
+internal fun SkipHistory(
     state: HabitSkipState,
     working: Boolean,
-    onSetSkip: (HabitSkip, Boolean) -> Unit
+    onSetSkip: (HabitSkip, Boolean, String) -> Unit
 ) {
     val formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
         .withLocale(LocalConfiguration.current.locales[0])
@@ -125,7 +123,7 @@ private fun SkipHistory(
             modifier = Modifier.testTag("habit_skip_used")
         )
         TextButton(
-            onClick = { onSetSkip(skip, false) },
+            onClick = { onSetSkip(skip, false, UUID.randomUUID().toString()) },
             enabled = !working && state.canUndo(skip),
             modifier = Modifier.testTag("habit_skip_undo_${skip.id}")
         ) { Text(stringResource(R.string.habit_skip_undo)) }
@@ -140,7 +138,7 @@ private fun SkipHistory(
     }
 }
 
-private fun periodOutcomeResource(outcome: HabitPeriodOutcome): Int = when (outcome) {
+internal fun periodOutcomeResource(outcome: HabitPeriodOutcome): Int = when (outcome) {
     HabitPeriodOutcome.FULL_SUCCESS -> R.string.habit_period_full
     HabitPeriodOutcome.CONDITIONAL_SUCCESS -> R.string.habit_period_conditional
     HabitPeriodOutcome.FAILURE -> R.string.habit_period_failure

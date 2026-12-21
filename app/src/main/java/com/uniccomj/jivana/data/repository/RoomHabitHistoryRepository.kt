@@ -166,6 +166,14 @@ class RoomHabitHistoryRepository @Inject constructor(
         cycleId: String?
     ) = setCompletion(habitId, date, completed, materializeSchedule = true, cycleId = cycleId)
 
+    /** The caller owns commit and routes feedback to the originating card. */
+    internal suspend fun setCardCompletion(
+        habitId: String,
+        cycleId: String,
+        date: LocalDate,
+        completed: Boolean
+    ): Boolean = writeCompletion(habitId, date, completed, true, cycleId) && completed
+
     private suspend fun setCompletion(
         habitId: String,
         date: LocalDate,
@@ -173,8 +181,19 @@ class RoomHabitHistoryRepository @Inject constructor(
         materializeSchedule: Boolean,
         cycleId: String? = null
     ) {
+        val changed = writeCompletion(habitId, date, completed, materializeSchedule, cycleId)
+        if (changed && completed) completionEvents.notifyCompletion()
+    }
+
+    private suspend fun writeCompletion(
+        habitId: String,
+        date: LocalDate,
+        completed: Boolean,
+        materializeSchedule: Boolean,
+        cycleId: String?
+    ): Boolean {
         require(habitId.isNotBlank()) { "Habit id cannot be blank" }
-        val changed = database.withTransaction {
+        return database.withTransaction {
             val instant = clock.instant()
             val today = instant.atZone(clock.zone).toLocalDate()
             val entity = database.habitDao().getById(habitId)
@@ -215,9 +234,6 @@ class RoomHabitHistoryRepository @Inject constructor(
             } else {
                 writeCycleCompletion(cycle, date, completed, today, instant, materializeSchedule)
             }
-        }
-        if (changed && completed) {
-            completionEvents.notifyCompletion()
         }
     }
 
