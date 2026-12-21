@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.repository.RoomHomeHabitSnapshotRepository
+import com.uniccomj.jivana.data.repository.TimedHomeHabitSnapshot
 import com.uniccomj.jivana.di.AppEnvironment
 import com.uniccomj.jivana.domain.model.CyclePointsOperation
 import com.uniccomj.jivana.domain.model.HomeHabitSnapshot
@@ -17,9 +18,11 @@ internal data class LabState(val simulated: ZonedDateTime? = null, val scenarioI
 
 internal data class LabReadout(
     val state: LabState,
-    val snapshot: HomeHabitSnapshot,
+    val timedSnapshot: TimedHomeHabitSnapshot,
     val resetCounts: Map<String, Int>
-)
+) {
+    val snapshot: HomeHabitSnapshot get() = timedSnapshot.snapshot
+}
 
 /** The clock, scenario marker and business writes commit or roll back together in LAB Room. */
 @Singleton
@@ -39,7 +42,7 @@ internal class LabStore @Inject constructor(
     }
 
     suspend fun inspect(): LabReadout = environment.businessTime.write {
-        database.withTransaction { readout(storage().read(), snapshots.snapshot()) }
+        database.withTransaction { readout(storage().read(), snapshots.timedSnapshot()) }
     }
 
     suspend fun update(
@@ -54,7 +57,7 @@ internal class LabStore @Inject constructor(
                 if (replace) sql.clearScenarioData()
                 val next = operation(before)
                 val at = next.simulated ?: ZonedDateTime.now()
-                val snapshot = clock.at(at) { snapshots.snapshot() }
+                val snapshot = clock.at(at) { snapshots.timedSnapshot() }
                 sql.save(next)
                 readout(next, snapshot)
             }
@@ -65,8 +68,8 @@ internal class LabStore @Inject constructor(
         }
     }
 
-    private suspend fun readout(state: LabState, snapshot: HomeHabitSnapshot): LabReadout {
-        val resets = snapshot.habits.mapNotNull { it.cycleId }.associateWith { cycleId ->
+    private suspend fun readout(state: LabState, snapshot: TimedHomeHabitSnapshot): LabReadout {
+        val resets = snapshot.snapshot.habits.mapNotNull { it.cycleId }.associateWith { cycleId ->
             database.cyclePointsDao().history(cycleId).count {
                 it.operation ==
                     CyclePointsOperation.RESET

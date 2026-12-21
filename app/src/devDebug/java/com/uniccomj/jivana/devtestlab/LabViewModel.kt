@@ -130,13 +130,12 @@ internal class LabViewModel @Inject constructor(
             state.map { panel ->
                 panel.readout?.takeIf {
                     !panel.busy && !panel.restartRequired && it.state.simulated == null
-                }?.snapshot
-            }.distinctUntilChanged().collectLatest { snapshot ->
-                if (snapshot != null) {
+                }?.timedSnapshot
+            }.distinctUntilChanged().collectLatest { read ->
+                if (read != null) {
                     environment.labClock.awaitHomeSnapshotRefresh(
-                        snapshot.date,
-                        snapshot.zone,
-                        snapshot.nextMotivationRefreshAt
+                        read.evaluatedAt,
+                        read.snapshot.nextMotivationRefreshAt
                     )
                     inspect()
                 }

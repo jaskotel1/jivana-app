@@ -49,6 +49,18 @@ class EvaluateHabitMotivationUseCaseTest {
     }
 
     @Test
+    fun `daily rewind from 22 to 17 returns a stable calm context in the same period`() {
+        val habit = card(monday)
+        val pushy = evaluate(habit, at(monday, 22)).context
+        val calm = evaluate(habit, at(monday, 17)).context
+
+        assertEquals(MotivationIntensity.PUSHY, pushy.intensity)
+        assertEquals(MotivationIntensity.CALM, calm.intensity)
+        assertEquals(pushy.copy(intensity = MotivationIntensity.CALM), calm)
+        assertEquals(calm, evaluate(habit, at(monday, 17).plusSeconds(1)).context)
+    }
+
+    @Test
     fun `daily uses real time through forward and backward DST changes`() {
         for ((date, length) in listOf(
             LocalDate.of(2026, 3, 29) to 23L,

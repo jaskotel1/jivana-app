@@ -19,10 +19,22 @@ import org.junit.jupiter.api.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeSnapshotRefreshTest {
     @Test
+    fun `rewind between evaluation and waiting refreshes without a signal`() = runTest {
+        val evaluatedAt = date.atTime(22, 0).atZone(ZoneOffset.UTC)
+        val now = date.atTime(17, 0).toInstant(ZoneOffset.UTC)
+        val midnight = date.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC)
+        val clock = TestClock { now }
+        withTimeout(1) {
+            clock.awaitHomeSnapshotRefresh(evaluatedAt, midnight, Channel())
+        }
+        assertTrue(testScheduler.currentTime == 0L)
+    }
+
+    @Test
     fun `running clock refreshes at the boundary without a write or caller signal`() = runTest {
         val clock = TestClock { origin.plusMillis(testScheduler.currentTime) }
         val refresh = async {
-            clock.awaitHomeSnapshotRefresh(date, ZoneOffset.UTC, origin.plusMillis(125), Channel())
+            clock.awaitHomeSnapshotRefresh(evaluatedAt, origin.plusMillis(125), Channel())
         }
         advanceTimeBy(124)
         runCurrent()
@@ -37,7 +49,7 @@ class HomeSnapshotRefreshTest {
         val clock = TestClock { origin }
         val signals = Channel<Unit>(Channel.CONFLATED)
         val refresh = async {
-            clock.awaitHomeSnapshotRefresh(date, ZoneOffset.UTC, origin.plusMillis(50), signals)
+            clock.awaitHomeSnapshotRefresh(evaluatedAt, origin.plusMillis(50), signals)
         }
         advanceTimeBy(101)
         runCurrent()
@@ -52,8 +64,9 @@ class HomeSnapshotRefreshTest {
         val clock = TestClock { origin }
         val deadline = origin.plusSeconds(60)
         withTimeout(1) {
-            clock.awaitHomeSnapshotRefresh(date.plusDays(1), ZoneOffset.UTC, deadline)
-            clock.awaitHomeSnapshotRefresh(date, ZoneOffset.ofHours(1), deadline)
+            clock.awaitHomeSnapshotRefresh(evaluatedAt.minusDays(1), deadline)
+            val anotherZone = evaluatedAt.withZoneSameInstant(ZoneOffset.ofHours(1))
+            clock.awaitHomeSnapshotRefresh(anotherZone, deadline)
         }
         assertTrue(testScheduler.currentTime == 0L)
     }
@@ -69,6 +82,7 @@ class HomeSnapshotRefreshTest {
 
     private companion object {
         val origin: Instant = Instant.parse("2026-01-05T16:59:59Z")
+        val evaluatedAt = origin.atZone(ZoneOffset.UTC)
         val date: LocalDate = LocalDate.of(2026, 1, 5)
     }
 }

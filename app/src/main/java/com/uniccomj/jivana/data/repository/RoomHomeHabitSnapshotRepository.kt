@@ -20,6 +20,7 @@ import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JivePeriodConditionAdapter
 import java.time.Clock
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -30,6 +31,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
+
+/** Clock bookkeeping is separate from the snapshot's observable identity. */
+internal data class TimedHomeHabitSnapshot(
+    val snapshot: HomeHabitSnapshot,
+    val evaluatedAt: ZonedDateTime
+)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RoomHomeHabitSnapshotRepository @Inject constructor(
@@ -56,11 +63,10 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
             }
             signals.receive()
             while (true) {
-                val snapshot = time.write { snapshot() }
+                val (snapshot, evaluatedAt) = time.write { timedSnapshot() }
                 emit(snapshot)
                 clock.awaitHomeSnapshotRefresh(
-                    snapshot.date,
-                    snapshot.zone,
+                    evaluatedAt,
                     snapshot.nextMotivationRefreshAt,
                     signals
                 )
@@ -76,7 +82,9 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
         "profile_habit_capacity", "profile_active_dates", "profile_habit_slot_grants"
     ).map { }
 
-    internal suspend fun snapshot(): HomeHabitSnapshot = database.withTransaction {
+    internal suspend fun snapshot(): HomeHabitSnapshot = timedSnapshot().snapshot
+
+    internal suspend fun timedSnapshot(): TimedHomeHabitSnapshot = database.withTransaction {
         val now = clock.instant().atZone(clock.zone)
         val date = now.toLocalDate()
         val profile = capacity.reconcile(date)
@@ -102,7 +110,7 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
             date
         )
         val (sequence, proof) = JiveReturnPersistence(database).read(condition.hidden, date)
-        HomeHabitSnapshot(
+        val snapshot = HomeHabitSnapshot(
             date,
             cards,
             capacity.snapshot(profile),
@@ -112,6 +120,7 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
             now.zone,
             cards.associate { it.habitId to evaluateMotivation(it, now) }
         )
+        TimedHomeHabitSnapshot(snapshot, now)
     }
 
     private suspend fun readCycle(habit: HabitEntity, skips: HabitSkipState): HomeHabitCycle {

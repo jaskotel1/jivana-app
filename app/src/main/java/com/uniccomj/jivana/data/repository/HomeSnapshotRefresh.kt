@@ -3,8 +3,7 @@ package com.uniccomj.jivana.data.repository
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
@@ -14,12 +13,13 @@ import kotlinx.coroutines.selects.select
 /** Recheck the business clock after a delay so a frozen clock cannot cross a boundary. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal suspend fun Clock.awaitHomeSnapshotRefresh(
-    observedDate: LocalDate,
-    observedZone: ZoneId,
+    evaluatedAt: ZonedDateTime,
     refreshAt: Instant,
     signals: ReceiveChannel<Unit>? = null
 ) {
-    var previous = instant()
+    val observedZone = evaluatedAt.zone
+    val observedDate = evaluatedAt.toLocalDate()
+    var previous = evaluatedAt.toInstant()
     while (true) {
         val now = instant()
         val clockChanged = now < previous || zone != observedZone
