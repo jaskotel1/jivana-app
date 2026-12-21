@@ -62,6 +62,7 @@ internal fun LabPanel(model: LabViewModel, onClose: () -> Unit) {
     var editingTime by rememberSaveable { mutableStateOf(false) }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     var showReadout by rememberSaveable { mutableStateOf(false) }
+    var showMessages by rememberSaveable { mutableStateOf(false) }
     val selected = LabScenarios.entries.firstOrNull {
         it.id == (selectedId ?: state.readout?.state?.scenarioId)
     } ?: LabScenarios.entries.first()
@@ -145,6 +146,10 @@ internal fun LabPanel(model: LabViewModel, onClose: () -> Unit) {
                         LabResults(it, state.freshReturn?.sequence, model, enabled)
                     }
                 }
+                SecondaryButton(stringResource(R.string.lab_messages), {
+                    showMessages = !showMessages
+                }, enabled = enabled)
+                if (showMessages) LabMessagePreview(state)
                 HorizontalDivider()
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     DestructiveButton(

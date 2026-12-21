@@ -59,4 +59,11 @@
     <string name="lab_cancel">Anuluj</string>
     <string name="lab_next">Dalej</string>
     <string name="lab_apply">Zastosuj</string>
+    <string name="lab_messages">Podgląd komunikatów Jive’a</string>
+    <string name="lab_message_choose">Wybierz źródło lub klucz demonstracyjny</string>
+    <string name="lab_message_snapshot">Bieżący snapshot</string>
+    <string name="lab_message_demo">Tylko podgląd tekstu</string>
+    <string name="lab_message_next">Następny wariant</string>
+    <string name="lab_message_fallback">Przełącz tekst zastępczy</string>
+    <string name="lab_message_language">Język podglądu %1$s</string>
 </resources>
