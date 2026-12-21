@@ -21,6 +21,8 @@ import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
 import com.uniccomj.jivana.domain.model.HomeJiveReturnSession
+import com.uniccomj.jivana.domain.model.MotivationEvent
+import com.uniccomj.jivana.domain.model.MotivationIntensity
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
@@ -36,6 +38,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -49,6 +52,44 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LabStoreTest {
+    @Test
+    fun motivationScenariosTrackSameDateClockAndSeparateOutcomes() = withLab { fixture ->
+        val initial = fixture.prepare("motivation-weekend").snapshot
+        val daily = initial.habits.first().habitId
+        val weekly = initial.habits.last().habitId
+        assertEquals(MotivationIntensity.CALM, initial.selectedMotivation(daily).context.intensity)
+        val alarm = initial.selectedMotivation(weekly)
+        assertEquals(MotivationEvent.THRESHOLD_UNREACHABLE, alarm.context.event)
+        assertEquals(MotivationIntensity.ALARM, alarm.context.intensity)
+        assertFalse(alarm.canPromptForGoalToday)
+
+        withTimeout(10_000) {
+            val observedCalm = CompletableDeferred<Unit>()
+            val watched = async { fixture.observeWatchful(daily, observedCalm) }
+            observedCalm.await()
+            val later = fixture.store.update { state ->
+                state.copy(simulated = checkNotNull(state.simulated).plusMinutes(1))
+            }.snapshot
+            assertEquals(initial.date, later.date)
+            assertEquals(alarm.context, watched.await().selectedMotivation(weekly).context)
+        }
+
+        val paused = fixture.act(0, LabAction.PAUSE).snapshot
+        assertEquals(MotivationEvent.PAUSED, paused.selectedMotivation(daily).context.event)
+        assertEquals(alarm.context, paused.selectedMotivation(weekly).context)
+        val withSkip = fixture.act(1, LabAction.SKIP).snapshot.selectedMotivation(weekly)
+        assertEquals(MotivationIntensity.PUSHY, withSkip.context.intensity)
+        assertTrue(withSkip.canPromptForGoalToday)
+        assertFalse(withSkip.progress!!.fullTargetReachable)
+
+        val snapshot = fixture.prepare("motivation-success").snapshot
+        assertEquals(MotivationEvent.READY, snapshot.selectedMotivation(null).context.event)
+        val weeklySuccess = snapshot.motivationByHabit.getValue(snapshot.habits.last().habitId)
+        assertEquals(MotivationEvent.TARGET_REACHED, weeklySuccess.context.event)
+        assertEquals(3, weeklySuccess.progress!!.period.completedDays)
+        assertFalse(weeklySuccess.canPromptForGoalToday)
+    }
+
     @Test
     fun boundariesAndCapacityFollowRealPeriodClosures() = withLab { fixture ->
         val daily = fixture.prepare("daily")
@@ -98,6 +139,11 @@ class LabStoreTest {
         assertEquals(0, f3.resetCounts[b.cycleId])
         assertEquals(20L, f3.snapshot.habits.last().currentCycle!!.balance)
         val hidden = fixture.advance(2)
+        assertEquals(
+            MotivationEvent.READY,
+            hidden.snapshot.selectedMotivation(a.habitId).context.event
+        )
+        assertTrue(hidden.snapshot.selectedMotivation(a.habitId).canPromptForGoalToday)
         assertTrue(hidden.snapshot.condition.hidden)
         val visit = HomeJiveReturnSession()
         assertNull(visit.accept(hidden.snapshot))
@@ -249,6 +295,16 @@ class LabStoreTest {
         }
 
         suspend fun observeHome() = snapshots.observe(emptyFlow()).first()
+
+        suspend fun observeWatchful(habitId: String, observedCalm: CompletableDeferred<Unit>) =
+            snapshots.observe().onEach {
+                if (it.selectedMotivation(habitId).context.intensity == MotivationIntensity.CALM) {
+                    observedCalm.complete(Unit)
+                }
+            }.first {
+                it.selectedMotivation(habitId).context.intensity ==
+                    MotivationIntensity.WATCHFUL
+            }
 
         suspend fun act(index: Int, action: LabAction): LabReadout = store.update {
             actions.apply(snapshots.snapshot().habits[index], action, "test/${UUID.randomUUID()}")

@@ -19,6 +19,8 @@ import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HomeHabitSnapshot
 import com.uniccomj.jivana.domain.model.HomeJiveReturnSession
+import com.uniccomj.jivana.domain.model.MotivationEvent
+import com.uniccomj.jivana.domain.model.MotivationIntensity
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
@@ -76,6 +78,16 @@ class RoomHomeHabitSnapshotRepositoryTest {
             assertEquals(0L, paused.row(weekly).balance)
             assertNull(paused.resolveSelection(daily)?.completionRejection(monday))
             assertEquals(weekly, paused.resolveSelection(weekly)?.habitId)
+            assertEquals(MotivationEvent.PAUSED, paused.selectedMotivation(daily).context.event)
+            assertEquals(
+                MotivationIntensity.CALM,
+                paused.selectedMotivation(daily).context.intensity
+            )
+            val weeklyMotivation = paused.selectedMotivation(weekly)
+            assertEquals(weeklyCycle, weeklyMotivation.context.cycleId)
+            assertEquals(MotivationEvent.READY, weeklyMotivation.context.event)
+            assertEquals(2, weeklyMotivation.progress!!.period.requiredAfterSkip)
+            assertFalse(weeklyMotivation.canPromptForGoalToday)
 
             store.day(2)
             store.cycles.resume(daily, monday.plusDays(1), store.today, dailyCycle)
@@ -83,12 +95,16 @@ class RoomHomeHabitSnapshotRepositoryTest {
             assertEquals(2, resumed.row(daily).state.progress.activeDays)
             assertEquals(1, resumed.row(daily).state.pauseAllowance.remaining)
             assertEquals(paused.row(weekly).completedDates, resumed.row(weekly).completedDates)
+            assertEquals(MotivationEvent.READY, resumed.selectedMotivation(daily).context.event)
+            assertTrue(resumed.selectedMotivation(weekly).canPromptForGoalToday)
             store.cycles.archiveCycle(daily, dailyCycle)
             val archived = store.snapshot()
             assertEquals(weekly, archived.resolveSelection(daily)?.habitId)
             assertEquals(1, archived.capacity.occupiedSlots)
             assertEquals(weeklyCycle, archived.row(weekly).cycle.id)
             assertEquals(2, archived.row(weekly).skips.remaining)
+            assertEquals(setOf(weekly), archived.motivationByHabit.keys)
+            assertEquals(archived.selectedMotivation(weekly), archived.selectedMotivation(daily))
         }
     }
 

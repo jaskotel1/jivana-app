@@ -96,6 +96,13 @@ Scenariusz **Punkty · RESET · HIDDEN · RETURN**, 7 marca 2027, cykle A oraz B
 
 F3 zapisuje jeden RESET dla A i nie zmienia salda B. Od F4 seria zamkniętych porażek powoduje HIDDEN. Sukces A nie przywraca widoczności, kiedy B wciąż ją blokuje. Zamknięty sukces B przywraca Jive’a i ma jednoznaczny dowód RETURN. Po ponownym wejściu widoczny może być zapisany dowód, a świeży RETURN nie odtwarza się. Jawny RESET dotyczy tylko wybranego cyklu.
 
+## Motywacja JIV-81
+
+1. Przygotuj **Motywacja · DAILY i sobota 0/3** i otwórz **Stan rozliczeń**. O 17:59 DAILY ma CALM, a weekly ma ALARM przy dwóch okazjach do końca okresu. Sprawdź osobne identyfikatory, wykonalność pełnego celu i progu oraz kwalifikację do ponaglenia.
+2. Ustaw 18:00, potem 22:00 tej samej daty. DAILY przechodzi w WATCHFUL i PUSHY. Wynik weekly pozostaje ALARM. Wstrzymaj DAILY, następnie zapisz jeden Skip w weekly. DAILY pokazuje PAUSED, a weekly przechodzi w PUSHY z osiągalnym progiem 2 i pełnym celem 3 poza zasięgiem.
+3. Przygotuj **Motywacja · DAILY i środa 3/3**. Weekly pokazuje TARGET_REACHED i brak ponaglenia. Okres nadal jest otwarty. Porównaj to z neutralnym statusem po Skip. Sprawdź, że zmiana widoczności w scenariuszu RESET / HIDDEN / RETURN jest osobnym odczytem.
+4. Z istniejących scenariuszy dni 59/60/61 i końca tygodnia odczytaj diagnostykę w ostatnim dniu oraz po rozliczeniu. Po cofnięciu daty do zamkniętego okresu nie pojawia się ponaglenie. W trybie czasu urządzenia otwarty panel odświeża diagnostykę po granicy czasowej.
+
 ## Odbiór UI po integracji
 
 W bazie z JIV-88 dostępne są odczyty i operacje LAB dla wielu nawyków. Zwykłe tworzenie kolejnych nawyków, selektor Home, przyznanie miejsca w UI i jeden dymek RETURN w tej samej wizycie wymagają [JIV-85 Stage 2](https://linear.app/jivana/issue/JIV-85). Po integracji powtórz powyższe przypadki w zwykłym Home, uwzględniając odtworzenie wyboru, akcje po `habitId/cycleId` i RETURN połączony z finalizacją 60/60. Po ponownym przygotowaniu scenariusza RETURN rozpocznij nową wizytę na Home, aby ustalić punkt odniesienia dla świeżego dowodu. Odbiór kontynuacji z normalnego Home wymaga [JIV-80](https://linear.app/jivana/issue/JIV-80).

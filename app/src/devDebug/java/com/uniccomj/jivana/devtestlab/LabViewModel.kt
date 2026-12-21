@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteException
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.uniccomj.jivana.data.repository.awaitHomeSnapshotRefresh
 import com.uniccomj.jivana.di.AppEnvironment
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HomeJiveReturnSession
@@ -18,6 +19,9 @@ import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -44,7 +48,10 @@ internal class LabViewModel @Inject constructor(
     private var retryAction: (suspend () -> Unit)? = null
 
     init {
-        if (environment.isLab) inspect()
+        if (environment.isLab) {
+            inspect()
+            refreshOnDeviceTime()
+        }
     }
 
     fun now(): ZonedDateTime =
@@ -116,6 +123,24 @@ internal class LabViewModel @Inject constructor(
 
     private fun changeTime(target: () -> ZonedDateTime?) = run {
         present(store.get().update { state -> state.copy(simulated = target()) })
+    }
+
+    private fun refreshOnDeviceTime() {
+        viewModelScope.launch {
+            state.map { panel ->
+                panel.readout?.takeIf {
+                    !panel.busy && !panel.restartRequired && it.state.simulated == null
+                }?.timedSnapshot
+            }.distinctUntilChanged().collectLatest { read ->
+                if (read != null) {
+                    environment.labClock.awaitHomeSnapshotRefresh(
+                        read.evaluatedAt,
+                        read.snapshot.nextMotivationRefreshAt
+                    )
+                    inspect()
+                }
+            }
+        }
     }
 
     private fun present(readout: LabReadout, resetSession: Boolean = false) {

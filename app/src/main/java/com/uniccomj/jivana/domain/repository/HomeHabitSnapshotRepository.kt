@@ -5,6 +5,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 interface HomeHabitSnapshotRepository {
-    /** Refresh on entry, Room commits and the caller's date, timezone and resume signals. */
+    /** Refresh on entry, Room commits, motivation boundaries and caller signals such as resume. */
     fun observe(refreshes: Flow<Unit> = emptyFlow()): Flow<HomeHabitSnapshot>
 }

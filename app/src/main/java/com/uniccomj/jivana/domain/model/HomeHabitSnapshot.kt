@@ -1,7 +1,9 @@
 package com.uniccomj.jivana.domain.model
 
 import com.uniccomj.jivana.domain.repository.HabitCompletionRejection
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /** All persisted inputs for one presentation of Home, including the global Jive projection. */
 data class HomeHabitSnapshot(
@@ -10,11 +12,24 @@ data class HomeHabitSnapshot(
     val capacity: HabitCapacity,
     val condition: JiveCondition,
     val returnSequence: Long,
-    val returnEvidence: JiveReturnEvidence?
+    val returnEvidence: JiveReturnEvidence?,
+    val zone: ZoneId,
+    val motivationByHabit: Map<String, HabitMotivation>
 ) {
     /** The caller stores the resolved habit ID, never a cycle ID or list index. */
     fun resolveSelection(habitId: String?): HomeHabit? =
         habits.firstOrNull { it.habit.id == habitId } ?: habits.firstOrNull()
+
+    fun selectedMotivation(habitId: String?): HabitMotivation =
+        resolveSelection(habitId)?.let { motivationByHabit.getValue(it.habitId) }
+            ?: HabitMotivation.Empty
+
+    val nextMotivationRefreshAt: Instant
+        get() {
+            val midnight = date.plusDays(1).atStartOfDay(zone).toInstant()
+            return motivationByHabit.values.mapNotNull { it.nextChangeAt }.minOrNull()
+                ?.let { minOf(it, midnight) } ?: midnight
+        }
 }
 
 data class HomeHabit(
