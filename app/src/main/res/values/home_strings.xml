@@ -1,5 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="home_first_habit_title">Your habit starts here</string>
+    <string name="home_first_habit_description">Choose one small habit to begin.</string>
+    <string name="home_first_habit_action">Create habit</string>
+    <string name="home_pause_unavailable_during_pause">Unavailable during pause</string>
+    <string name="home_skip_unavailable_during_pause">Unavailable during pause</string>
+    <string name="home_progress_day">Day %1$d of %2$d</string>
+    <string name="home_progress_paused">Reached %1$d of %2$d</string>
+    <string name="home_paused_since">Paused since %1$s</string>
+    <string name="home_completed">Cycle complete</string>
+    <string name="home_resume_action">Resume</string>
+    <string name="home_pause_action">Pause</string>
+    <string name="home_skip_action">Skip</string>
+    <string name="home_pause_in_progress">In progress</string>
+    <string name="home_skip_paused">New Skip unavailable during pause.</string>
+    <string name="home_skip_unavailable">Unavailable</string>
+    <string name="home_action_unavailable_feminine">Unavailable</string>
+    <string name="home_allowance_fraction">%1$d of %2$d</string>
+    <string name="home_week_target">Goal: %1$d / week · threshold: %2$d</string>
+    <string name="home_week_partial_target">%1$s · %2$d active days</string>
+    <string name="home_week_completions">%1$d of %2$d completions</string>
+    <string name="home_open_week_counts">%1$s · week open</string>
     <string name="home_action_stale">The habit or date changed. Check the current card and try again.</string>
     <string name="home_selected_habit">Selected habit: %1$s</string>
     <string name="home_capacity_title">Habit slots</string>
@@ -22,8 +43,6 @@
     <string name="home_habit_options">More options for %1$s</string>
     <string name="home_archive_confirmation">Archive “%1$s”? The cycle will stop, its history will be kept and a habit slot will be freed.</string>
     <string name="home_points">Cycle points: %1$d</string>
-    <string name="home_week_range">%1$s – %2$s</string>
-    <string name="home_week_stats">Configured target %1$d per week · This period’s threshold %2$d · Active days %3$d</string>
     <string name="home_week_counts">Actual completions %1$d · Skip units %2$d · Required after Skip %3$d</string>
     <string name="home_week_target_reached">Target reached. Settlement follows at the end of the period.</string>
     <string name="home_week_skip_reached">Threshold after Skip reached. The period is still open.</string>

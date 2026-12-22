@@ -1,6 +1,5 @@
 package com.uniccomj.jivana.presentation.home
 
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -15,7 +14,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.ConfirmationDialog
-import com.uniccomj.jivana.core.ui.components.SecondaryButton
+import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitSkipState
@@ -27,22 +26,44 @@ import java.util.UUID
 internal fun HabitSkipAction(
     state: HabitSkipState,
     working: Boolean,
-    onSetSkip: (HabitSkip, Boolean, String) -> Unit
+    onSetSkip: (HabitSkip, Boolean, String) -> Unit,
+    status: HabitCycleStatus = HabitCycleStatus.ACTIVE,
+    stacked: Boolean = false
 ) {
     val period = state.currentPeriod
     val nextSkip = state.nextSkip
     var confirmedSkipId by rememberSaveable { mutableStateOf<String?>(null) }
     var requestId by rememberSaveable { mutableStateOf<String?>(null) }
-    SecondaryButton(
-        label = stringResource(R.string.habit_skip_use),
+    val showsAllowance = status == HabitCycleStatus.ACTIVE || status == HabitCycleStatus.PAUSED
+    val detail = when {
+        stacked && status == HabitCycleStatus.PAUSED ->
+            stringResource(R.string.home_skip_unavailable_during_pause)
+
+        showsAllowance ->
+            stringResource(R.string.home_allowance_fraction, state.remaining, state.limit)
+
+        else -> stringResource(R.string.home_skip_unavailable)
+    }
+    HomeActionTile(
+        title = stringResource(R.string.home_skip_action),
+        icon = R.drawable.ic_home_skip,
         onClick = {
             confirmedSkipId = nextSkip?.id
             requestId = UUID.randomUUID().toString()
         },
         enabled = !working && nextSkip != null,
-        modifier = Modifier.fillMaxWidth().testTag("habit_skip_open")
+        modifier = Modifier.testTag("habit_skip_open"),
+        detail = detail,
+        retainColorWhenDisabled = status == HabitCycleStatus.COMPLETED,
+        detailDescription = when {
+            stacked && status == HabitCycleStatus.PAUSED ->
+                "$detail. ${skipAllowanceDescription(state)}"
+
+            showsAllowance -> skipAllowanceDescription(state)
+
+            else -> detail
+        }
     )
-    SkipAllowanceText(state)
     val token = requestId
     val pendingSkip = nextSkip?.takeIf { it.id == confirmedSkipId }
     if (pendingSkip != null && period != null && token != null) {
@@ -64,26 +85,20 @@ internal fun HabitSkipAction(
             }
         )
     }
-    if (nextSkip == null && state.remaining > 0) {
-        Text(stringResource(R.string.habit_skip_ineligible))
-    }
 }
 
 @Composable
-private fun SkipAllowanceText(state: HabitSkipState) {
-    val message = when {
-        state.limit == 0 -> stringResource(R.string.habit_skip_zero_limit, state.limit)
+private fun skipAllowanceDescription(state: HabitSkipState): String = when {
+    state.limit == 0 -> stringResource(R.string.habit_skip_zero_limit, state.limit)
 
-        state.remaining == 0 -> stringResource(R.string.habit_skip_exhausted, state.limit)
+    state.remaining == 0 -> stringResource(R.string.habit_skip_exhausted, state.limit)
 
-        else -> pluralStringResource(
-            R.plurals.habit_skip_remaining,
-            state.remaining,
-            state.remaining,
-            state.limit
-        )
-    }
-    Text(message)
+    else -> pluralStringResource(
+        R.plurals.habit_skip_remaining,
+        state.remaining,
+        state.remaining,
+        state.limit
+    )
 }
 
 @Composable
@@ -129,7 +144,7 @@ internal fun SkipHistory(
         ) { Text(stringResource(R.string.habit_skip_undo)) }
     }
     state.periods.lastOrNull { it.settledOn != null }?.let {
-        Text(
+        HabitSubtitle(
             stringResource(
                 R.string.habit_skip_last_result,
                 stringResource(periodOutcomeResource(it.outcome))

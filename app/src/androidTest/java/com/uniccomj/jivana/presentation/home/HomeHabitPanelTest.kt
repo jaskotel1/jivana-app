@@ -18,6 +18,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -127,7 +128,8 @@ class HomeHabitPanelTest {
                 }, {}, { context, command -> requested = context to command }, {})
             }
         }
-        compose.onNodeWithText("Pause remaining: 1 of 1").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Pause remaining: 1 of 1", useUnmergedTree = true)
+            .performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("habit_pause_open").performScrollTo().performClick()
         compose.runOnIdle { assertNull(requested) }
         compose.onNodeWithTag("habit_pause_confirm").performClick()
@@ -137,11 +139,18 @@ class HomeHabitPanelTest {
             language = "pl"
             requested = null
         }
-        compose.onNodeWithText("Nawyk wstrzymany").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(
+            "W pauzie od",
+            substring = true
+        ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("habit_cycle_progress")
-            .assertTextContains("Cykl wstrzymany po 25 z 60 dni")
+            .assertTextContains("Osiągnięto 25 z 60")
         compose.onNodeWithTag("habit_pause_open").assertIsNotEnabled()
-        compose.onNodeWithText("Wykorzystano limit pauz: 1").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription(
+            "Wykorzystano limit pauz: 1",
+            substring = true,
+            useUnmergedTree = true
+        ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("habit_correct_open").performScrollTo().performClick()
         compose.onNodeWithTag("habit_correct_save").assertIsNotEnabled()
         compose.onNodeWithTag("habit_correct_date").performClick()

@@ -20,7 +20,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.ConfirmationDialog
-import com.uniccomj.jivana.core.ui.components.SecondaryButton
+import com.uniccomj.jivana.domain.model.HabitAllowance
 import com.uniccomj.jivana.domain.model.HabitCycleLengthDays
 import com.uniccomj.jivana.domain.model.HabitCycleState
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
@@ -46,17 +46,28 @@ internal fun HomeCycleActions(
     val setSkip: (HabitSkip, Boolean, String) -> Unit = { skip, apply, requestId ->
         onAction(HomeHabitAction.Skip(skip, apply, requestId))
     }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        CycleActionLayout(
-            pause = { HomePauseAction(cycle.state, enabled) { onAction(HomeHabitAction.Pause) } },
-            skip = { HabitSkipAction(cycle.skips, !enabled, setSkip) },
-            correction = {
-                HomeCorrectionAction(enabled && canCorrect, canCorrect, cycle.state) {
-                    correcting = true
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val stacked =
+            maxWidth < 350.dp || LocalDensity.current.fontScale > HorizontalActionsMaxFontScale
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val status = cycle.state.progress.status
+            CycleActionLayout(
+                stacked = stacked,
+                pause = {
+                    HomePauseAction(cycle.state, enabled, stacked) {
+                        onAction(HomeHabitAction.Pause)
+                    }
+                },
+                skip = { HabitSkipAction(cycle.skips, !enabled, setSkip, status, stacked) },
+                correction = {
+                    HomeCorrectionAction(enabled && canCorrect, canCorrect, cycle.state) {
+                        correcting = true
+                    }
                 }
-            }
-        )
-        SkipHistory(cycle.skips, !enabled, setSkip)
+            )
+            CycleActionNotes(habit, stacked)
+            SkipHistory(cycle.skips, !enabled, setSkip)
+        }
     }
     if (correcting) {
         HabitCorrectionDialog(
@@ -74,23 +85,22 @@ internal fun HomeCycleActions(
 
 @Composable
 private fun CycleActionLayout(
+    stacked: Boolean,
     pause: @Composable () -> Unit,
     skip: @Composable () -> Unit,
     correction: @Composable () -> Unit
 ) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if (maxWidth >= 350.dp && LocalDensity.current.fontScale <= HorizontalActionsMaxFontScale) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f)) { pause() }
-                Column(Modifier.weight(1f)) { skip() }
-                Column(Modifier.weight(1f)) { correction() }
-            }
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                pause()
-                skip()
-                correction()
-            }
+    if (stacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            pause()
+            skip()
+            correction()
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) { pause() }
+            Column(Modifier.weight(1f)) { skip() }
+            Column(Modifier.weight(1f)) { correction() }
         }
     }
 }
@@ -102,53 +112,68 @@ private fun HomeCorrectionAction(
     cycle: HabitCycleState,
     onCorrect: () -> Unit
 ) {
-    SecondaryButton(
+    HomeActionTile(
         stringResource(R.string.home_correct),
-        onCorrect,
-        Modifier.fillMaxWidth().testTag("habit_correct_open"),
-        enabled = enabled
-    )
-    if (!canCorrect) {
-        val message = if (cycle.progress.status == HabitCycleStatus.COMPLETED) {
-            R.string.home_read_only
+        R.drawable.ic_home_edit,
+        enabled = enabled,
+        onClick = onCorrect,
+        modifier = Modifier.testTag("habit_correct_open"),
+        retainColorWhenDisabled = cycle.progress.status == HabitCycleStatus.COMPLETED,
+        detail = if (canCorrect) {
+            null
         } else {
-            R.string.home_correct_no_dates
+            stringResource(
+                if (cycle.progress.status == HabitCycleStatus.COMPLETED) {
+                    R.string.home_read_only
+                } else {
+                    R.string.home_correct_no_dates
+                }
+            )
         }
-        Text(stringResource(message))
-    }
+    )
 }
 
 @Composable
-private fun HomePauseAction(cycle: HabitCycleState, enabled: Boolean, onPause: () -> Unit) {
+private fun HomePauseAction(
+    cycle: HabitCycleState,
+    enabled: Boolean,
+    stacked: Boolean,
+    onPause: () -> Unit
+) {
     val allowance = cycle.pauseAllowance
     val label = stringResource(R.string.habit_pause)
     val progress = cycle.progress
     var confirming by rememberSaveable { mutableStateOf(false) }
-    val allowanceLabel = when {
-        allowance.limit == 0 -> stringResource(R.string.habit_pause_zero_limit, allowance.limit)
+    val allowanceDescription = pauseAllowanceDescription(allowance)
+    val detail = when (progress.status) {
+        HabitCycleStatus.PAUSED -> if (stacked) {
+            stringResource(R.string.home_pause_unavailable_during_pause)
+        } else {
+            stringResource(R.string.home_pause_in_progress)
+        }
 
-        allowance.remaining == 0 -> stringResource(
-            R.string.habit_pause_limit_reached,
+        HabitCycleStatus.ACTIVE -> stringResource(
+            R.string.home_allowance_fraction,
+            allowance.remaining,
             allowance.limit
         )
 
-        else -> pluralStringResource(
-            R.plurals.habit_pause_remaining,
-            allowance.remaining,
-            allowance.remaining,
-            allowance.limit
-        )
+        else -> stringResource(R.string.home_action_unavailable_feminine)
     }
-    SecondaryButton(
-        label,
-        { confirming = true },
-        Modifier.fillMaxWidth().testTag("habit_pause_open"),
-        enabled = enabled && cycle.canStartPause
+    HomeActionTile(
+        stringResource(R.string.home_pause_action),
+        R.drawable.ic_home_pause,
+        enabled && cycle.canStartPause,
+        onClick = { confirming = true },
+        modifier = Modifier.testTag("habit_pause_open"),
+        detail = detail,
+        retainColorWhenDisabled = progress.status == HabitCycleStatus.COMPLETED,
+        detailDescription = when (progress.status) {
+            HabitCycleStatus.ACTIVE -> allowanceDescription
+            HabitCycleStatus.PAUSED -> "$detail. $allowanceDescription"
+            else -> detail
+        }
     )
-    Text(allowanceLabel)
-    cycle.pauseStartRejection?.takeUnless { it == HabitPauseRejection.LIMIT_REACHED }?.let {
-        Text(stringResource(pauseRejectionText(it)))
-    }
     if (confirming) {
         ConfirmationDialog(
             title = label,
@@ -167,6 +192,43 @@ private fun HomePauseAction(cycle: HabitCycleState, enabled: Boolean, onPause: (
             enabled = enabled && cycle.canStartPause,
             confirmModifier = Modifier.testTag("habit_pause_confirm")
         )
+    }
+}
+
+@Composable
+private fun pauseAllowanceDescription(allowance: HabitAllowance): String = when {
+    allowance.limit == 0 -> stringResource(R.string.habit_pause_zero_limit, allowance.limit)
+
+    allowance.remaining == 0 -> stringResource(R.string.habit_pause_limit_reached, allowance.limit)
+
+    else -> pluralStringResource(
+        R.plurals.habit_pause_remaining,
+        allowance.remaining,
+        allowance.remaining,
+        allowance.limit
+    )
+}
+
+@Composable
+private fun CycleActionNotes(habit: HomeHabit, stacked: Boolean) {
+    val cycle = checkNotNull(habit.currentCycle)
+    when (cycle.state.progress.status) {
+        HabitCycleStatus.ACTIVE -> {
+            cycle.state.pauseStartRejection?.takeUnless {
+                it == HabitPauseRejection.LIMIT_REACHED
+            }?.let {
+                HabitSubtitle(stringResource(pauseRejectionText(it)))
+            }
+            if (cycle.skips.nextSkip == null && cycle.skips.remaining > 0) {
+                HabitSubtitle(stringResource(R.string.habit_skip_ineligible))
+            }
+        }
+
+        HabitCycleStatus.PAUSED -> {
+            if (!stacked) HabitSubtitle(stringResource(R.string.home_skip_paused))
+        }
+
+        else -> Unit
     }
 }
 

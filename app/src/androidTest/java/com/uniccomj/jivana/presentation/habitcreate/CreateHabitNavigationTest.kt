@@ -92,13 +92,13 @@ class CreateHabitNavigationTest {
         verifyPersistedHabit(name, start, archived = false)
         compose.onNodeWithTag(
             "habit_cycle_progress"
-        ).assertTextContains(text(R.string.habit_cycle_day, 1, 60))
+        ).assertTextContains(text(R.string.home_progress_day, 1, 60))
         compose.activityRule.scenario.recreate()
         compose.mainClock.advanceTimeBy(700)
         waitForTag("habit_cycle_progress")
         compose.onNodeWithTag(
             "habit_cycle_progress"
-        ).assertTextContains(text(R.string.habit_cycle_day, 1, 60))
+        ).assertTextContains(text(R.string.home_progress_day, 1, 60))
         verifyPauseSurvivesActivityRecreation()
         verifySkipSurvivesActivityRecreation()
 
@@ -132,9 +132,9 @@ class CreateHabitNavigationTest {
         compose.mainClock.advanceTimeBy(700)
         waitForTag("habit_resume")
         compose.onNodeWithTag("habit_cycle_progress")
-            .assertTextContains(text(R.string.habit_cycle_paused, 0, 60))
+            .assertTextContains(text(R.string.home_progress_paused, 0, 60))
         click("habit_resume")
-        val resumedProgress = text(R.string.habit_cycle_day, 1, 60)
+        val resumedProgress = text(R.string.home_progress_day, 1, 60)
         compose.waitUntil(10_000) {
             compose.mainClock.advanceTimeBy(32)
             compose.onAllNodes(hasTestTag("habit_cycle_progress") and hasText(resumedProgress))

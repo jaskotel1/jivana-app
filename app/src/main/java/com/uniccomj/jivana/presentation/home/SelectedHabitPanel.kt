@@ -2,9 +2,13 @@ package com.uniccomj.jivana.presentation.home
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -29,11 +33,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
-import com.uniccomj.jivana.core.ui.components.CardHeading
 import com.uniccomj.jivana.core.ui.components.ConfirmationDialog
 import com.uniccomj.jivana.core.ui.components.CozyCard
 import com.uniccomj.jivana.core.ui.components.PrimaryButton
@@ -57,39 +63,45 @@ internal fun SelectedHabitPanel(
 ) {
     val cycle = habit.currentCycle
     val enabled = state.canWrite
-    CozyCard {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            CardHeading(habit.habit.name, Modifier.weight(1f).testTag("habit_active_name"))
-            HabitArchiveMenu(
-                habit.habit.name,
-                enabled && habit.canArchive &&
-                    cycle?.resultStatus != HabitCycleResultStatus.FINALIZING
-            ) { onAction(HomeHabitAction.Archive) }
-        }
-        if (cycle == null) {
-            PrimaryButton(
-                stringResource(R.string.habit_cycle_start),
-                { onAction(HomeHabitAction.StartFirstCycle) },
-                enabled = enabled && habit.canStartFirstCycle
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        val cardSize = if (cycle?.resultStatus == HabitCycleResultStatus.FINALIZED) {
+            Modifier.heightIn(min = 116.dp)
         } else {
-            CurrentHabitStatus(habit, cycle, context.date, state, onAction)
-            val pause = cycle.state.progress.pause
-            if (pause != null && cycle.state.progress.status == HabitCycleStatus.PAUSED) {
-                PrimaryButton(
-                    stringResource(R.string.habit_resume),
-                    { onAction(HomeHabitAction.Resume(pause.startDate)) },
-                    Modifier.fillMaxWidth().testTag("habit_resume"),
-                    enabled = enabled && cycle.state.canResume
-                )
-                cycle.state.resumeRejection?.let { Text(stringResource(pauseRejectionText(it))) }
+            Modifier
+        }
+        CozyCard(cardSize) {
+            Box {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        habit.habit.name,
+                        Modifier.fillMaxWidth().padding(end = 48.dp)
+                            .testTag("habit_active_name").semantics { heading() },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (cycle == null) {
+                        PrimaryButton(
+                            stringResource(R.string.habit_cycle_start),
+                            { onAction(HomeHabitAction.StartFirstCycle) },
+                            enabled = enabled && habit.canStartFirstCycle
+                        )
+                    } else {
+                        CurrentHabitStatus(habit, cycle, context.date, state, onAction)
+                    }
+                    state.actionError?.let { HomeActionError(it) }
+                }
+                HabitArchiveMenu(
+                    habit.habit.name,
+                    enabled && habit.canArchive &&
+                        cycle?.resultStatus != HabitCycleResultStatus.FINALIZING,
+                    Modifier.align(Alignment.TopEnd).offset(x = 16.dp, y = (-16).dp)
+                ) { onAction(HomeHabitAction.Archive) }
             }
         }
-        state.actionError?.let { HomeActionError(it) }
-    }
-    if (cycle != null) {
-        HomeCycleProgress(cycle)
-        HomeCycleActions(habit, context.date, enabled, onAction)
+        if (cycle != null) {
+            HomeCycleProgress(cycle)
+            HomeCycleActions(habit, context.date, enabled, onAction)
+        }
     }
 }
 
@@ -102,40 +114,67 @@ private fun CurrentHabitStatus(
     onAction: (HomeHabitAction) -> Unit
 ) {
     val progress = cycle.state.progress
-    val formatter = dateFormatter()
     when {
         cycle.resultStatus == HabitCycleResultStatus.FINALIZED ->
-            Text(stringResource(R.string.habit_cycle_completed))
+            HabitSubtitle(stringResource(R.string.home_completed))
 
         cycle.resultStatus == HabitCycleResultStatus.FINALIZING ->
-            Text(stringResource(R.string.home_finalizing))
+            HabitSubtitle(stringResource(R.string.home_finalizing))
 
         progress.status == HabitCycleStatus.SCHEDULED ->
-            Text(
-                stringResource(R.string.habit_cycle_scheduled, progress.startDate.format(formatter))
+            HabitSubtitle(
+                stringResource(R.string.habit_cycle_scheduled, homeDate(progress.startDate))
             )
 
-        progress.status == HabitCycleStatus.PAUSED -> {
-            Text(stringResource(R.string.habit_paused))
-            progress.pause?.let {
-                Text(
-                    stringResource(R.string.habit_pause_start_date, it.startDate.format(formatter))
-                )
-                Text(stringResource(R.string.habit_pause_days, it.days))
-            }
-        }
+        progress.status == HabitCycleStatus.PAUSED -> PausedHabitStatus(
+            cycle,
+            state.canWrite,
+            onAction
+        )
 
-        else -> {
-            CompletionRow(habit, cycle, date, state) {
-                onAction(HomeHabitAction.Completion(date, completed = true))
-            }
-            val schedule = cycle.cycle.schedule
-            val period = cycle.skips.currentPeriod
-            if (schedule is HabitSchedule.WeeklyTarget && period != null) {
-                HomeWeeklyProgress(schedule, period)
-            }
+        else -> CompletionRow(habit, cycle, date, state) {
+            onAction(HomeHabitAction.Completion(date, completed = true))
         }
     }
+}
+
+@Composable
+private fun PausedHabitStatus(
+    cycle: HomeHabitCycle,
+    enabled: Boolean,
+    onAction: (HomeHabitAction) -> Unit
+) {
+    val pause = cycle.state.progress.pause ?: return
+    val duration = stringResource(R.string.habit_pause_days, pause.days)
+    HabitSubtitle(
+        stringResource(R.string.home_paused_since, homeDate(pause.startDate)),
+        Modifier.semantics { stateDescription = duration }
+    )
+    Button(
+        onClick = { onAction(HomeHabitAction.Resume(pause.startDate)) },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("habit_resume"),
+        enabled = enabled && cycle.state.canResume,
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Icon(painterResource(R.drawable.ic_home_resume), contentDescription = null)
+        Text(
+            stringResource(R.string.home_resume_action),
+            Modifier.padding(start = 16.dp),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+    }
+    cycle.state.resumeRejection?.let { HabitSubtitle(stringResource(pauseRejectionText(it))) }
+}
+
+@Composable
+internal fun HabitSubtitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium
+    )
 }
 
 @Composable
@@ -148,6 +187,8 @@ private fun CompletionRow(
 ) {
     val completed = date in cycle.completedDates
     val rejection = habit.completionRejection(date)
+    val weekly = cycle.cycle.schedule is HabitSchedule.WeeklyTarget &&
+        cycle.skips.currentPeriod != null
     val label = when {
         completed -> R.string.home_done_today
 
@@ -159,30 +200,15 @@ private fun CompletionRow(
 
         else -> R.string.home_not_done
     }
-    val formattedDate = date.format(dateFormatter())
-    val scheduleLabel = when (cycle.cycle.schedule) {
-        HabitSchedule.Daily -> R.string.home_daily
-        is HabitSchedule.WeeklyTarget -> R.string.home_weekly
-        is HabitSchedule.LegacyWeekdays -> R.string.home_selected_days
-    }
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = if (weekly) Alignment.Top else Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f)) {
-            val colors = MaterialTheme.colorScheme
-            Text(
-                stringResource(
-                    R.string.home_schedule_date,
-                    stringResource(scheduleLabel),
-                    formattedDate
-                )
-            )
-            Text(
-                stringResource(label),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                color = if (completed) colors.secondary else colors.onSurface
-            )
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(if (weekly) 8.dp else 4.dp)
+        ) {
+            CompletionInfo(cycle, date, label, completed, label != R.string.home_not_done)
         }
         if (rejection == null || completed) {
             CompletionButton(
@@ -190,8 +216,64 @@ private fun CompletionRow(
                 state.canWrite,
                 state.pending?.context == state.context &&
                     state.pending?.action == HomeHabitAction.Completion(date, true),
-                stringResource(R.string.home_complete_for_date, habit.habit.name, formattedDate),
+                stringResource(
+                    R.string.home_complete_for_date,
+                    habit.habit.name,
+                    date.format(dateFormatter())
+                ),
+                Modifier.padding(top = if (weekly) 4.dp else 0.dp),
                 onComplete
+            )
+        }
+    }
+}
+
+@Composable
+private fun CompletionInfo(
+    cycle: HomeHabitCycle,
+    date: LocalDate,
+    label: Int,
+    completed: Boolean,
+    showWeeklyStatus: Boolean
+) {
+    val schedule = cycle.cycle.schedule
+    val period = cycle.skips.currentPeriod
+    if (schedule is HabitSchedule.WeeklyTarget && period != null) {
+        HomeWeeklyProgress(schedule, period)
+    } else {
+        val scheduleLabel = when (schedule) {
+            HabitSchedule.Daily -> R.string.home_daily
+            is HabitSchedule.WeeklyTarget -> R.string.home_weekly
+            is HabitSchedule.LegacyWeekdays -> R.string.home_selected_days
+        }
+        HabitSubtitle(
+            stringResource(
+                R.string.home_schedule_date,
+                stringResource(scheduleLabel),
+                homeDate(date)
+            )
+        )
+    }
+    if (schedule !is HabitSchedule.WeeklyTarget || showWeeklyStatus) {
+        val colors = MaterialTheme.colorScheme
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (completed) {
+                Icon(
+                    painterResource(R.drawable.ic_habit_check),
+                    contentDescription = null,
+                    modifier = Modifier.size(14.dp),
+                    tint = colors.secondary
+                )
+            }
+            Text(
+                stringResource(label),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                color = if (completed) colors.secondary else colors.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (completed) FontWeight.SemiBold else FontWeight.Normal
             )
         }
     }
@@ -203,6 +285,7 @@ private fun CompletionButton(
     enabled: Boolean,
     busy: Boolean,
     label: String,
+    modifier: Modifier,
     onComplete: () -> Unit
 ) {
     val colors = MaterialTheme.colorScheme
@@ -214,11 +297,11 @@ private fun CompletionButton(
     Button(
         onClick = onComplete,
         enabled = enabled && !completed && !busy,
-        modifier = Modifier.size(54.dp).testTag("habit_complete").semantics {
+        modifier = modifier.size(54.dp).testTag("habit_complete").semantics {
             contentDescription = description
         },
         shape = CircleShape,
-        border = BorderStroke(1.dp, if (completed) colors.secondary else colors.primary),
+        border = BorderStroke(2.dp, if (completed) colors.secondary else colors.primary),
         colors = ButtonDefaults.buttonColors(
             containerColor = colors.surfaceContainerLowest,
             contentColor = colors.primary,
@@ -240,11 +323,16 @@ private fun CompletionButton(
 }
 
 @Composable
-private fun HabitArchiveMenu(habitName: String, enabled: Boolean, onArchive: () -> Unit) {
+private fun HabitArchiveMenu(
+    habitName: String,
+    enabled: Boolean,
+    modifier: Modifier,
+    onArchive: () -> Unit
+) {
     var expanded by remember { mutableStateOf(false) }
     var confirming by rememberSaveable { mutableStateOf(false) }
     val description = stringResource(R.string.home_habit_options, habitName)
-    Column {
+    Column(modifier) {
         IconButton(
             onClick = { expanded = true },
             modifier = Modifier.testTag("habit_options").semantics {
@@ -253,7 +341,12 @@ private fun HabitArchiveMenu(habitName: String, enabled: Boolean, onArchive: () 
             },
             enabled = enabled
         ) {
-            Icon(painterResource(R.drawable.ic_habit_options), contentDescription = null)
+            Icon(
+                painterResource(R.drawable.ic_habit_options),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         DropdownMenu(expanded, { expanded = false }) {
             DropdownMenuItem(

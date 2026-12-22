@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,18 +20,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.CardHeading
 import com.uniccomj.jivana.core.ui.components.CozyCard
-import com.uniccomj.jivana.core.ui.components.EmptyState
 import com.uniccomj.jivana.core.ui.components.ErrorState
 import com.uniccomj.jivana.core.ui.components.LoadingState
+import com.uniccomj.jivana.core.ui.components.PrimaryButton
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.domain.model.HabitCapacity
@@ -69,12 +74,8 @@ internal fun HomeHabitPanel(
                 LoadingState(stringResource(R.string.habit_loading))
             }
 
-            habit == null || context == null -> EmptyState(
-                title = stringResource(R.string.ds_empty_title),
-                description = stringResource(R.string.ds_empty_description)
-            ) {
-                AddHabitButton(onCreateHabit, state.canWrite && snapshot.capacity.canCreate)
-            }
+            habit == null || context == null ->
+                FirstHabitCard(state.canWrite && snapshot.capacity.canCreate, onCreateHabit)
 
             else -> {
                 if (snapshot.habits.size > 1) HabitSelector(snapshot.habits, habit, onSelect)
@@ -84,6 +85,31 @@ internal fun HomeHabitPanel(
                 HabitCapacityCard(snapshot.capacity)
             }
         }
+    }
+}
+
+@Composable
+private fun FirstHabitCard(enabled: Boolean, onCreateHabit: () -> Unit) {
+    CozyCard {
+        Icon(
+            painterResource(R.drawable.ic_home_leaf),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp)
+        )
+        Text(
+            stringResource(R.string.home_first_habit_title),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+        HabitSubtitle(stringResource(R.string.home_first_habit_description))
+        PrimaryButton(
+            stringResource(R.string.home_first_habit_action),
+            onCreateHabit,
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("habit_create_open"),
+            enabled = enabled
+        )
     }
 }
 
