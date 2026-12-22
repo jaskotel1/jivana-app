@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -24,6 +25,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.core.ui.theme.JivanaTheme
 import com.uniccomj.jivana.domain.model.HabitPeriod
 import com.uniccomj.jivana.domain.model.HabitPeriodId
+import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.model.HabitSkip
 import com.uniccomj.jivana.domain.model.HabitSkipChange
 import com.uniccomj.jivana.domain.model.HabitSkipState
 import java.time.LocalDate
@@ -55,38 +58,59 @@ class HabitSkipPanelTest {
             ) {
                 JivanaTheme {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
-                        HabitSkipPanel(state, false, null) { skip, enabled ->
+                        val onChange: (
+                            HabitSkip,
+                            Boolean,
+                            String
+                        ) -> Unit = { skip, enabled, token ->
                             val corrected = period.copy(
                                 skipCount = if (enabled) 1 else 0,
                                 settledOn = monday.plusWeeks(1)
                             )
-                            val change = HabitSkipChange("request", skip, monday, enabled)
+                            val change = HabitSkipChange(token, skip, monday, enabled)
                             state = state.copy(
                                 periods = listOf(corrected),
                                 currentPeriod = corrected,
                                 history = state.history + change
                             )
                         }
+                        HomeWeeklyProgress(
+                            HabitSchedule.WeeklyTarget(3),
+                            checkNotNull(state.currentPeriod)
+                        )
+                        HabitSkipAction(state, false, onChange)
+                        SkipHistory(state, false, onChange)
                     }
                 }
             }
         }
-        compose.onNodeWithText("Neutral Skip remaining: 1 of 1").assertIsDisplayed()
+        compose.onNodeWithContentDescription(
+            "Neutral Skip remaining: 1 of 1",
+            useUnmergedTree = true
+        )
+            .assertIsDisplayed()
         compose.onNodeWithTag("habit_skip_open").performScrollTo().performClick()
         compose.onNodeWithTag("habit_skip_confirm").performClick()
         compose.onNodeWithText("Conditional success with Skip").assertIsDisplayed()
         compose.onNodeWithText(
-            "Actual completions 2 · original target 3 · target after Skip 2"
+            "Actual completions 2 · Skip units 1 · Required after Skip 2"
         ).assertIsDisplayed()
         compose.onNodeWithTag("habit_skip_open").assertIsNotEnabled()
-        compose.onNodeWithText("Skip limit reached: 1").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Skip limit reached: 1", useUnmergedTree = true)
+            .performScrollTo().assertIsDisplayed()
         compose.runOnIdle { language = "pl" }
         compose.onNodeWithText("Sukces warunkowy dzięki Skip").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Cofnij Skip").performScrollTo().assertIsEnabled().performClick()
-        compose.onNodeWithText("Pozostała 1 z 1 jednostek Skip")
+        compose.onNodeWithContentDescription(
+            "Pozostała 1 z 1 jednostek Skip",
+            useUnmergedTree = true
+        )
             .performScrollTo().assertIsDisplayed()
         compose.runOnIdle { state = state.copy(limit = 0) }
-        compose.onNodeWithText("W tym cyklu nie ma jednostek Skip (limit: 0).")
+        compose.onNodeWithContentDescription(
+            "W tym cyklu nie ma jednostek Skip (limit: 0).",
+            useUnmergedTree = true
+        )
             .performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("habit_skip_open").assertIsNotEnabled()
     }

@@ -22,6 +22,7 @@ import com.uniccomj.jivana.domain.usecase.CalculateFailureRecoveryUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import java.time.Clock
 import java.time.LocalDate
+import java.time.ZonedDateTime
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -166,6 +167,15 @@ class RoomHabitHistoryRepository @Inject constructor(
         cycleId: String?
     ) = setCompletion(habitId, date, completed, materializeSchedule = true, cycleId = cycleId)
 
+    /** The caller owns commit and supplies the same time used to verify the card. */
+    internal suspend fun setCardCompletion(
+        habitId: String,
+        cycleId: String,
+        date: LocalDate,
+        completed: Boolean,
+        verifiedAt: ZonedDateTime
+    ): Boolean = writeCompletion(habitId, date, completed, true, cycleId, verifiedAt) && completed
+
     private suspend fun setCompletion(
         habitId: String,
         date: LocalDate,
@@ -173,10 +183,23 @@ class RoomHabitHistoryRepository @Inject constructor(
         materializeSchedule: Boolean,
         cycleId: String? = null
     ) {
+        val changed = writeCompletion(habitId, date, completed, materializeSchedule, cycleId)
+        if (changed && completed) completionEvents.notifyCompletion()
+    }
+
+    private suspend fun writeCompletion(
+        habitId: String,
+        date: LocalDate,
+        completed: Boolean,
+        materializeSchedule: Boolean,
+        cycleId: String?,
+        verifiedAt: ZonedDateTime? = null
+    ): Boolean {
         require(habitId.isNotBlank()) { "Habit id cannot be blank" }
-        val changed = database.withTransaction {
-            val instant = clock.instant()
-            val today = instant.atZone(clock.zone).toLocalDate()
+        return database.withTransaction {
+            val now = verifiedAt ?: ZonedDateTime.now(clock)
+            val instant = now.toInstant()
+            val today = now.toLocalDate()
             val entity = database.habitDao().getById(habitId)
             val cycle = cycleForCompletion(habitId, cycleId)
             val habit = entity?.toDomain()?.let {
@@ -215,9 +238,6 @@ class RoomHabitHistoryRepository @Inject constructor(
             } else {
                 writeCycleCompletion(cycle, date, completed, today, instant, materializeSchedule)
             }
-        }
-        if (changed && completed) {
-            completionEvents.notifyCompletion()
         }
     }
 

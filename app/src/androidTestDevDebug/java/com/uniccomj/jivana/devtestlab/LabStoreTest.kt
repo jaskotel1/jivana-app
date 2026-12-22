@@ -12,6 +12,7 @@ import com.uniccomj.jivana.data.repository.RoomHabitCycleRepository
 import com.uniccomj.jivana.data.repository.RoomHabitHistoryRepository
 import com.uniccomj.jivana.data.repository.RoomHabitRepository
 import com.uniccomj.jivana.data.repository.RoomHabitSkipRepository
+import com.uniccomj.jivana.data.repository.RoomHomeHabitActions
 import com.uniccomj.jivana.data.repository.RoomHomeHabitSnapshotRepository
 import com.uniccomj.jivana.di.AppEnvironment
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
@@ -20,9 +21,16 @@ import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.model.HabitCyclePolicyDefaults
 import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
+import com.uniccomj.jivana.domain.model.HabitCycleStatus
+import com.uniccomj.jivana.domain.model.HomeHabitSnapshot
 import com.uniccomj.jivana.domain.model.HomeJiveReturnSession
 import com.uniccomj.jivana.domain.model.MotivationEvent
 import com.uniccomj.jivana.domain.model.MotivationIntensity
+import com.uniccomj.jivana.domain.repository.HabitOperationException
+import com.uniccomj.jivana.domain.repository.HomeHabitAction
+import com.uniccomj.jivana.domain.repository.HomeHabitActionResult
+import com.uniccomj.jivana.domain.repository.HomeHabitContext
+import com.uniccomj.jivana.domain.time.BusinessTime
 import com.uniccomj.jivana.domain.usecase.EnsureHabitSchedulesUseCase
 import com.uniccomj.jivana.domain.usecase.JiveConditionScorer
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
@@ -31,7 +39,12 @@ import com.uniccomj.jivana.domain.usecase.ManageHabitSkipsUseCase
 import com.uniccomj.jivana.presentation.localDateChanges
 import dagger.Lazy
 import java.io.File
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.ZonedDateTime
 import java.util.UUID
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -127,6 +140,85 @@ class LabStoreTest {
             repeat.snapshot.habits.single().currentCycle!!.balance
         )
         assertEquals(LocalDate.of(2027, 3, 3), repeat.snapshot.date)
+    }
+
+    @Test
+    fun homeCommandsKeepParallelCyclesSeparateAcrossPausesAndTimeChanges() = withLab { fixture ->
+        val initial = fixture.prepare("parallel").snapshot
+        val a = initial.homeContext(0)
+        val b = initial.homeContext(1)
+        val completion = HomeHabitAction.Completion(b.date, completed = true)
+        coroutineScope {
+            val first = async { fixture.homeActions.execute(b, completion) }
+            val duplicate = async { fixture.homeActions.execute(b, completion) }
+            assertEquals(
+                setOf(HomeHabitActionResult.RECORDED, HomeHabitActionResult.APPLIED),
+                setOf(first.await(), duplicate.await())
+            )
+        }
+        val next = fixture.advance().snapshot
+        try {
+            fixture.homeActions.execute(a, HomeHabitAction.Pause)
+            error("A confirmation from yesterday must not pause today's cycle")
+        } catch (_: HabitOperationException.ActiveHabitsChanged) {
+            assertEquals(next, fixture.observeHome())
+        }
+        val currentA = next.homeContext(0)
+        fixture.homeActions.execute(currentA, HomeHabitAction.Pause)
+        val paused = fixture.observeHome()
+        val pausedA = checkNotNull(paused.habits.first().currentCycle)
+        assertEquals(HabitCycleStatus.PAUSED, pausedA.state.progress.status)
+        assertEquals(1, pausedA.state.progress.activeDays)
+        // The parallel scenario seeds a completion on A's first date.
+        assertEquals(setOf(a.date), pausedA.completedDates)
+        fixture.homeActions.execute(currentA, HomeHabitAction.Completion(a.date, completed = false))
+        assertTrue(fixture.observeHome().habits.first().currentCycle!!.completedDates.isEmpty())
+        assertEquals(
+            HomeHabitActionResult.RECORDED,
+            fixture.homeActions.execute(
+                currentA,
+                HomeHabitAction.Completion(a.date, completed = true)
+            )
+        )
+        val corrected = fixture.observeHome()
+        assertEquals(setOf(a.date), corrected.habits.first().currentCycle?.completedDates)
+        assertEquals(next.habits.last(), corrected.habits.last())
+
+        val later = fixture.advance(7).snapshot
+        assertEquals(1, later.habits.first().currentCycle?.state?.progress?.activeDays)
+        fixture.homeActions.execute(later.homeContext(0), HomeHabitAction.Resume(currentA.date))
+        val resumed = fixture.observeHome()
+        assertEquals(2, resumed.habits.first().currentCycle?.state?.progress?.activeDays)
+        fixture.homeActions.execute(resumed.homeContext(0), HomeHabitAction.Archive)
+        val archived = fixture.observeHome()
+        assertEquals(b.habitId, archived.resolveSelection(a.habitId)?.habitId)
+        assertEquals(1, archived.capacity.freeSlots)
+        assertFalse(archived.capacity.canCreate)
+    }
+
+    @Test
+    fun lastDayCompletionUsesVerifiedDateAcrossMidnight() = withLab { fixture ->
+        fixture.prepare("daily")
+        val lastDay = fixture.advance().snapshot
+        val before = lastDay.date.plusDays(1).atStartOfDay(lastDay.zone).minusSeconds(1)
+        fixture.completeThroughClockChange(lastDay.homeContext(0), before, before.plusSeconds(1))
+    }
+
+    @Test
+    fun lastDayCompletionUsesVerifiedZoneWhenDeviceZoneChanges() = withLab { fixture ->
+        fixture.prepare("daily")
+        val lastDay = fixture.advance().snapshot
+        val before = lastDay.date.atStartOfDay(lastDay.zone).plusMinutes(1)
+        fixture.completeThroughClockChange(
+            lastDay.homeContext(0),
+            before,
+            before.withZoneSameInstant(ZoneOffset.UTC)
+        )
+    }
+
+    private fun HomeHabitSnapshot.homeContext(index: Int): HomeHabitContext {
+        val habit = habits[index]
+        return HomeHabitContext(habit.habitId, habit.cycleId, date, zone)
     }
 
     @Test
@@ -270,6 +362,15 @@ class LabStoreTest {
         private val habits =
             RoomHabitRepository(database, history, policy, points, capacity, clock = clock)
         private val cycles = RoomHabitCycleRepository(database, policy, points, clock, capacity)
+        private val skips = RoomHabitSkipRepository(database, points, clock)
+        val homeActions = RoomHomeHabitActions(
+            database,
+            environment.businessTime,
+            habits,
+            cycles,
+            history,
+            skips
+        )
         private val snapshots = RoomHomeHabitSnapshotRepository(
             database, clock, history, cycles, EnsureHabitSchedulesUseCase(habits, clock),
             JiveConditionScorer(scoring), points, capacity, HabitCapacityAvailability(),
@@ -277,7 +378,7 @@ class LabStoreTest {
         )
         private val actions = LabScenarioActions(
             database, environment, scoring, points, capacity, policy, cycles, snapshots,
-            ManageHabitSkipsUseCase(RoomHabitSkipRepository(database, points, clock), clock),
+            ManageHabitSkipsUseCase(skips, clock),
             ManageCyclePointsUseCase(RoomCyclePointsRepository(database, clock, points), clock)
         )
 
@@ -292,6 +393,37 @@ class LabStoreTest {
 
         suspend fun advance(days: Long = 1): LabReadout = store.update {
             it.copy(simulated = checkNotNull(it.simulated).plusDays(days))
+        }
+
+        suspend fun completeThroughClockChange(
+            context: HomeHabitContext,
+            before: ZonedDateTime,
+            after: ZonedDateTime
+        ) {
+            val changingClock = ClockChangesAfterFirstRead(before, after)
+            val historyWithChangingClock = RoomHabitHistoryRepository(
+                database,
+                scoring,
+                HabitCompletionEvents(),
+                changingClock,
+                points
+            )
+            val commands = RoomHomeHabitActions(
+                database,
+                BusinessTime(changingClock),
+                habits,
+                cycles,
+                historyWithChangingClock,
+                skips
+            )
+            val result = commands.execute(
+                context,
+                HomeHabitAction.Completion(context.date, completed = true)
+            )
+            assertEquals(HomeHabitActionResult.RECORDED, result)
+            val updated = checkNotNull(observeHome().habits.single().currentCycle)
+            assertTrue(context.date in updated.completedDates)
+            assertEquals(HabitCycleResultStatus.IN_PROGRESS, updated.resultStatus)
         }
 
         suspend fun observeHome() = snapshots.observe(emptyFlow()).first()
@@ -312,5 +444,27 @@ class LabStoreTest {
         }
 
         override fun close() = database.close()
+    }
+
+    private class ClockChangesAfterFirstRead(
+        private val before: ZonedDateTime,
+        private val after: ZonedDateTime
+    ) : Clock() {
+        private var reads = 0
+
+        override fun instant(): Instant = if (reads++ ==
+            0
+        ) {
+            before.toInstant()
+        } else {
+            after.toInstant()
+        }
+
+        override fun getZone(): ZoneId = if (reads <= 1) before.zone else after.zone
+
+        override fun withZone(zone: ZoneId): Clock = ClockChangesAfterFirstRead(
+            before.withZoneSameInstant(zone),
+            after.withZoneSameInstant(zone)
+        )
     }
 }

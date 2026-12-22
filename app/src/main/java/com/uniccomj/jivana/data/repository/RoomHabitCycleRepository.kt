@@ -60,15 +60,22 @@ class RoomHabitCycleRepository @Inject constructor(
             CycleLifecyclePersistence(database, pointsPolicy, clock).readResult(cycleId)
         }
 
-    override suspend fun archiveCycle(habitId: String, cycleId: String) {
+    override suspend fun archiveCycle(habitId: String, cycleId: String) =
+        archiveCycle(habitId, cycleId, archivedAt = null)
+
+    internal suspend fun archiveCycle(
+        habitId: String,
+        cycleId: String,
+        archivedAt: ZonedDateTime?
+    ) {
         database.withTransaction {
             val habit = habits.getById(habitId) ?: throw ActiveHabitsChanged()
             if (habit.archivedAtEpochMillis == null) {
-                val archivedAt = ZonedDateTime.now(clock)
-                capacity.reconcile(archivedAt.toLocalDate())
+                val timestamp = archivedAt ?: ZonedDateTime.now(clock)
+                capacity.reconcile(timestamp.toLocalDate())
                 database.archiveHabitAndCycle(
                     habitId,
-                    archivedAt,
+                    timestamp,
                     pointsPolicy,
                     cycleId
                 )
