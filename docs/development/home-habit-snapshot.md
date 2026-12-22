@@ -4,7 +4,7 @@ JIV-88 exposes `HomeHabitSnapshotRepository` for JIV-85 Stage 2. `observe()` emi
 
 Store the selected habit ID in the Home integration. Resolve it with `HomeHabitSnapshot.resolveSelection`, then use the selected item's habit ID and current cycle ID for commands. On losing the selected habit the first remaining item wins. Room 12 stores creation order independently of dates and cycle continuation. Migration orders old records by their original start date and ID because those versions did not record creation order.
 
-The cycle card exposes real completion dates, current and settled periods, progress, the ledger balance, finalization and Pause/Skip caps and permissions. Completion eligibility is available for a requested date. Continue to validate commands in the write transaction, including corrections and stale context. Profile capacity and pending grants come from the same observation. Acknowledge only grants actually presented. `HabitCapacityAvailability` remains disabled for multiple habits in the app.
+The cycle card exposes real completion dates, current and settled periods, progress, the ledger balance, finalization and Pause/Skip caps and permissions. Completion eligibility is available for a requested date. Continue to validate commands in the write transaction, including corrections and stale context. Profile capacity and pending grants come from the same observation. Home enables an additional creation only when capacity permits it and acknowledges a grant once its card is visible. The create transaction revalidates capacity.
 
 ## Condition and RETURN
 

@@ -14,4 +14,8 @@ internal fun NavGraphBuilder.variantDevelopmentDestinations(
 
 @Suppress("UNUSED_PARAMETER")
 @Composable
-internal fun VariantDevelopmentHomeAction(navController: NavHostController, modifier: Modifier) = Unit
+internal fun VariantDevelopmentHomeAction(
+    navController: NavHostController,
+    modifier: Modifier,
+    factory: ViewModelProvider.Factory?
+) = Unit

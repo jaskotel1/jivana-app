@@ -3,9 +3,11 @@ package com.uniccomj.jivana.presentation.message
 import android.content.Context
 import com.uniccomj.jivana.di.AppEnvironment
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 enum class JiveMessageChannel { HOME, JIVE, REMINDER }
@@ -68,6 +70,26 @@ internal class JiveMessageHistory @Inject constructor(
         }
     }
 
+    /** Orders occurrences at presentation time in the same commit that remembers the variant. */
+    suspend fun acceptNext(
+        channel: JiveMessageChannel,
+        request: JiveMessageRequest
+    ): JiveMessageSelection? = withContext(Dispatchers.IO) {
+        check(!environment.isLab)
+        synchronized(this@JiveMessageHistory) {
+            ensureActive()
+            val prefix = channel.name
+            val occurrence = checkNotNull(request.occurrence)
+            val last = preferences.getLong("$prefix.sequence", -1)
+            val sequence = if (occurrence.id == preferences.getString("$prefix.id", null)) {
+                last
+            } else {
+                last + 1
+            }
+            acceptLocked(channel, request.copy(occurrence = occurrence.copy(sequence = sequence)))
+        }
+    }
+
     private fun acceptLocked(
         channel: JiveMessageChannel,
         request: JiveMessageRequest
@@ -88,14 +110,13 @@ internal class JiveMessageHistory @Inject constructor(
         )
         val (selected, next) = request.accept(state) ?: return null
         if (next != state) {
-            check(
-                preferences.edit()
-                    .putLong("$prefix.sequence", next.sequence)
-                    .putString("$prefix.id", next.occurrenceId)
-                    .putString("$prefix.family", selected.family.name)
-                    .putInt("$prefix.${selected.family.name}", selected.index)
-                    .commit()
-            )
+            val committed = preferences.edit()
+                .putLong("$prefix.sequence", next.sequence)
+                .putString("$prefix.id", next.occurrenceId)
+                .putString("$prefix.family", selected.family.name)
+                .putInt("$prefix.${selected.family.name}", selected.index)
+                .commit()
+            if (!committed) throw IOException("Could not save Jive message history")
         }
         return selected
     }

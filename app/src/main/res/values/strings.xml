@@ -39,7 +39,7 @@
     <string name="habit_schedule_error">Could not update your habit schedule. Please try again.</string>
     <string name="habit_retry">Try again</string>
     <string name="habit_loading">Loading habits…</string>
-    <string name="habit_active_limit">You can have one active habit. Archive it to create another.</string>
+    <string name="habit_active_limit">All habit slots are in use. Archive a habit to free a slot.</string>
     <string name="habit_cycle_start">Start 60-day cycle</string>
     <string name="habit_cycle_scheduled">Cycle starts %1$s</string>
     <string name="habit_cycle_day">Cycle day %1$d of %2$d</string>

@@ -39,6 +39,7 @@ import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.domain.model.HabitCapacity
 import com.uniccomj.jivana.domain.model.HabitCreationBlock
+import com.uniccomj.jivana.domain.model.HabitSlotGrantId
 import com.uniccomj.jivana.domain.model.HomeHabit
 import com.uniccomj.jivana.domain.repository.HomeHabitAction
 import com.uniccomj.jivana.domain.repository.HomeHabitContext
@@ -49,7 +50,9 @@ internal fun HomeHabitPanel(
     onCreateHabit: () -> Unit,
     onSelect: (String) -> Unit,
     onAction: (HomeHabitContext, HomeHabitAction) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onGrantsPresented: (Set<HabitSlotGrantId>) -> Unit = {},
+    active: Boolean = true
 ) {
     Column(
         Modifier.widthIn(
@@ -74,15 +77,20 @@ internal fun HomeHabitPanel(
                 LoadingState(stringResource(R.string.habit_loading))
             }
 
-            habit == null || context == null ->
+            habit == null || context == null -> {
                 FirstHabitCard(state.canWrite && snapshot.capacity.canCreate, onCreateHabit)
+                if (active) HomeCapacityGrant(snapshot.capacity, onGrantsPresented)
+            }
 
             else -> {
                 if (snapshot.habits.size > 1) HabitSelector(snapshot.habits, habit, onSelect)
                 key(context.habitId, context.cycleId, context.date, context.zone) {
                     SelectedHabitPanel(habit, context, state) { onAction(context, it) }
                 }
-                HabitCapacityCard(snapshot.capacity)
+                if (active) {
+                    HomeCapacityGrant(snapshot.capacity, onGrantsPresented)
+                }
+                HabitCapacityCard(snapshot.capacity, state.canWrite, onCreateHabit)
             }
         }
     }
@@ -148,7 +156,11 @@ private fun HabitSelector(
 }
 
 @Composable
-private fun HabitCapacityCard(capacity: HabitCapacity) {
+private fun HabitCapacityCard(
+    capacity: HabitCapacity,
+    enabled: Boolean,
+    onCreateHabit: () -> Unit
+) {
     CozyCard(Modifier.testTag("home_capacity")) {
         CardHeading(stringResource(R.string.home_capacity_title))
         Text(
@@ -170,15 +182,19 @@ private fun HabitCapacityCard(capacity: HabitCapacity) {
         }
         val reason = when (capacity.creationBlock) {
             HabitCreationBlock.FULL -> R.string.home_capacity_full
-
             HabitCreationBlock.OVER_CAPACITY -> R.string.home_capacity_over
-
-            // Existing one-habit entry remains disabled until Stage 2's second PR.
             HabitCreationBlock.MULTIPLE_HABITS_UNAVAILABLE -> R.string.home_capacity_unavailable
-
             null -> null
         }
         reason?.let { Text(stringResource(it)) }
+        if (capacity.canCreate) {
+            PrimaryButton(
+                stringResource(R.string.home_add_habit),
+                onCreateHabit,
+                Modifier.fillMaxWidth().testTag("habit_create_additional"),
+                enabled = enabled
+            )
+        }
     }
 }
 

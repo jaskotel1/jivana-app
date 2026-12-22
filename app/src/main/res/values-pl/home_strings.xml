@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="home_grant_details">Przyznane: %1$d · Wolne: %2$d</string>
+    <string name="home_about_condition">O kondycji</string>
+    <string name="home_add_habit">Dodaj kolejny nawyk</string>
+    <plurals name="home_slots_unlocked">
+        <item quantity="one">Odblokowano dodatkowe miejsce na nawyk</item>
+        <item quantity="few">Odblokowano %1$d dodatkowe miejsca na nawyki</item>
+        <item quantity="many">Odblokowano %1$d dodatkowych miejsc na nawyki</item>
+        <item quantity="other">Odblokowano %1$d dodatkowego miejsca na nawyki</item>
+    </plurals>
     <string name="home_first_habit_title">Twój nawyk zaczyna się tutaj</string>
     <string name="home_first_habit_description">Wybierz jeden mały krok na początek.</string>
     <string name="home_first_habit_action">Utwórz nawyk</string>

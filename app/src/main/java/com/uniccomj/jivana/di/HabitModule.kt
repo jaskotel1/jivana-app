@@ -27,7 +27,8 @@ object HabitModule {
     fun provideHabitCapacityPolicy(): HabitCapacityPolicy = HabitCapacityPolicy()
 
     @Provides
-    fun provideHabitCapacityAvailability(): HabitCapacityAvailability = HabitCapacityAvailability()
+    fun provideHabitCapacityAvailability(): HabitCapacityAvailability =
+        HabitCapacityAvailability(multipleHabitsAvailable = true)
 
     @Provides
     fun provideHabitCapacityRepository(
