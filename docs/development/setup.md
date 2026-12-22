@@ -87,6 +87,8 @@ use separate Firebase Android app configurations for each environment flavor:
 
 Download each configuration file from its matching Android app in Firebase
 Console. Both files are required for Gradle to build their respective flavors.
+The repository already tracks the existing Firebase Android client configuration for DEV and PROD. The handoff leaves that baseline intact. Treat transferred copies and future configuration changes as local input and review the Git index before committing. Firebase client configuration and privileged credentials are separate. Check API restrictions in the owning Google Cloud project before treating a client key as publishable. [Firebase API key guidance](https://firebase.google.com/docs/projects/api-keys)
+
 They contain client configuration and must never be replaced by Firebase Admin
 SDK credentials or service account keys.
 
