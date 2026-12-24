@@ -1,5 +1,52 @@
 # JIV-111 — Jive section and condition explanations
 
+## Dopracowanie Playful Cozy w PR #77
+
+Karta kondycji korzysta z tej samej powierzchni co karty Home po JIV-139. Wspólne są jasne tło, promień, obramowanie, płytki cień i odstępy. Nagłówek karty, etykiety, wartości i objaśnienia zachowują hierarchię z makiety. „Wróć do nawyku” korzysta z komponentu CTA „Dodaj nawyk”, razem z jego gradientem, rozświetleniem, cieniem i obsługą naciśnięcia. Wariant Jive ma samą etykietę, zgodnie z makietą. [Makiety Jive](../../product/design-references/jive-condition-mockups/) · [Weryfikacja komponentów Home](../jiv139-home-visual-polish.md)
+
+Skalowalne wektory mają pastelowe wypełnienia, gradienty, obrysy i rozświetlenia. Proste usta na ikonie nastroju oznaczają neutralny symbol kategorii. Błyskawica i księżyc oznaczają energię i senność niezależnie od ich wartości. Czytnik ekranu odczytuje etykiety i słowne stany, a wektory pełnią funkcję ilustracyjną.
+
+### Porównanie i plansza ikon
+
+| Jive przed zmianą | Jive po zmianie | Home po JIV-139 |
+| --- | --- | --- |
+| ![Poprzedni ekran Jive](screenshots/jiv111/pl-visible.png) | ![Ekran Jive po dopracowaniu](screenshots/jiv111-visual/pl-visible.png) | ![Karta i CTA na Home](../jiv139-home-visual-polish/after-empty.png) |
+
+Gradient CTA i całą powierzchnię karty widać na [zrzucie po przewinięciu](screenshots/jiv111-visual/pl-full-card.png).
+
+| Nastrój | Energia | Senność |
+| --- | --- | --- |
+| ![Neutralna twarz](screenshots/jiv111-visual/icons-mood.png) | ![Błyskawica](screenshots/jiv111-visual/icons-energy.png) | ![Księżyc](screenshots/jiv111-visual/icons-sleepiness.png) |
+
+### Galeria po zmianie
+
+Zrzuty z emulatora API 35 pokazują produkcyjne komponenty w uruchomionej aplikacji testowej, z deterministycznymi stanami kondycji. Rzeczywiste przejście Home → Jive → Home obejmuje osobny test w `MainActivity`.
+
+| Stan | Zrzut |
+| --- | --- |
+| Dobra kondycja | [Scena](screenshots/jiv111-visual/pl-visible.png) |
+| Pogorszona kondycja | [Scena](screenshots/jiv111-visual/pl-different-condition.png) |
+| Śpiący Jive | [Scena](screenshots/jiv111-visual/pl-sleeping.png) |
+| Ukryty Jive | [Scena](screenshots/jiv111-visual/pl-hidden.png) |
+| Brak historii | [Scena](screenshots/jiv111-visual/pl-no-history.png) |
+| Karta i powrót do nawyku | [Pełna karta z CTA](screenshots/jiv111-visual/pl-full-card.png) |
+| PL · 320 dp · 200% | [Scena](screenshots/jiv111-visual/pl-narrow-320dp-200-text-scene.png) · [Karta](screenshots/jiv111-visual/pl-narrow-320dp-200-text.png) · [CTA](screenshots/jiv111-visual/pl-narrow-320dp-200-text-bottom.png) |
+| EN · 320 dp · 200% | [Scena](screenshots/jiv111-visual/en-narrow-320dp-200-text-scene.png) · [Karta](screenshots/jiv111-visual/en-narrow-320dp-200-text.png) · [CTA](screenshots/jiv111-visual/en-narrow-320dp-200-text-bottom.png) |
+
+### Weryfikacja dopracowania wizualnego
+
+Wyniki dotyczą rewizji Playful Cozy w PR #77. Profil bazowy to `devDebug`, API 35, 1080 × 2400 px, 420 dpi, 411 dp, 100% tekstu. Przed testami potwierdzono `Normal DEV data` i `Device time`. Zrzuty dostępności wykonano przy 540 dpi, 320 dp i systemowej skali 200%.
+
+- PASS · 11/11 testów bazowych na emulatorze. Zakres obejmował ekran Jive, nawigację w `MainActivity`, współdzielone kontrolki Home oraz zrzuty stanów.
+- PASS · 2/2 testów dowodowych PL/EN na profilu 320 dp / 200%. Pełne etykiety CTA są widoczne po przewinięciu.
+- PASS · 2/2 testów `HomeVisualContrastTest`, w tym co najmniej 4,5:1 dla tekstu na obu końcach wspólnego gradientu. Wspólne CTA ma minimalną wysokość 52 dp.
+- PASS · ktlint, detekt, lint DEV i pakowanie APK DEV oraz AndroidTest. Aktualizację DEV na Motorola edge 60 pro wykonano z zachowaniem danych.
+- NOT RUN lokalnie · pełna regresja instrumentacyjna DEV API 35 jest odłożona do odbioru wizualnego. Pozostałe klasy JVM obejmuje standardowa kontrola CI. Migracje, inne API i PROD pominięto ze względu na zakres ograniczony do wspólnej prezentacji i zasobów.
+
+Ryzyko resztkowe dotyczy renderowania na pozostałych profilach urządzeń oraz oceny stylistycznej przez właściciela. Przy 320 dp i 200% wspólna nawigacja nadal zawija niektóre etykiety. Wariant DEV w galerii pokazuje dotychczasowe teksty z nakładki zasobów Playground, np. „Neutralny” zamiast „Spokojny” z głównego słownika. Pełna regresja DEV API 35 pozostaje krokiem po odbiorze wizualnym.
+
+## Pierwszy etap implementacji (`da99516`)
+
 ## Zakres implementacji
 
 - Ekran zastępczy zakładki Jive został zastąpiony docelowym ekranem korzystającym z istniejącego pokoju, 10 slotów wyposażenia, renderera i animacji Jive'a.

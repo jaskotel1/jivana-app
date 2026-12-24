@@ -35,9 +35,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.ErrorState
+import com.uniccomj.jivana.core.ui.components.HomeCozyCta
 import com.uniccomj.jivana.core.ui.components.JiveConditionCard
 import com.uniccomj.jivana.core.ui.components.LoadingState
-import com.uniccomj.jivana.core.ui.components.PrimaryButton
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.domain.model.JiveCondition
@@ -177,27 +177,24 @@ private fun JiveConditionDetails(condition: JiveCondition) {
         modifier = Modifier.testTag("jive_condition_card")
     ) {
         ConditionRow(
-            icon = R.drawable.ic_jive_mood,
+            icon = R.drawable.ic_cozy_jive_mood,
             iconBackground = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.primary,
             label = R.string.jive_condition_mood,
             value = condition.mood.label(),
             explanation = R.string.jive_condition_mood_explanation,
             tag = "jive_mood"
         )
         ConditionRow(
-            icon = R.drawable.ic_jive_energy,
+            icon = R.drawable.ic_cozy_jive_energy,
             iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
-            iconTint = MaterialTheme.colorScheme.tertiary,
             label = R.string.jive_condition_energy,
             value = condition.energy.label(),
             explanation = R.string.jive_condition_energy_explanation,
             tag = "jive_energy"
         )
         ConditionRow(
-            icon = R.drawable.ic_jive_sleepiness,
+            icon = R.drawable.ic_cozy_jive_sleepiness,
             iconBackground = MaterialTheme.colorScheme.primaryContainer,
-            iconTint = MaterialTheme.colorScheme.primary,
             label = R.string.jive_condition_sleepiness,
             value = condition.sleepiness.label(),
             explanation = R.string.jive_condition_sleepiness_explanation,
@@ -210,7 +207,6 @@ private fun JiveConditionDetails(condition: JiveCondition) {
 private fun ConditionRow(
     @DrawableRes icon: Int,
     iconBackground: Color,
-    iconTint: Color,
     @StringRes label: Int,
     @StringRes value: Int,
     @StringRes explanation: Int,
@@ -224,13 +220,12 @@ private fun ConditionRow(
         verticalAlignment = Alignment.Top
     ) {
         Surface(
-            modifier = Modifier.size(48.dp),
+            modifier = Modifier.size(48.dp).testTag("${tag}_illustration"),
             shape = RoundedCornerShape(16.dp),
-            color = iconBackground,
-            contentColor = iconTint
+            color = iconBackground
         ) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, Modifier.size(24.dp))
+                Icon(painterResource(icon), null, Modifier.size(32.dp), tint = Color.Unspecified)
             }
         }
         Column(
@@ -262,10 +257,11 @@ private fun ConditionRow(
 
 @Composable
 private fun BackToHabitButton(onBackToHabit: () -> Unit) {
-    PrimaryButton(
-        stringResource(R.string.jive_back_to_habit),
-        onBackToHabit,
-        Modifier.fillMaxWidth().testTag("jive_back_to_habit")
+    HomeCozyCta(
+        label = stringResource(R.string.jive_back_to_habit),
+        icon = null,
+        onClick = onBackToHabit,
+        modifier = Modifier.fillMaxWidth().testTag("jive_back_to_habit")
     )
     Spacer(Modifier.height(JivanaSpacing.ExtraSmall))
 }
