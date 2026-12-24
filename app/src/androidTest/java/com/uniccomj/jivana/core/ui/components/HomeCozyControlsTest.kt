@@ -107,12 +107,12 @@ class HomeCozyControlsTest {
             compose.onNodeWithTag("resume").performScrollTo().assertIsDisplayed().assertIsEnabled()
                 .performSemanticsAction(SemanticsActions.RequestFocus) { it() }
             compose.onNodeWithTag("resume").performClick()
-            assertAccessibleLayout()
+            assertAccessibleLayout(locale)
         }
         compose.runOnIdle { assertEquals(4, count) }
     }
 
-    private fun assertAccessibleLayout() {
+    private fun assertAccessibleLayout(locale: String) {
         val density = compose.activity.resources.displayMetrics.density
         compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick))
             .fetchSemanticsNodes().forEach { node ->
@@ -128,8 +128,16 @@ class HomeCozyControlsTest {
                 val layouts = mutableListOf<TextLayoutResult>()
                 action(layouts)
                 layouts.forEach { layout ->
-                    assertFalse(layout.didOverflowHeight)
+                    val text = layout.layoutInput.text.text
+                    assertFalse(
+                        "$locale: vertical overflow for '$text' (${layout.size})",
+                        layout.didOverflowHeight
+                    )
+                    val bounds = (0 until layout.lineCount).map { line ->
+                        layout.getLineLeft(line) to layout.getLineRight(line)
+                    }
                     assertTrue(
+                        "$locale: '$text' (${layout.size}), line bounds: $bounds",
                         (0 until layout.lineCount).none { line ->
                             layout.isLineEllipsized(line) ||
                                 layout.getLineRight(line) > layout.size.width + 1f ||

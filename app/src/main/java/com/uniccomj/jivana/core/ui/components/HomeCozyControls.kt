@@ -30,7 +30,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.core.ui.theme.HomeVisualTokens
 import com.uniccomj.jivana.core.ui.theme.JivanaColorScheme
@@ -170,8 +169,7 @@ internal fun HomeCozyCta(
             )
             Text(
                 label,
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center
+                style = MaterialTheme.typography.labelLarge
             )
         }
     }
