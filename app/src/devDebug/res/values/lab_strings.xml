@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="lab_home_advance">+1 day on Home (LAB)</string>
+    <string name="lab_return_weekly">RETURN · four failed weeks</string>
+    <string name="lab_return_completed">RETURN and cycle completion · day 60</string>
     <string name="lab_title">DEV Test Lab</string>
     <string name="lab_close">Close</string>
     <string name="lab_normal_data">Normal DEV data</string>

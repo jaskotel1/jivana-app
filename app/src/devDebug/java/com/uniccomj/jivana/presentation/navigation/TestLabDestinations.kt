@@ -3,6 +3,8 @@ package com.uniccomj.jivana.presentation.navigation
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -35,7 +37,24 @@ internal fun NavGraphBuilder.variantDevelopmentDestinations(
 }
 
 @Composable
-internal fun VariantDevelopmentHomeAction(navController: NavHostController, modifier: Modifier) {
+internal fun VariantDevelopmentHomeAction(
+    navController: NavHostController,
+    modifier: Modifier,
+    factory: ViewModelProvider.Factory?
+) {
+    if (factory != null) {
+        val model: LabViewModel = viewModel(factory = factory)
+        val state by model.state.collectAsState()
+        if (state.isLab) {
+            TextButton(
+                onClick = { model.advance(1) },
+                enabled = !state.busy && !state.restartRequired,
+                modifier = modifier.testTag("home_lab_advance")
+            ) {
+                Text(stringResource(R.string.lab_home_advance))
+            }
+        }
+    }
     TextButton(
         onClick = { navController.navigate(TestLabRoute) { launchSingleTop = true } },
         modifier = modifier.testTag("test_lab_open")

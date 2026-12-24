@@ -50,6 +50,20 @@ internal object LabScenarios {
         LabScenario("recovery", R.string.lab_recovery) {
             recovery()
         },
+        LabScenario("return-completed", R.string.lab_return_completed) {
+            firstCycle("return-completed", HabitSchedule.Daily, HabitCycleLengthDays - 6)
+            start.plusDays((HabitCycleLengthDays - 1).toLong()).also { date ->
+                at(date) { settle() }
+            }
+        },
+        LabScenario("return-weekly", R.string.lab_return_weekly) {
+            val date = start.plusWeeks(4)
+            at(start) {
+                create("A · WEEKLY_TARGET", HabitSchedule.WeeklyTarget(3), "lab/return-weekly")
+            }
+            at(date) { settle() }
+            date
+        },
         LabScenario("motivation-weekend", R.string.lab_motivation_weekend) {
             motivation("motivation-weekend", lastDateOffset = 5, reachWeeklyTarget = false)
         },

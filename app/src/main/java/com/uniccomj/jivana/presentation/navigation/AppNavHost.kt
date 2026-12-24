@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -17,6 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -49,12 +51,19 @@ internal fun AppNavHost(
     homeViewModel: HomeViewModel? = null,
     developmentFactory: ViewModelProvider.Factory? = null
 ) {
+    DisposableEffect(navController, homeViewModel) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
+            homeViewModel?.setHomeVisible(destination.route == AppDestination.Home.route)
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
     NavHost(
         navController = navController,
         startDestination = startDestination.sectionRoute,
         modifier = modifier.fillMaxSize()
     ) {
-        mainSections(jiveCondition, jiveReactions, navController, homeViewModel)
+        mainSections(jiveCondition, jiveReactions, navController, homeViewModel, developmentFactory)
         composable(AppDestination.CreateHabit.route) { createEntry ->
             val createHabitViewModel: CreateHabitViewModel = viewModel(
                 viewModelStoreOwner = createEntry,
@@ -76,7 +85,8 @@ private fun NavGraphBuilder.mainSections(
     condition: JiveCondition,
     reactions: Flow<JiveReaction>,
     navController: NavHostController,
-    homeViewModel: HomeViewModel?
+    homeViewModel: HomeViewModel?,
+    developmentFactory: ViewModelProvider.Factory?
 ) {
     MainTab.entries.forEach { tab ->
         navigation(tab.destination.route, tab.graphRoute) {
@@ -88,7 +98,8 @@ private fun NavGraphBuilder.mainSections(
                             condition,
                             reactions,
                             navController,
-                            homeViewModel
+                            homeViewModel,
+                            developmentFactory
                         )
 
                         MainTab.Progress -> SectionEntryScreen(R.string.navigation_progress_intro)
@@ -157,19 +168,30 @@ private fun HomeDestination(
     condition: JiveCondition,
     reactions: Flow<JiveReaction>,
     navController: NavHostController,
-    homeViewModel: HomeViewModel?
+    homeViewModel: HomeViewModel?,
+    developmentFactory: ViewModelProvider.Factory?
 ) {
     val openCreateHabit = {
         navController.navigate(AppDestination.CreateHabit.route) { launchSingleTop = true }
     }
     val state = homeViewModel?.state?.collectAsState()?.value
     val entry by navController.currentBackStackEntryAsState()
+    val active = entry?.destination?.route == AppDestination.Home.route
+    val selection = homeViewModel?.message?.collectAsState()?.value
     val homeReactions = when {
         homeViewModel == null -> reactions
-        entry?.destination?.route == AppDestination.Home.route -> homeViewModel.reactions
+        active -> homeViewModel.reactions
         else -> emptyFlow()
     }
-    HomeScreen(state?.snapshot?.condition ?: condition, Modifier.fillMaxSize(), homeReactions) {
+    HomeScreen(
+        condition = state?.snapshot?.condition ?: condition,
+        modifier = Modifier.fillMaxSize(),
+        reactions = homeReactions,
+        message = selection,
+        onAboutCondition = {
+            navController.selectTab(MainTab.Jive)
+        }.takeIf { homeViewModel != null }
+    ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (homeViewModel == null || state == null) {
                 AddHabitButton(openCreateHabit)
@@ -179,11 +201,17 @@ private fun HomeDestination(
                     onCreateHabit = openCreateHabit,
                     onSelect = homeViewModel::select,
                     onAction = homeViewModel::execute,
-                    onRetry = homeViewModel::retry
+                    onRetry = homeViewModel::retry,
+                    onGrantsPresented = homeViewModel::acknowledgeGrants,
+                    active = active
                 )
             }
             DevelopmentHomeAction(navController, Modifier.padding(vertical = 8.dp))
-            VariantDevelopmentHomeAction(navController, Modifier.padding(vertical = 8.dp))
+            VariantDevelopmentHomeAction(
+                navController,
+                Modifier.padding(vertical = 8.dp),
+                developmentFactory
+            )
         }
     }
 }

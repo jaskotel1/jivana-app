@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="home_grant_details">Granted: %1$d · Free: %2$d</string>
+    <string name="home_about_condition">About Jive</string>
+    <string name="home_add_habit">Add another habit</string>
+    <plurals name="home_slots_unlocked">
+        <item quantity="one">You unlocked another habit slot</item>
+        <item quantity="other">You unlocked %1$d more habit slots</item>
+    </plurals>
     <string name="home_first_habit_title">Your habit starts here</string>
     <string name="home_first_habit_description">Choose one small habit to begin.</string>
     <string name="home_first_habit_action">Create habit</string>

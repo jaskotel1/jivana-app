@@ -87,6 +87,8 @@ use separate Firebase Android app configurations for each environment flavor:
 
 Download each configuration file from its matching Android app in Firebase
 Console. Both files are required for Gradle to build their respective flavors.
+The repository already tracks the existing Firebase Android client configuration for DEV and PROD. The handoff leaves that baseline intact. Treat transferred copies and future configuration changes as local input and review the Git index before committing. Firebase client configuration and privileged credentials are separate. Check API restrictions in the owning Google Cloud project before treating a client key as publishable. [Firebase API key guidance](https://firebase.google.com/docs/projects/api-keys)
+
 They contain client configuration and must never be replaced by Firebase Admin
 SDK credentials or service account keys.
 
@@ -94,3 +96,28 @@ Firebase and Crashlytics use their standard automatic initialization. No user
 identifiers, health data, or other personal data should be attached to
 Crashlytics reports.
 
+
+## Konfiguracja na nowym komputerze
+
+- Wybierz [Android Studio zgodne z AGP 9.3.3](https://developer.android.com/studio/releases). W ustawieniach Gradle wskaż [JDK 17](https://developer.android.com/build/jdks). W terminalu ustaw `JAVA_HOME` na ten sam JDK. Synchronizację wykonuj wrapperem Gradle 9.5.0 z repozytorium.
+- W SDK Manager zainstaluj Platform 37.0 i Build-Tools 37.0.0, Platform-Tools, Android Emulator oraz obraz systemu API 35 dla architektury swojego komputera. AVD API 35 służy do prób devDebug. Na Windowsie użyj krótkiej ścieżki bez polskich znaków, np. `C:\src\jivana-app`.
+- Po otwarciu katalogu głównego Android Studio zapisze lokalny `sdk.dir` w `local.properties`. Na nowym komputerze wskaż jego własny SDK, zamiast kopiować ścieżkę ze starego.
+- Przywróć plik Firebase DEV do `app/src/dev/google-services.json` z prywatnego pakietu albo pobierz konfigurację właściwej aplikacji z [Firebase Console](https://console.firebase.google.com/). Analogicznie przywróć PROD tylko przy pracy z tym wariantem i z odpowiednim dostępem. Konsola, GitHub i Linear mogą wymagać zalogowania od nowa.
+- Wybierz `devDebug`. Na Windowsie wykonaj `.\gradlew.bat --version`, `.\gradlew.bat :app:assembleDevDebug` i `.\gradlew.bat :app:testDevDebugUnitTest`. APK jest w `app/build/outputs/apk/dev/debug/app-dev-debug.apk`. Skorzystaj z [handoffu](../../HANDOFF.md) dla aktualnej gałęzi.
+
+### Podpis aktualizacji na Motoroli
+
+Na komputerze źródłowym `:app:signingReport` potwierdził dla `devDebug` plik `%USERPROFILE%\.android\debug.keystore`. Zamknij Android Studio na komputerze docelowym i zachowaj prywatną kopię jego dotychczasowego klucza, jeśli istnieje. Umieść przeniesiony klucz w aktywnej lokalizacji debugowego keystore tej instalacji. Domyślnie jest to `%USERPROFILE%\.android\debug.keystore` na Windowsie i `~/.android/debug.keystore` na macOS i Linuksie. Sprawdź rzeczywisty wpis `Store` w raporcie i zbuduj APK ponownie.
+
+```powershell
+.\gradlew.bat :app:signingReport
+# Użyj apksigner z build-tools zainstalowanego SDK
+apksigner verify --print-certs app/build/outputs/apk/dev/debug/app-dev-debug.apk
+adb devices -l
+adb -s SERIAL_MOTOROLI shell pm path com.uniccomj.jivana.dev
+adb -s SERIAL_MOTOROLI install -r app/build/outputs/apk/dev/debug/app-dev-debug.apk
+```
+
+Porównaj publiczny SHA-256 certyfikatu nowego APK z APK PR #73 zainstalowanym wcześniej na Motoroli albo z APK PR #74 z komputera źródłowego. Oba źródłowe APK zweryfikowano tym samym certyfikatem. Gdy stary APK jest dostępny wyłącznie na telefonie, odczytaj jego ścieżkę poleceniem `pm path`, skopiuj `base.apk` lokalnie przez `adb pull` i uruchom na nim `apksigner verify --print-certs`. Aktualizacja wymaga pakietu `com.uniccomj.jivana.dev` i zgodnego podpisu. W razie niezgodności zatrzymaj aktualizację i sprawdź raport podpisu. Użyj `install -r` do aktualizacji istniejącej instalacji. [Podpisywanie aplikacji Android](https://developer.android.com/studio/publish/app-signing)
+
+Przenoś keystore i konfigurację Firebase w prywatnym, szyfrowanym nośniku lub kontenerze. Klucz debugowy jest prywatny. Przed commitem kontroluj listę plików w indeksie.

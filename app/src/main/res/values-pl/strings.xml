@@ -40,7 +40,7 @@
     <string name="habit_schedule_error">Nie udało się zaktualizować harmonogramu nawyków. Spróbuj ponownie.</string>
     <string name="habit_retry">Spróbuj ponownie</string>
     <string name="habit_loading">Wczytywanie nawyków…</string>
-    <string name="habit_active_limit">Możesz mieć jeden aktywny nawyk. Zarchiwizuj go, aby utworzyć następny.</string>
+    <string name="habit_active_limit">Wszystkie miejsca są zajęte. Zarchiwizuj nawyk, aby zwolnić miejsce.</string>
     <string name="habit_cycle_start">Rozpocznij cykl 60-dniowy</string>
     <string name="habit_cycle_scheduled">Początek cyklu %1$s</string>
     <string name="habit_cycle_day">Dzień %1$d z %2$d cyklu</string>

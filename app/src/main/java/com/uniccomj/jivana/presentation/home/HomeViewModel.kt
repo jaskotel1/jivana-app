@@ -7,8 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.di.AppEnvironment
+import com.uniccomj.jivana.domain.model.HabitSlotGrantId
 import com.uniccomj.jivana.domain.model.HomeHabitSnapshot
 import com.uniccomj.jivana.domain.model.JiveReaction
+import com.uniccomj.jivana.domain.repository.HabitCapacityRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.repository.HabitSkipException
 import com.uniccomj.jivana.domain.repository.HabitSkipRejection
@@ -19,6 +21,7 @@ import com.uniccomj.jivana.domain.repository.HomeHabitContext
 import com.uniccomj.jivana.domain.repository.HomeHabitSnapshotRepository
 import com.uniccomj.jivana.presentation.habitcorrection.correctionRejectionText
 import com.uniccomj.jivana.presentation.localDateChanges
+import com.uniccomj.jivana.presentation.message.JiveMessageHistory
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
@@ -58,6 +61,8 @@ internal data class HomePendingAction(val context: HomeHabitContext, val action:
 internal class HomeViewModel @Inject constructor(
     repository: HomeHabitSnapshotRepository,
     private val actions: HomeHabitActions,
+    private val capacity: HabitCapacityRepository,
+    messageHistory: JiveMessageHistory,
     @ApplicationContext context: Context,
     private val environment: AppEnvironment
 ) : ViewModel() {
@@ -71,10 +76,35 @@ internal class HomeViewModel @Inject constructor(
     val state = mutableState.asStateFlow()
     private val mutableReactions = MutableSharedFlow<JiveReaction>(extraBufferCapacity = 1)
     val reactions = mutableReactions.asSharedFlow()
+    private val messages = HomeMessagePresenter(viewModelScope, messageHistory, environment.isLab)
+    val message = messages.selection
     private val observation = MutableStateFlow(0L)
     private val refreshes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private var selectionVersion = 0L
-    private var recorded: RecordedCompletion? = null
+    private var confirmed: HomeConfirmedAction? = null
+    private var homeVisible = false
+    private var visitVersion = 0L
+
+    fun setHomeVisible(visible: Boolean) {
+        if (homeVisible != visible) {
+            homeVisible = visible
+            visitVersion++
+            messages.visit(visible, state.value)
+        }
+    }
+
+    fun acknowledgeGrants(ids: Set<HabitSlotGrantId>) {
+        if (!homeVisible) return
+        viewModelScope.launch {
+            try {
+                capacity.acknowledgePresented(ids)
+            } catch (_: IOException) {
+                // Room still exposes the unacknowledged grant on the next visit.
+            } catch (_: SQLiteException) {
+                // Room still exposes the unacknowledged grant on the next visit.
+            }
+        }
+    }
 
     init {
         viewModelScope.launch {
@@ -105,6 +135,7 @@ internal class HomeViewModel @Inject constructor(
         selectionVersion++
         saveSelection(habitId)
         mutableState.value = current.copy(selectedHabitId = habitId, actionError = null)
+        messages.update(state.value)
     }
 
     fun retry() {
@@ -119,12 +150,13 @@ internal class HomeViewModel @Inject constructor(
             return
         }
         val version = selectionVersion
+        val visit = visitVersion
         mutableState.value = current.copy(
             pending = HomePendingAction(context, action),
             actionError = null
         )
         viewModelScope.launch {
-            val error = perform(context, action, version)
+            val error = perform(context, action, version, visit)
             val afterWrite = state.value
             mutableState.value = afterWrite.copy(
                 actionError = error.takeIf {
@@ -139,12 +171,11 @@ internal class HomeViewModel @Inject constructor(
     private suspend fun perform(
         context: HomeHabitContext,
         action: HomeHabitAction,
-        version: Long
+        version: Long,
+        visit: Long
     ): Int? = try {
         val result = actions.execute(context, action)
-        if (result == HomeHabitActionResult.RECORDED && action is HomeHabitAction.Completion) {
-            recorded = RecordedCompletion(context, action, version)
-        }
+        confirmed = HomeConfirmedAction(context, action, result, version, visit)
         null
     } catch (error: HabitOperationException.CompletionRejected) {
         correctionRejectionText(error.reason)
@@ -180,13 +211,14 @@ internal class HomeViewModel @Inject constructor(
     private fun acceptSnapshot(snapshot: HomeHabitSnapshot?) {
         val current = state.value
         if (snapshot == null) {
-            recorded = null
+            confirmed = null
             // A failed observation can arrive while a Room write is still in flight.
             mutableState.value = current.copy(
                 reading = false,
                 readFailed = true,
                 pending = current.pending.takeUnless { current.reading }
             )
+            messages.update(state.value)
             return
         }
         val selected = snapshot.resolveSelection(current.selectedHabitId)
@@ -199,25 +231,22 @@ internal class HomeViewModel @Inject constructor(
             pending = current.pending.takeUnless { current.reading }
         )
         mutableState.value = ready
-        recorded?.let { completion ->
-            recorded = null
-            if (ready.context == completion.context && selectionVersion == completion.version &&
-                selected?.currentCycle?.completedDates?.contains(completion.action.date) == true
-            ) {
-                mutableReactions.tryEmit(JiveReaction.CELEBRATING)
-            }
+        val action = confirmed?.takeIf {
+            ready.context == it.context && selectionVersion == it.selectionVersion
         }
+        confirmed = null
+        val completion = action?.action as? HomeHabitAction.Completion
+        if (action?.result == HomeHabitActionResult.RECORDED && completion != null &&
+            selected?.currentCycle?.completedDates?.contains(completion.date) == true
+        ) {
+            mutableReactions.tryEmit(JiveReaction.CELEBRATING)
+        }
+        messages.update(ready, action?.takeIf { visitVersion == it.visitVersion }?.message(ready))
     }
 
     private fun saveSelection(habitId: String?) {
         selection.edit().putString(SelectedHabit, habitId).apply()
     }
-
-    private data class RecordedCompletion(
-        val context: HomeHabitContext,
-        val action: HomeHabitAction.Completion,
-        val version: Long
-    )
 
     private companion object {
         const val SelectedHabit = "habit_id"
