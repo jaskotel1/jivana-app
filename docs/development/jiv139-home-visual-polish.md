@@ -26,10 +26,9 @@ variants are opt-in; regular Design System cards/buttons keep their default appe
 
 ## Verification
 
-Historical real-device/emulator baseline examples (not new JIV-139 evidence):
-[PR #74 screenshot gallery](jiv85-pr74/acceptance.md#zrzuty-z-emulatora-api-35).
-The original devDebug APK built from `fdce038` was preserved separately before changes.
-A fresh, identical-scenario baseline and after screenshots are still required.
+The before/after comparison uses the original `fdce038` DEV APK and the `1bc45fd`
+DEV APK on the same isolated API 35 visual emulator. The [Stage 2 acceptance scenarios](jiv85-pr74/acceptance.md)
+and [DEV Test Lab guide](dev-test-lab.md) describe the fixtures.
 
 - Static diff and XML parse of eight new vector resources: PASS.
 - Initial DEV build in sandbox: BLOCKED (Gradle reports project directory not writable).
@@ -40,18 +39,34 @@ A fresh, identical-scenario baseline and after screenshots are still required.
 - Kotlin main, JVM-test and Android-test compilation: PASS in the temporary copy.
 - DEV APK packaging and Android-test APK packaging initially BLOCKED in the sandbox (validateSigning); subsequently both PASS in the host build on 24 December 2026.
 - JVM tests initially BLOCKED in the sandbox (Java Attach permission error); host `:app:testDevDebugUnitTest` subsequently PASS: 480 tests in 37 XML suites, 0 failures, errors or skipped. Both APKs and test reports were independently checked in the workspace.
-- Targeted instrumentation: NOT RUN (ADB unavailable in the agent process). Prepared a host script for API 35 preflight and 13 focused tests, without clearing application data.
+- Targeted instrumentation on 24 December 2026: PASS, 13/13 on API 35 `devDebug`,
+  1080 × 2400 pixels, 420 dpi (411 dp), 100% font, Normal DEV data and Device time.
+  The first run failed on the Polish `Wznów` label at 320 dp/200%. The CTA now lets
+  its label align with the leading edge of its own text box while the icon/label
+  group stays centered. The same clipping, accessibility and interaction assertions
+  passed in PL and EN on the rerun.
+- Final executable commit `1bc45fd`: PASS for ktlint, detekt, DEV debug lint, both DEV
+  APK builds, and all 480 JVM tests.
+- In the actual EMPTY render, the white CTA label against five samples across the
+  purple button background measured 5.36–8.34:1. Gradient endpoint and completion
+  marker contrast are covered separately by `HomeVisualContrastTest`.
 - Full real-render acceptance matrix: NOT RUN until API 35 is reachable from host.
 
-For release/PR acceptance, use API 35 devDebug at standard width and 100% font to
-capture EMPTY, DAILY ready, DAILY committed, WEEKLY_TARGET (including Skip), PAUSED,
-HIDDEN, COMPLETED and multi-habit/capacity views both before and after. Keep LAB fixtures
-isolated and use the same test data/date for each side. The [DEV Test Lab guide](dev-test-lab.md)
-and [Stage 2 acceptance scenarios](jiv85-pr74/acceptance.md) describe the fixtures.
+At 411 dp and 100% text, nine matched pairs cover EMPTY, DAILY ready and committed,
+WEEKLY_TARGET with Skip, PAUSED, HIDDEN, COMPLETED, the second habit, and the capacity
+card. Fixtures use the same activity, dates and input actions on both builds. Jive's
+animation frames and message variants may differ between captures.
 
-Verify PL/EN at 320 dp/200%, real contrast and pressed/focus/disabled states, scroll and
-the existing test tags. Before standard instrumentation, check Normal DEV data and Device
-time; preserve all data. Run ktlint, detekt, DEV lint and JVM tests, DEV APK, and targeted
-HomeHabitPanelTest, HomeCozyControlsTest, JiveHomeScreenTest, JiveRoomHomeTest and DesignSystemTest.
-Full DEV regression on API 35 before merge; PROD and other APIs deferred by risk policy
-(no shared configuration or platform change). Owner must explicitly accept final render.
+| Representative state | Before | After |
+| --- | --- | --- |
+| EMPTY and primary CTA | [Screenshot](jiv139-home-visual-polish/before-empty.png) | [Screenshot](jiv139-home-visual-polish/after-empty.png) |
+| PAUSED and Resume CTA | [Screenshot](jiv139-home-visual-polish/before-paused.png) | [Screenshot](jiv139-home-visual-polish/after-paused.png) |
+
+At 320 dp and 200% text, the actual paused screen keeps the Resume control visible
+with the full label in [English](jiv139-home-visual-polish/en-US-320dp-200-paused.png)
+and [Polish](jiv139-home-visual-polish/pl-PL-320dp-200-paused.png). The bottom navigation
+still wraps longer tab labels at this width, as documented in the Stage 2 acceptance.
+
+Owner acceptance of the final render is pending. Full DEV instrumentation on API 35
+is due before merge. PROD and other APIs were not run because the change affects Home
+presentation and leaves variant and platform configuration unchanged.
