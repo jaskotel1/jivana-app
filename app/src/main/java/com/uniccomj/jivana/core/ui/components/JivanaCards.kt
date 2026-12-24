@@ -1,5 +1,6 @@
 package com.uniccomj.jivana.core.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -17,15 +18,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.uniccomj.jivana.core.ui.theme.HomeVisualTokens
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 
 @Composable
-fun CozyCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun CozyCard(
+    modifier: Modifier = Modifier,
+    homePolish: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Surface(
         modifier = modifier.widthIn(max = JivanaSpacing.ContentMaxWidth).fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        tonalElevation = 0.dp
+        tonalElevation = 0.dp,
+        shadowElevation = if (homePolish) 2.dp else 0.dp,
+        border = if (homePolish) BorderStroke(1.dp, HomeVisualTokens.CardBorder) else null
     ) {
         Column(
             Modifier.padding(JivanaSpacing.Large),

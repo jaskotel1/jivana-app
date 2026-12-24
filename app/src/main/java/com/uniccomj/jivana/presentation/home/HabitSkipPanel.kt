@@ -54,7 +54,6 @@ internal fun HabitSkipAction(
         enabled = !working && nextSkip != null,
         modifier = Modifier.testTag("habit_skip_open"),
         detail = detail,
-        retainColorWhenDisabled = status == HabitCycleStatus.COMPLETED,
         detailDescription = when {
             stacked && status == HabitCycleStatus.PAUSED ->
                 "$detail. ${skipAllowanceDescription(state)}"
