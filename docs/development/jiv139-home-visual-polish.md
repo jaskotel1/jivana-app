@@ -50,7 +50,7 @@ and [DEV Test Lab guide](dev-test-lab.md) describe the fixtures.
 - In the actual EMPTY render, the white CTA label against five samples across the
   purple button background measured 5.36–8.34:1. Gradient endpoint and completion
   marker contrast are covered separately by `HomeVisualContrastTest`.
-- Full real-render acceptance matrix: NOT RUN until API 35 is reachable from host.
+- Required real-render before/after comparison: PASS; completed after host API 35 access was restored, with nine matched standard-width pairs and targeted real PL/EN 320 dp/200% checks described below.
 
 At 411 dp and 100% text, nine matched pairs cover EMPTY, DAILY ready and committed,
 WEEKLY_TARGET with Skip, PAUSED, HIDDEN, COMPLETED, the second habit, and the capacity
@@ -67,6 +67,15 @@ with the full label in [English](jiv139-home-visual-polish/en-US-320dp-200-pause
 and [Polish](jiv139-home-visual-polish/pl-PL-320dp-200-paused.png). The bottom navigation
 still wraps longer tab labels at this width, as documented in the Stage 2 acceptance.
 
-Owner acceptance of the final render is pending. Full DEV instrumentation on API 35
-is due before merge. PROD and other APIs were not run because the change affects Home
-presentation and leaves variant and platform configuration unchanged.
+## Final acceptance and merge — 24 December 2026
+
+- Owner acceptance of the Home appearance: PASS, [recorded in Linear JIV-139](https://linear.app/jivana/issue/JIV-139/home-visual-polish-and-playful-cozy-components#comment-4f51c6f0).
+- [PR #75](https://github.com/jaskotel1/jivana-app/pull/75) final head `99318997eb6da518551e235f8225ea3742ff7429`: [Android CI](https://github.com/jaskotel1/jivana-app/actions/runs/51589735654) and both DEV APK builds PASS.
+- Full unfiltered DEV instrumentation on API 35: 197/197 PASS, 0 failures and 0 skipped, including 13 Room migration tests and 8 isolated LAB tests. Preflight confirmed Normal DEV data, Device time, 411 dp (1080 × 2400 pixels, 420 dpi) and 100% font. No changes to code or artwork were required after the visual acceptance.
+- PR #75 merged into `develop` as `96c6e6ff6b724b6addaad7cdca3aafa228ff46b1`. [Post-merge Android CI](https://github.com/jaskotel1/jivana-app/actions/runs/51592722202) PASS. JIV-139 is Done.
+- The [JIV-117 final audit](https://linear.app/jivana/issue/JIV-117/create-and-approve-the-main-jive-home-environment#comment-86505715) also verified the new Home controls on the merged build at wide API 35 window size (2400 × 1080 pixels, 420 dpi), system night mode off and on: PASS. Earlier evidence remains valid for unchanged room, mascot, animations, HIDDEN/RETURN and bubble fallback.
+
+PROD and other APIs were not run because the change affects Home presentation
+and leaves variant and platform configuration unchanged. These are historical
+verification results for their recorded commits; this documentation-only
+correction does not rerun or replace them.
