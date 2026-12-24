@@ -43,7 +43,8 @@ internal fun HomeCapacityGrant(
         }.onGloballyPositioned { coordinates ->
             val height = coordinates.boundsInWindow().height
             detailsVisible = height > 0 && height >= coordinates.size.height - 1
-        }
+        },
+        homePolish = true
     ) {
         Text(
             pluralStringResource(R.plurals.home_slots_unlocked, added, added),

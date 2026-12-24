@@ -116,7 +116,8 @@ fun SecondaryButton(
 @Composable
 internal fun Modifier.actionFocus(
     interactions: MutableInteractionSource,
-    filled: Boolean = false
+    filled: Boolean = false,
+    circular: Boolean = false
 ): Modifier {
     val focused by interactions.collectIsFocusedAsState()
     val color = MaterialTheme.colorScheme.primary
@@ -128,12 +129,13 @@ internal fun Modifier.actionFocus(
             drawContent()
             if (focused) {
                 val inset = 2.dp.toPx()
+                val radius = if (circular) size.minDimension / 2 - inset else 14.dp.toPx()
                 if (filled) {
                     drawRoundRect(
                         Color.White,
                         Offset(inset, inset),
                         Size(size.width - inset * 2, size.height - inset * 2),
-                        CornerRadius(14.dp.toPx()),
+                        CornerRadius(radius),
                         style = Stroke(4.dp.toPx())
                     )
                 }
@@ -141,7 +143,7 @@ internal fun Modifier.actionFocus(
                     color,
                     Offset(inset, inset),
                     Size(size.width - inset * 2, size.height - inset * 2),
-                    CornerRadius(14.dp.toPx()),
+                    CornerRadius(radius),
                     style = Stroke(2.dp.toPx())
                 )
             }

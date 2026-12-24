@@ -165,6 +165,30 @@ class HomeHabitPanelTest {
         compose.runOnIdle { assertEquals(HomeHabitAction.Resume(date), requested?.second) }
     }
 
+    @Test
+    fun completionRemainsOneTapAndDisabledUntilTheCommittedSnapshot() {
+        var state by mutableStateOf(stateFor(project(water)))
+        var requests = 0
+        compose.setContent {
+            LocalizedPanel("en") {
+                HomeHabitPanel(state, {}, {}, { context, action ->
+                    requests++
+                    state = state.copy(pending = HomePendingAction(context, action))
+                }, {})
+            }
+        }
+        val completion = compose.onNodeWithTag("habit_complete")
+        completion.performScrollTo().assertIsEnabled().performClick()
+        completion.assertIsNotEnabled()
+        compose.runOnIdle {
+            assertEquals(1, requests)
+            state = stateFor(project(water, completed = true))
+        }
+        completion.assertIsNotEnabled()
+        compose.onNodeWithText("Completed today").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(1, requests) }
+    }
+
     private fun stateFor(vararg habits: HomeHabit) = HomeUiState(
         snapshot = HomeHabitSnapshot(
             date,
@@ -187,7 +211,11 @@ class HomeHabitPanelTest {
         reading = false
     )
 
-    private fun project(habit: Habit, paused: Boolean = false): HomeHabit {
+    private fun project(
+        habit: Habit,
+        paused: Boolean = false,
+        completed: Boolean = false
+    ): HomeHabit {
         val cycle = HabitCycle(
             "cycle-${habit.id}",
             habit.id,
@@ -206,7 +234,16 @@ class HomeHabitPanelTest {
         val skip = HabitSkipState(cycle.id, 5, emptyList(), emptyList(), null, date, true, !paused)
         return HomeHabit(
             habit,
-            HomeHabitCycle(cycle, state, skip, emptySet(), date, 0, null, 0),
+            HomeHabitCycle(
+                cycle,
+                state,
+                skip,
+                if (completed) setOf(date) else emptySet(),
+                date,
+                0,
+                null,
+                0
+            ),
             canArchive = true,
             canStartFirstCycle = false
         )

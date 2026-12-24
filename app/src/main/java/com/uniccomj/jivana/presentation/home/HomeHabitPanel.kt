@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -33,8 +34,8 @@ import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.CardHeading
 import com.uniccomj.jivana.core.ui.components.CozyCard
 import com.uniccomj.jivana.core.ui.components.ErrorState
+import com.uniccomj.jivana.core.ui.components.HomeCozyCta
 import com.uniccomj.jivana.core.ui.components.LoadingState
-import com.uniccomj.jivana.core.ui.components.PrimaryButton
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.domain.model.HabitCapacity
@@ -98,12 +99,12 @@ internal fun HomeHabitPanel(
 
 @Composable
 private fun FirstHabitCard(enabled: Boolean, onCreateHabit: () -> Unit) {
-    CozyCard {
+    CozyCard(homePolish = true) {
         Icon(
-            painterResource(R.drawable.ic_home_leaf),
+            painterResource(R.drawable.ic_cozy_leaf),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp)
+            tint = Color.Unspecified,
+            modifier = Modifier.size(28.dp)
         )
         Text(
             stringResource(R.string.home_first_habit_title),
@@ -112,8 +113,9 @@ private fun FirstHabitCard(enabled: Boolean, onCreateHabit: () -> Unit) {
             fontWeight = FontWeight.Bold
         )
         HabitSubtitle(stringResource(R.string.home_first_habit_description))
-        PrimaryButton(
+        HomeCozyCta(
             stringResource(R.string.home_first_habit_action),
+            R.drawable.ic_cozy_plus,
             onCreateHabit,
             Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("habit_create_open"),
             enabled = enabled
@@ -161,7 +163,7 @@ private fun HabitCapacityCard(
     enabled: Boolean,
     onCreateHabit: () -> Unit
 ) {
-    CozyCard(Modifier.testTag("home_capacity")) {
+    CozyCard(Modifier.testTag("home_capacity"), homePolish = true) {
         CardHeading(stringResource(R.string.home_capacity_title))
         Text(
             stringResource(
@@ -188,8 +190,9 @@ private fun HabitCapacityCard(
         }
         reason?.let { Text(stringResource(it)) }
         if (capacity.canCreate) {
-            PrimaryButton(
+            HomeCozyCta(
                 stringResource(R.string.home_add_habit),
+                R.drawable.ic_cozy_plus,
                 onCreateHabit,
                 Modifier.fillMaxWidth().testTag("habit_create_additional"),
                 enabled = enabled

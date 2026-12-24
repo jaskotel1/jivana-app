@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.CozyCard
+import com.uniccomj.jivana.core.ui.theme.HomeVisualTokens
 import com.uniccomj.jivana.domain.model.HabitCycleLengthDays
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitPeriod
@@ -59,15 +62,15 @@ internal fun HomeCycleProgress(cycle: HomeHabitCycle) {
     } else {
         R.string.home_progress_day
     }
-    CozyCard {
+    CozyCard(homePolish = true) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Icon(
-                painterResource(R.drawable.ic_home_calendar),
+                painterResource(R.drawable.ic_cozy_calendar),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary
+                tint = Color.Unspecified
             )
             Text(
                 stringResource(label, days, HabitCycleLengthDays),
@@ -77,17 +80,7 @@ internal fun HomeCycleProgress(cycle: HomeHabitCycle) {
                 fontWeight = FontWeight.Bold
             )
         }
-        LinearProgressIndicator(
-            progress = { days.toFloat() / HabitCycleLengthDays },
-            modifier = Modifier.fillMaxWidth().height(8.dp).clearAndSetSemantics {
-                progressBarRangeInfo =
-                    ProgressBarRangeInfo(days.toFloat(), 0f..HabitCycleLengthDays.toFloat())
-            },
-            color = MaterialTheme.colorScheme.secondary,
-            trackColor = MaterialTheme.colorScheme.primaryContainer,
-            gapSize = 0.dp,
-            drawStopIndicator = {}
-        )
+        CozyCycleTrack(days)
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -192,14 +185,18 @@ private fun WeeklySegments(period: HabitPeriod) {
                 repeat(period.effectiveTarget) { segment ->
                     val performed = segment < period.completedDays
                     val skipped = !performed && segment >= period.effectiveTarget - period.skipCount
-                    val color = when {
-                        performed -> colors.secondary
-                        skipped -> colors.tertiaryContainer
-                        else -> colors.primaryContainer
+                    val brush = when {
+                        performed -> progressBrush()
+
+                        skipped -> Brush.verticalGradient(
+                            listOf(HomeVisualTokens.CreamTop, HomeVisualTokens.CreamBottom)
+                        )
+
+                        else -> trackBrush()
                     }
                     Box(
                         Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp))
-                            .background(color).drawBehind {
+                            .background(brush).drawBehind {
                                 if (skipped) {
                                     for (left in 0..size.width.toInt() step 8.dp.roundToPx()) {
                                         val start = left.toFloat()
@@ -240,5 +237,31 @@ private fun homeWeekRange(period: HabitPeriod): String {
     )
     return formatter.format(range, StringBuffer(), FieldPosition(0)).toString()
 }
+
+@Composable
+private fun CozyCycleTrack(days: Int) {
+    val progress = (days.toFloat() / HabitCycleLengthDays).coerceIn(0f, 1f)
+    val shape = RoundedCornerShape(4.dp)
+    Box(
+        Modifier.fillMaxWidth().height(8.dp).clip(shape).background(trackBrush())
+            .clearAndSetSemantics {
+                progressBarRangeInfo =
+                    ProgressBarRangeInfo(days.toFloat(), 0f..HabitCycleLengthDays.toFloat())
+            }
+    ) {
+        if (progress > 0f) {
+            Box(
+                Modifier.fillMaxWidth(progress).fillMaxHeight().clip(shape)
+                    .background(progressBrush())
+            )
+        }
+    }
+}
+
+private fun trackBrush() =
+    Brush.verticalGradient(listOf(HomeVisualTokens.TrackTop, HomeVisualTokens.TrackBottom))
+
+private fun progressBrush() =
+    Brush.verticalGradient(listOf(HomeVisualTokens.ProgressTop, HomeVisualTokens.ProgressBottom))
 
 private const val DaysInWeek = 7

@@ -118,7 +118,6 @@ private fun HomeCorrectionAction(
         enabled = enabled,
         onClick = onCorrect,
         modifier = Modifier.testTag("habit_correct_open"),
-        retainColorWhenDisabled = cycle.progress.status == HabitCycleStatus.COMPLETED,
         detail = if (canCorrect) {
             null
         } else {
@@ -167,7 +166,6 @@ private fun HomePauseAction(
         onClick = { confirming = true },
         modifier = Modifier.testTag("habit_pause_open"),
         detail = detail,
-        retainColorWhenDisabled = progress.status == HabitCycleStatus.COMPLETED,
         detailDescription = when (progress.status) {
             HabitCycleStatus.ACTIVE -> allowanceDescription
             HabitCycleStatus.PAUSED -> "$detail. $allowanceDescription"

@@ -1,6 +1,5 @@
 package com.uniccomj.jivana.presentation.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,8 +10,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -28,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -42,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.ConfirmationDialog
 import com.uniccomj.jivana.core.ui.components.CozyCard
+import com.uniccomj.jivana.core.ui.components.HomeCozyControl
+import com.uniccomj.jivana.core.ui.components.HomeCozyCta
+import com.uniccomj.jivana.core.ui.components.HomeCozyTone
 import com.uniccomj.jivana.core.ui.components.PrimaryButton
 import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
@@ -69,7 +70,7 @@ internal fun SelectedHabitPanel(
         } else {
             Modifier
         }
-        CozyCard(cardSize) {
+        CozyCard(cardSize, homePolish = true) {
             Box {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
@@ -150,20 +151,14 @@ private fun PausedHabitStatus(
         stringResource(R.string.home_paused_since, homeDate(pause.startDate)),
         Modifier.semantics { stateDescription = duration }
     )
-    Button(
+    HomeCozyCta(
+        stringResource(R.string.home_resume_action),
+        R.drawable.ic_cozy_resume,
         onClick = { onAction(HomeHabitAction.Resume(pause.startDate)) },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("habit_resume"),
+        modifier = Modifier.fillMaxWidth().testTag("habit_resume"),
         enabled = enabled && cycle.state.canResume,
-        shape = MaterialTheme.shapes.medium
-    ) {
-        Icon(painterResource(R.drawable.ic_home_resume), contentDescription = null)
-        Text(
-            stringResource(R.string.home_resume_action),
-            Modifier.padding(start = 16.dp),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold
-        )
-    }
+        tone = HomeCozyTone.Lavender
+    )
     cycle.state.resumeRejection?.let { HabitSubtitle(stringResource(pauseRejectionText(it))) }
 }
 
@@ -294,30 +289,30 @@ private fun CompletionButton(
         busy -> stringResource(R.string.home_saving)
         else -> label
     }
-    Button(
+    HomeCozyControl(
+        tone = if (completed) HomeCozyTone.Completed else HomeCozyTone.Ready,
         onClick = onComplete,
         enabled = enabled && !completed && !busy,
         modifier = modifier.size(54.dp).testTag("habit_complete").semantics {
             contentDescription = description
+            if (busy) liveRegion = LiveRegionMode.Polite
         },
         shape = CircleShape,
-        border = BorderStroke(2.dp, if (completed) colors.secondary else colors.primary),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = colors.surfaceContainerLowest,
-            contentColor = colors.primary,
-            disabledContainerColor = if (completed) {
-                colors.secondary
-            } else {
-                colors.surfaceContainerLowest
-            },
-            disabledContentColor = if (completed) colors.onSecondary else colors.onSurfaceVariant
-        ),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp)
+        circular = true
     ) {
         if (busy) {
             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
         } else {
-            Icon(painterResource(R.drawable.ic_habit_check), contentDescription = null)
+            Icon(
+                painterResource(R.drawable.ic_cozy_check),
+                contentDescription = null,
+                modifier = Modifier.size(30.dp),
+                tint = when {
+                    completed -> Color.White
+                    enabled -> colors.primary
+                    else -> colors.onSurfaceVariant
+                }
+            )
         }
     }
 }
