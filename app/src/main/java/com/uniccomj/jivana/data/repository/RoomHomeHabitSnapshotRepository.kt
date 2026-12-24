@@ -104,8 +104,9 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
                 firstStart > (profile.closedThroughEpochDay ?: Long.MIN_VALUE)
             HomeHabit(habit.toDomain(), current, canChangeToday, canStart)
         }
+        val jiveActivity = history.readJiveActivity(date)
         val condition = periodCondition.apply(
-            scorer.score(history.readJiveActivity(date)),
+            scorer.score(jiveActivity),
             database.readJiveCycleConditions(date),
             date
         )
@@ -118,7 +119,8 @@ class RoomHomeHabitSnapshotRepository @Inject constructor(
             sequence,
             proof,
             now.zone,
-            cards.associate { it.habitId to evaluateMotivation(it, now) }
+            cards.associate { it.habitId to evaluateMotivation(it, now) },
+            hasJiveHistory = jiveActivity.isNotEmpty()
         )
         TimedHomeHabitSnapshot(snapshot, now)
     }

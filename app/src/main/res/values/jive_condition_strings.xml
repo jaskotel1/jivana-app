@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="jive_condition_title">How’s Jive doing?</string>
+    <string name="jive_condition_mood">Mood</string>
+    <string name="jive_condition_energy">Energy</string>
+    <string name="jive_condition_sleepiness">Sleepiness</string>
+    <string name="jive_condition_mood_explanation">Jive’s mood changes over time as you make progress with your habit.</string>
+    <string name="jive_condition_energy_explanation">The rhythm of your habit gives Jive energy.</string>
+    <string name="jive_condition_sleepiness_explanation">After a longer period with less activity, Jive gets sleepy.</string>
+    <string name="jive_condition_refresh_error">Couldn’t refresh Jive’s condition. The last reliable information is still shown.</string>
+    <string name="jive_back_to_habit">Back to your habit</string>
+
+    <string name="jive_mood_devastated">Very down</string>
+    <string name="jive_mood_very_sad">Down</string>
+    <string name="jive_mood_sad">Sad</string>
+    <string name="jive_mood_neutral">Calm</string>
+    <string name="jive_mood_happy">Cheerful</string>
+    <string name="jive_mood_very_happy">Joyful</string>
+    <string name="jive_mood_ecstatic">Delighted</string>
+
+    <string name="jive_energy_exhausted">Very low</string>
+    <string name="jive_energy_very_tired">Low</string>
+    <string name="jive_energy_tired">Reduced</string>
+    <string name="jive_energy_normal">Usual</string>
+
+    <string name="jive_sleepiness_awake">Awake</string>
+    <string name="jive_sleepiness_sleepy">Sleepy</string>
+    <string name="jive_sleepiness_very_sleepy">Very sleepy</string>
+    <string name="jive_sleepiness_sleeping">Asleep</string>
+</resources>

@@ -41,6 +41,7 @@ internal fun HomeRoomMessage(
     message: String?,
     hidden: Boolean,
     returning: Boolean,
+    tagPrefix: String = "home",
     room: @Composable () -> Unit
 ) {
     val measurer = rememberTextMeasurer()
@@ -78,7 +79,8 @@ internal fun HomeRoomMessage(
                 style,
                 if (above && !hidden) BubbleTail else 0.dp,
                 if (area == leftOfLamp) .88f else .5f,
-                above
+                above,
+                tagPrefix
             )
         }.single().measure(Constraints(maxWidth = (right - left).coerceAtLeast(1)))
         val gap = if (above) 0 else 8.dp.roundToPx()
@@ -102,11 +104,14 @@ private fun HomeMessageBubble(
     style: TextStyle,
     tail: Dp,
     tailPosition: Float,
-    inRoom: Boolean
+    inRoom: Boolean,
+    tagPrefix: String
 ) {
     val color = MaterialTheme.colorScheme.surfaceContainerLowest
     Box(
-        Modifier.testTag(if (inRoom) "home_message_in_room" else "home_message_below_room")
+        Modifier.testTag(
+            if (inRoom) "${tagPrefix}_message_in_room" else "${tagPrefix}_message_below_room"
+        )
             .drawBehind {
                 if (tail > 0.dp) {
                     val y = size.height - tail.toPx()
@@ -124,7 +129,7 @@ private fun HomeMessageBubble(
         Surface(color = color, shape = MaterialTheme.shapes.large) {
             Text(
                 message,
-                Modifier.testTag("home_jive_message")
+                Modifier.testTag("${tagPrefix}_jive_message")
                     .semantics { liveRegion = LiveRegionMode.Polite }
                     .padding(
                         horizontal = BubbleHorizontalPadding,

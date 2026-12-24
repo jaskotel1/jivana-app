@@ -31,6 +31,8 @@ import com.uniccomj.jivana.core.ui.components.BottomNavigationBar
 import com.uniccomj.jivana.core.ui.components.MainTab
 import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveReaction
+import com.uniccomj.jivana.presentation.avatar.JiveScreen
+import com.uniccomj.jivana.presentation.avatar.JiveScreenState
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitRoute
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitViewModel
 import com.uniccomj.jivana.presentation.home.AddHabitButton
@@ -104,12 +106,49 @@ private fun NavGraphBuilder.mainSections(
 
                         MainTab.Progress -> SectionEntryScreen(R.string.navigation_progress_intro)
 
-                        MainTab.Jive -> SectionEntryScreen(R.string.navigation_jive_intro)
+                        MainTab.Jive -> JiveDestination(
+                            condition,
+                            navController,
+                            homeViewModel
+                        )
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun JiveDestination(
+    fallbackCondition: JiveCondition,
+    navController: NavHostController,
+    homeViewModel: HomeViewModel?
+) {
+    val home = homeViewModel?.state?.collectAsState()?.value
+    val snapshot = home?.snapshot
+    val state = when {
+        homeViewModel == null -> JiveScreenState(
+            condition = fallbackCondition,
+            hasHistory = true,
+            loading = false
+        )
+
+        snapshot != null -> JiveScreenState(
+            condition = snapshot.condition,
+            hasHistory = snapshot.hasJiveHistory,
+            loading = home.reading,
+            refreshFailed = home.readFailed
+        )
+
+        home?.readFailed == true -> JiveScreenState(loading = false, refreshFailed = true)
+
+        else -> JiveScreenState()
+    }
+    JiveScreen(
+        state = state,
+        onRetry = { homeViewModel?.retry() },
+        onBackToHabit = { navController.selectTab(MainTab.Home) }
+    )
 }
 
 @Composable

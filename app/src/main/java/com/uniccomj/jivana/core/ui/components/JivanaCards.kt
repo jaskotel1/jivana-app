@@ -98,7 +98,7 @@ fun JiveConditionCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    CozyCard(modifier) {
+    CozyCard(modifier, homePolish = true) {
         CardHeading(title)
         content()
     }

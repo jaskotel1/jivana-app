@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="jive_condition_title">Jak się ma Jive?</string>
+    <string name="jive_condition_mood">Nastrój</string>
+    <string name="jive_condition_energy">Energia</string>
+    <string name="jive_condition_sleepiness">Senność</string>
+    <string name="jive_condition_mood_explanation">Nastrój zmienia się z czasem, wraz z postępami w nawyku.</string>
+    <string name="jive_condition_energy_explanation">Rytm Twojego nawyku daje Jive’owi energię.</string>
+    <string name="jive_condition_sleepiness_explanation">Po dłuższym czasie z mniejszą aktywnością Jive robi się senny.</string>
+    <string name="jive_condition_refresh_error">Nie udało się odświeżyć kondycji Jive’a. Nadal pokazujemy ostatnie wiarygodne informacje.</string>
+    <string name="jive_back_to_habit">Wróć do nawyku</string>
+
+    <string name="jive_mood_devastated">Bardzo przygaszony</string>
+    <string name="jive_mood_very_sad">Przygaszony</string>
+    <string name="jive_mood_sad">Smutny</string>
+    <string name="jive_mood_neutral">Spokojny</string>
+    <string name="jive_mood_happy">Pogodny</string>
+    <string name="jive_mood_very_happy">Radosny</string>
+    <string name="jive_mood_ecstatic">Zachwycony</string>
+
+    <string name="jive_energy_exhausted">Bardzo mała</string>
+    <string name="jive_energy_very_tired">Mała</string>
+    <string name="jive_energy_tired">Obniżona</string>
+    <string name="jive_energy_normal">Zwykła</string>
+
+    <string name="jive_sleepiness_awake">Czuwa</string>
+    <string name="jive_sleepiness_sleepy">Senny</string>
+    <string name="jive_sleepiness_very_sleepy">Bardzo senny</string>
+    <string name="jive_sleepiness_sleeping">Śpi</string>
+</resources>
