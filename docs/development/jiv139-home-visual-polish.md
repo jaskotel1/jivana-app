@@ -2,8 +2,8 @@
 
 ## Scope and comparison
 
-Base: `fdce038` (merge PR #74). The accepted [component board](https://chatgpt.com/library?file_id=libfile_9673bc16f0788191b29101c5df5a6aba&account_id=personal) and
-[Home direction](https://chatgpt.com/library?file_id=libfile_6ae0748fe848819194246df129f3bafe&account_id=personal)
+Base: `fdce038` (merge PR #74). The accepted [component board](https://chatgpt.com/library?file_id=libfile_5622451a0ad0819188b75d69fd268d42&account_id=personal) and
+[Home direction](https://chatgpt.com/library?file_id=libfile_f954bf925510819182d7aa50d113d37e&account_id=personal)
 were inspected visually. The functional contract remains [HOME_SPEC](../product/HOME_SPEC.md).
 
 | Area | Stage 2 render / code | JIV-139 implementation |
@@ -38,9 +38,9 @@ A fresh, identical-scenario baseline and after screenshots are still required.
 - Corrected ktlint violations: PASS in a clean temporary copy of the changed sources; all reports empty.
 - Detekt: PASS (0 findings). DEV debug lint: PASS (0 errors, 43 warnings, 1 hint).
 - Kotlin main, JVM-test and Android-test compilation: PASS in the temporary copy.
-- DEV APK packaging and Android-test APK packaging: BLOCKED (validateSigningDevDebug and validateSigningDevDebugAndroidTest failed in the sandbox).
-- JVM tests: BLOCKED; the worker did not report results, with Java Attach permission error; stopped the stalled run. No test count claimed.
-- Targeted instrumentation: NOT RUN (ADB unavailable).
+- DEV APK packaging and Android-test APK packaging initially BLOCKED in the sandbox (validateSigning); subsequently both PASS in the host build on 24 December 2026.
+- JVM tests initially BLOCKED in the sandbox (Java Attach permission error); host `:app:testDevDebugUnitTest` subsequently PASS: 480 tests in 37 XML suites, 0 failures, errors or skipped. Both APKs and test reports were independently checked in the workspace.
+- Targeted instrumentation: NOT RUN (ADB unavailable in the agent process). Prepared a host script for API 35 preflight and 13 focused tests, without clearing application data.
 - Full real-render acceptance matrix: NOT RUN until API 35 is reachable from host.
 
 For release/PR acceptance, use API 35 devDebug at standard width and 100% font to
