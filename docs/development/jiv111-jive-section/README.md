@@ -4,7 +4,16 @@
 
 Właściciel zatwierdził wygląd i stylistykę zakładki Jive w rewizji `608b007` w ramach [PR #77](https://github.com/jaskotel1/jivana-app/pull/77). Zawijanie etykiet dolnej nawigacji przy skali tekstu 200% pozostaje poza zakresem JIV-111. Akceptacja dotyczy wyglądu i otwiera końcową weryfikację przed scaleniem. [Zapis akceptacji w Linear](https://linear.app/jivana/issue/JIV-111#comment-7531770e-b264-47d4-9809-460556f9c4be)
 
-## Końcowa weryfikacja przed scaleniem
+## Weryfikacja po integracji JIV-140
+
+Gałąź zintegrowano bez konfliktów z `develop` w rewizji `e9cba6a` po [PR #78](https://github.com/jaskotel1/jivana-app/pull/78). Zweryfikowany commit integracyjny to `b37aa2e`. Porównanie z zaakceptowanym `608b007` potwierdziło identyczny kod aplikacji i jej zasoby. Nadal obowiązują akceptacja wizualna oraz wyniki audytu PROD i zrzutów PL/EN przy 320 dp i 200%.
+
+- PASS · pełna niefiltrowana regresja DEV API 35, **209/209**, bez błędów i pominięć (218 s). Emulator `Jivana_API35_411dp`, 1080 × 2400 px, 420 dpi, 100% tekstu. Przed startem potwierdzono `Normal DEV data` i `Device time`.
+- PASS · 483/483 testów JVM DEV oraz buildy APK DEV i AndroidTest.
+- PASS · oba testy paska systemowego w niefiltrowanej regresji. Kontrast po ustabilizowaniu obrazu wyniósł 5,45:1 w jasnym trybie z trzema przyciskami, 5,66:1 w obu trybach kolorystycznych przy gestach oraz 14,59:1 w ciemnym trybie z trzema przyciskami.
+- NOT RUN ponownie · audyt nazw i zawartości APK PROD, galeria dostępności i pozostałe API. Integracja dotyczy testów instrumentacyjnych oraz dokumentacji, więc wcześniejsze dowody dotyczą tego samego kodu aplikacji. Pełna macierz zgodności pozostaje kontrolą przed wydaniem.
+
+## Weryfikacja przed integracją JIV-140
 
 Zweryfikowana rewizja aplikacji to `608b0077e46168853e60e7480a51816169759d9d`, oparta na `develop` w rewizji `96c6e6f`. Emulator `Jivana_API35_411dp` pracował na API 35, w rozdzielczości 1080 × 2400 przy 420 dpi i skali tekstu 100%. Przed pełnymi przebiegami w panelu DEV Test Lab potwierdzono `Normal DEV data` i `Device time`. Testy LAB korzystały z izolowanych danych i zegara.
 
@@ -17,7 +26,7 @@ Zweryfikowana rewizja aplikacji to `608b0077e46168853e60e7480a51816169759d9d`, o
 - PASS · testy zakładki Jive, nawigacji Home → Jive → Home, lokalnego katalogu PL/EN i fallbacku komunikatów oraz agregacji ukrycia z wielu cykli. Test domenowy potwierdza, że sukces jednego cyklu nie przywraca widoczności, kiedy drugi podtrzymuje HIDDEN.
 - NOT RUN · pełna regresja PROD i pozostałe API. Końcowy zakres obejmuje pełną regresję DEV na API 35 oraz ukierunkowany audyt nazw i zawartości APK PROD.
 
-CI dla rewizji aplikacji `608b007` przeszło. Gałąź zawiera aktualny `develop`, a GitHub potwierdził brak konfliktów. PR pozostaje w Draft z powodu niezaliczonej pełnej regresji. Przed scaleniem wymagane jest wyjaśnienie niestabilności kontrastu systemowego paska i zielony pełny przebieg DEV na API 35. Ten problem jest niezależny od zawijania etykiet zakładek przy 200% tekstu. [Android CI](https://github.com/jaskotel1/jivana-app/actions/runs/51612207528)
+CI dla rewizji aplikacji `608b007` przeszło, a PR pozostał wtedy w Draft z powodu niezaliczonej pełnej regresji. Osobno zdiagnozowano niestabilność pomiaru kontrastu systemowego paska w JIV-140. [Android CI](https://github.com/jaskotel1/jivana-app/actions/runs/51612207528) · [Diagnoza JIV-140](../jiv140-api35-navigation-contrast.md)
 
 ## Dopracowanie Playful Cozy w PR #77
 
