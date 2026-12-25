@@ -1,5 +1,24 @@
 # JIV-111 — Jive section and condition explanations
 
+## Akceptacja wizualna właściciela
+
+Właściciel zatwierdził wygląd i stylistykę zakładki Jive w rewizji `608b007` w ramach [PR #77](https://github.com/jaskotel1/jivana-app/pull/77). Zawijanie etykiet dolnej nawigacji przy skali tekstu 200% pozostaje poza zakresem JIV-111. Akceptacja dotyczy wyglądu i otwiera końcową weryfikację przed scaleniem. [Zapis akceptacji w Linear](https://linear.app/jivana/issue/JIV-111#comment-7531770e-b264-47d4-9809-460556f9c4be)
+
+## Końcowa weryfikacja przed scaleniem
+
+Zweryfikowana rewizja aplikacji to `608b0077e46168853e60e7480a51816169759d9d`, oparta na `develop` w rewizji `96c6e6f`. Emulator `Jivana_API35_411dp` pracował na API 35, w rozdzielczości 1080 × 2400 przy 420 dpi i skali tekstu 100%. Przed pełnymi przebiegami w panelu DEV Test Lab potwierdzono `Normal DEV data` i `Device time`. Testy LAB korzystały z izolowanych danych i zegara.
+
+- PASS · 483/483 testów JVM DEV. Zbudowano `devDebug`, testową APK DEV i `prodDebug`.
+- PASS · 30/30 porównań z tabelą [JIVE_CONDITION_SPEC](../../product/JIVE_CONDITION_SPEC.md). `aapt2 dump resources` na zbudowanej APK PROD potwierdził dokładne wartości siedmiu nazw nastroju, czterech energii i czterech senności w obu językach (PL i domyślny EN).
+- PASS · w DEX APK PROD brak symboli ekranu Jive Playground i panelu LAB oraz trasy i tagu wejścia Playground.
+- FAIL · pierwszy pełny przebieg DEV, 207/209. Po zimnym starcie emulatora z trzema przyciskami test `SystemBarsLiveChangesTest` zmierzył kontrast 1,96:1 zamiast minimum 3:1, a `SystemBarsTest` zgłosił brak ciemnych oznaczeń. Kontrolne uruchomienie obu klas na drzewie identycznym z `develop` (`9931899`) dało 2/2 PASS na tym samym emulatorze.
+- FAIL · drugi pełny przebieg DEV, 208/209. Rozpoczęto w trybie gestów, tak jak w poprzednim punkcie kontrolnym projektu. Ponownie uruchomiono cały zestaw. `SystemBarsTest` przeszedł, a `SystemBarsLiveChangesTest` zmierzył 2,08:1 na kremowym tle, poniżej wymaganego 3:1.
+- FAIL · kontrola pierwszych dziesięciu testów w kolejności pełnego przebiegu dała 8/10 zarówno na `develop`, jak i na JIV-111. Na obu rewizjach odtworzono te same błędy paska, w tym identyczny pomiar 2,05:1 w teście zmian konfiguracji. Rozbieżność względem próby 2/2 wskazuje na zależność od kontekstu uruchomienia. Nie ustalono dokładnej przyczyny. Kod paska i jego testy są identyczne na obu gałęziach.
+- PASS · testy zakładki Jive, nawigacji Home → Jive → Home, lokalnego katalogu PL/EN i fallbacku komunikatów oraz agregacji ukrycia z wielu cykli. Test domenowy potwierdza, że sukces jednego cyklu nie przywraca widoczności, kiedy drugi podtrzymuje HIDDEN.
+- NOT RUN · pełna regresja PROD i pozostałe API. Końcowy zakres obejmuje pełną regresję DEV na API 35 oraz ukierunkowany audyt nazw i zawartości APK PROD.
+
+CI dla rewizji aplikacji `608b007` przeszło. Gałąź zawiera aktualny `develop`, a GitHub potwierdził brak konfliktów. PR pozostaje w Draft z powodu niezaliczonej pełnej regresji. Przed scaleniem wymagane jest wyjaśnienie niestabilności kontrastu systemowego paska i zielony pełny przebieg DEV na API 35. Ten problem jest niezależny od zawijania etykiet zakładek przy 200% tekstu. [Android CI](https://github.com/jaskotel1/jivana-app/actions/runs/51612207528)
+
 ## Dopracowanie Playful Cozy w PR #77
 
 Karta kondycji korzysta z tej samej powierzchni co karty Home po JIV-139. Wspólne są jasne tło, promień, obramowanie, płytki cień i odstępy. Nagłówek karty, etykiety, wartości i objaśnienia zachowują hierarchię z makiety. „Wróć do nawyku” korzysta z komponentu CTA „Dodaj nawyk”, razem z jego gradientem, rozświetleniem, cieniem i obsługą naciśnięcia. Wariant Jive ma samą etykietę, zgodnie z makietą. [Makiety Jive](../../product/design-references/jive-condition-mockups/) · [Weryfikacja komponentów Home](../jiv139-home-visual-polish.md)
