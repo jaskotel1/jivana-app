@@ -32,7 +32,8 @@ private const val HomeCharacterAspectRatio = 1f
 fun JiveHomeCharacter(
     visualState: JiveVisualState,
     modifier: Modifier = Modifier,
-    reactions: Flow<JiveReaction> = emptyFlow()
+    reactions: Flow<JiveReaction> = emptyFlow(),
+    testTag: String = "home_jive"
 ) {
     val animator = remember { JiveAnimator() }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -60,6 +61,6 @@ fun JiveHomeCharacter(
         outfit = JiveWardrobe.Default,
         modifier = modifier.aspectRatio(HomeCharacterAspectRatio)
             .semantics { contentDescription = description }
-            .testTag("home_jive")
+            .testTag(testTag)
     )
 }

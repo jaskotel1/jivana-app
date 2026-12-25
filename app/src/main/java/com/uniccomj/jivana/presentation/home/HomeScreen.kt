@@ -67,7 +67,12 @@ fun HomeScreen(
         val context = LocalContext.current
         val locale = LocalConfiguration.current.locales[0]
         val text = remember(message, context, locale) { message?.text(context) }
-        HomeRoomMessage(text, condition.hidden, message?.family == JiveMessageFamily.RETURN, room)
+        HomeRoomMessage(
+            text,
+            condition.hidden,
+            message?.family == JiveMessageFamily.RETURN,
+            room = room
+        )
         if (onAboutCondition != null) {
             Box(
                 Modifier.widthIn(max = JivanaSpacing.ContentMaxWidth)

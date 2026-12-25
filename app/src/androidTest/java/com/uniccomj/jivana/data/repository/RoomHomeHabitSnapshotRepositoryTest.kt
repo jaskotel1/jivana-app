@@ -46,6 +46,16 @@ class RoomHomeHabitSnapshotRepositoryTest {
     private val monday = LocalDate.of(2026, 1, 5)
 
     @Test
+    fun snapshotDistinguishesInitialConditionFromPersistedJiveHistory() = runTest {
+        withStore { store ->
+            assertFalse(store.snapshot().hasJiveHistory)
+            val habit = store.create("first")
+            store.complete(habit)
+            assertTrue(store.snapshot().hasJiveHistory)
+        }
+    }
+
+    @Test
     fun dailyAndWeeklyRowsPublishIndependentCompletionPauseAndBalance() = runTest {
         withStore { store ->
             val daily = store.create("daily")

@@ -88,13 +88,17 @@ object JiveMessageCatalog {
         }
     }
 
-    fun jive(condition: JiveCondition, explainHidden: Boolean = false): JiveMessageSelection =
-        when {
-            condition.hidden && explainHidden -> JiveMessageFamily.JIVE_HIDDEN_EXPLANATION
-            condition.hidden -> JiveMessageFamily.HIDDEN
-            condition.sleepiness == JiveSleepiness.SLEEPING -> JiveMessageFamily.JIVE_SLEEPING
-            else -> JiveMessageFamily.JIVE_VISIBLE
-        }.let { JiveMessageSelection(it, 0) }
+    fun jive(
+        condition: JiveCondition,
+        explainHidden: Boolean = false,
+        hasHistory: Boolean = true
+    ): JiveMessageSelection = when {
+        condition.hidden && explainHidden -> JiveMessageFamily.JIVE_HIDDEN_EXPLANATION
+        condition.hidden -> JiveMessageFamily.HIDDEN
+        condition.sleepiness == JiveSleepiness.SLEEPING -> JiveMessageFamily.JIVE_SLEEPING
+        !hasHistory -> JiveMessageFamily.EMPTY
+        else -> JiveMessageFamily.JIVE_VISIBLE
+    }.let { JiveMessageSelection(it, 0) }
 
     /** The caller first validates the intended cycle, period and delivery instant. */
     fun reminder(

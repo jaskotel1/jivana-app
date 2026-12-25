@@ -1,0 +1,1 @@
+API=35 contentLanguage=pl deviceLanguage=en widthDp=411 fontScale=1.0 density=420

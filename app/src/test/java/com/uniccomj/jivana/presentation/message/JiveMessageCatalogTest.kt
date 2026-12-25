@@ -94,6 +94,18 @@ class JiveMessageCatalogTest {
     }
 
     @Test
+    fun `Jive entry uses first step copy without history and never replays return`() {
+        assertEquals(
+            JiveMessageFamily.EMPTY,
+            JiveMessageCatalog.jive(JiveCondition(), hasHistory = false).family
+        )
+        assertEquals(
+            JiveMessageFamily.JIVE_VISIBLE,
+            JiveMessageCatalog.jive(JiveCondition(), hasHistory = true).family
+        )
+    }
+
+    @Test
     fun `unreachable and skip outcomes use their own safe variants`() {
         val alarm = snapshot(MotivationEvent.THRESHOLD_UNREACHABLE, MotivationIntensity.ALARM)
         val selection = JiveMessageCatalog.home(alarm, null).default

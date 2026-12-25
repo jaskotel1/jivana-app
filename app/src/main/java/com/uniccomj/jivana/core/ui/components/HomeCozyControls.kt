@@ -138,7 +138,7 @@ internal fun HomeCozyControl(
 @Composable
 internal fun HomeCozyCta(
     label: String,
-    @DrawableRes icon: Int,
+    @DrawableRes icon: Int?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
@@ -157,16 +157,18 @@ internal fun HomeCozyCta(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painterResource(icon),
-                contentDescription = null,
-                modifier = Modifier.size(24.dp),
-                tint = when {
-                    !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
-                    tone == HomeCozyTone.Primary -> MaterialTheme.colorScheme.onPrimary
-                    else -> Color.Unspecified
-                }
-            )
+            if (icon != null) {
+                Icon(
+                    painterResource(icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = when {
+                        !enabled -> MaterialTheme.colorScheme.onSurfaceVariant
+                        tone == HomeCozyTone.Primary -> MaterialTheme.colorScheme.onPrimary
+                        else -> Color.Unspecified
+                    }
+                )
+            }
             Text(
                 label,
                 style = MaterialTheme.typography.labelLarge

@@ -14,7 +14,9 @@ data class HomeHabitSnapshot(
     val returnSequence: Long,
     val returnEvidence: JiveReturnEvidence?,
     val zone: ZoneId,
-    val motivationByHabit: Map<String, HabitMotivation>
+    val motivationByHabit: Map<String, HabitMotivation>,
+    /** True after at least one persisted activity day contributed to Jive's condition. */
+    val hasJiveHistory: Boolean = true
 ) {
     /** The caller stores the resolved habit ID, never a cycle ID or list index. */
     fun resolveSelection(habitId: String?): HomeHabit? =

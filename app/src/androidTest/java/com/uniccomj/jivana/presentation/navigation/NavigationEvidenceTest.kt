@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.platform.app.InstrumentationRegistry
@@ -29,11 +30,17 @@ class NavigationEvidenceTest {
         compose.mainClock.autoAdvance = false
         settle()
         capture("home")
+        click(R.string.home_about_condition)
+        compose.onNodeWithTag("jive_condition_card").assertIsDisplayed()
+        compose.onNodeWithTag("jive_back_to_habit")
+            .performSemanticsAction(SemanticsActions.OnClick) { it() }
+        settle()
+        compose.onNode(tab(R.string.home_title)).assertIsSelected()
         select(R.string.ds_progress)
         compose.onNodeWithText(text(R.string.navigation_progress_intro)).assertIsDisplayed()
         capture("progress")
         select(R.string.ds_jive)
-        compose.onNodeWithText(text(R.string.navigation_jive_intro)).assertIsDisplayed()
+        compose.onNodeWithTag("jive_condition_card").assertIsDisplayed()
         capture("jive")
         click(R.string.ds_menu)
         compose.onNodeWithText(text(R.string.settings_title)).assertIsDisplayed()
