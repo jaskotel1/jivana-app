@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JIV-106 · Makiety do odbioru</title>
+<style>
+  :root {
+    --surface: #fff8ef; --card: #fffdf9; --ink: #30243a; --muted: #61506d;
+    --purple: #653b91; --lavender: #e9dbf8; --plum: #432562; --line: #c9b9c9;
+    --outline: #796789; --success: #315343; --mint: #dcecdd;
+    --warm: #f8e0d3; --brown: #633726; --error: #8b3044; --pink: #fbe5ea;
+    color: var(--ink); background: #f6e9e7; font: 16px/1.45 system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  h1, h2, h3, p { margin: 0; }
+  main { max-width: 90rem; margin: auto; padding: 1rem; }
+  .review, .index, .toolbar, .legend, .chipline { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .review { justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+  .index { margin-bottom: 1.5rem; }
+  :where(button, select, .index a) { min-height: 48px; color: var(--plum); font: inherit; }
+  select, .index a { background: var(--card); padding: .5rem .85rem; border: 1px solid var(--outline); border-radius: 12px; }
+  .index a { display: flex; align-items: center; text-decoration: none; }
+  :where(button, select, a):focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
+  .boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 1.5rem; align-items: start; }
+  figure { margin: 0; min-width: 0; scroll-margin: 1rem; }
+  figcaption { max-width: 400px; margin: 0 auto .5rem; font-weight: 650; }
+  .phone {
+    width: min(100%, 400px); margin: auto; border: 1px solid var(--line); border-radius: 24px;
+    background: var(--surface); box-shadow: 0 5px 16px #4325621b; overflow: hidden;
+    display: flex; flex-direction: column; min-height: 35rem; container-type: inline-size;
+    font-size: 15px; line-height: 1.35; overflow-wrap: anywhere;
+  }
+  .screen { display: grid; align-content: start; gap: 12px; padding: 0 16px 24px; flex: 1; }
+  .screen.empty { align-content: center; }
+  .top { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; gap: 8px; align-items: start; text-align: center; padding: 14px 0 2px; }
+  .top h2 { font-size: 1.55em; line-height: 1.15; padding-top: 6px; }
+  .top p { font-size: .9em; margin-top: 6px; color: var(--muted); }
+  .iconbox, .card, .navrow, .picker { background: var(--card); border: 1px solid var(--line); box-shadow: 0 2px 4px #43256226; }
+  .iconbox { display: grid; place-items: center; font-size: 1.4em; width: 48px; height: 48px; color: var(--purple); border-radius: 16px; }
+  .card { border-radius: 20px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+  .card h3 { font-size: 1.16em; line-height: 1.17; }
+  .heading, .row, .picker, .navrow { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .heading > :last-child, .row > :nth-child(2) { min-width: 0; }
+  .heading > h3, .row > :nth-child(2), .picker > :nth-last-child(2), .navrow > :nth-child(2) { flex: 1; }
+  .picker { min-height: 48px; border-radius: 14px; padding: 6px 12px; font-weight: 700; }
+  .picker small { color: var(--muted); display: block; font-weight: 500; }
+  .navrow { min-height: 48px; border-radius: 16px; padding: 6px 10px; font-weight: 700; background: linear-gradient(160deg, var(--card), var(--lavender)); }
+  .tile, .badge { display: inline-grid; place-items: center; color: var(--plum); background: var(--lavender); flex: none; font-weight: 800; border-radius: .53em; }
+  .tile { inline-size: 2em; block-size: 2em; font-size: 1.12em; }
+  .badge { inline-size: 1.6em; min-block-size: 1.6em; line-height: 1; }
+  .full, .done { color: var(--success); background: var(--mint); }
+  .conditional { color: var(--plum); background: var(--card); outline: 1px solid var(--purple); outline-offset: -1px; }
+  .fail, .reset { color: var(--brown); background: var(--warm); }
+  .quiet, .future, .outside { color: var(--muted); background: #f0e1e5; }
+  .star { color: var(--brown); background: var(--warm); }
+  .muted, .label { color: var(--muted); }
+  .label { font-size: .9em; }
+  .metric { font-weight: 780; font-size: 2.08em; line-height: 1.12; color: var(--plum); }
+  .metric span { font-size: .48em; }
+  .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .split > :nth-child(n+2) { border-inline-start: 1px solid var(--line); padding-inline-start: 10px; }
+  .ruled { border-top: 1px solid var(--line); padding-top: 9px; }
+  progress { width: 100%; height: 12px; border: 0; border-radius: 999px; overflow: hidden; background: var(--lavender); color: var(--success); }
+  progress::-webkit-progress-bar { background: var(--lavender); }
+  progress::-webkit-progress-value { background: var(--success); border-radius: 999px; }
+  progress::-moz-progress-bar { background: var(--success); }
+  .segments { display: flex; gap: 6px; }
+  .segment { flex: 1; min-height: 18px; border-radius: 999px; outline: 1px solid var(--outline); outline-offset: -1px; text-align: center; line-height: 1; }
+  .legend { padding-top: 8px; font-size: .77em; }
+  .legend span { display: inline-flex; gap: 3px; align-items: center; }
+  .calendar { gap: 7px; padding-inline: 8px; }
+  .calendar-title { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; text-align: center; gap: 8px; padding-inline: 4px; }
+  .calendar-title .iconbox { background: var(--lavender); border-color: transparent; box-shadow: none; }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(48px, 1fr)); gap: 1px; text-align: center; }
+  .grid .weekday { color: var(--muted); font-size: .8em; padding: 4px 0; }
+  .grid .date { display: grid; justify-items: center; align-content: center; min-height: 48px; background: var(--surface); border-radius: 10px; border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .grid .date .badge { font-size: .73em; }
+  .grid .date.today { border: 2px solid var(--outline); }
+  .grid .date.selected { border: 2px solid var(--purple); background: var(--lavender); }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .date-list { display: none; }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .rows li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 49px; padding: 8px 0; }
+  .rows li + li { border-top: 1px solid var(--line); }
+  .rows .money { margin-inline-start: auto; text-align: end; }
+  .rows .money strong { background: var(--mint); border-radius: .5em; padding: 2px 8px; color: var(--success); }
+  .rows .money strong.reset { color: var(--brown); background: var(--warm); }
+  .rows .money strong.quiet { color: var(--muted); background: #f0e1e5; }
+  .callout { padding: .7em; color: var(--plum); background: var(--lavender); border-radius: 12px; }
+  .callout.error { background: var(--pink); color: var(--error); }
+  .cta { display: grid; min-height: 48px; place-items: center; text-align: center; color: #fff; background: linear-gradient(#724b9a, #653b91); box-shadow: 0 3px 4px #43256238; border-radius: 16px; padding: 8px 12px; font-weight: 700; }
+  .empty-art { text-align: center; font-size: 4em; line-height: 1.1; color: var(--purple); }
+  .empty-card { text-align: center; padding: 22px 14px; gap: 16px; }
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; align-items: stretch; min-height: 72px; background: var(--card); border-top: 1px solid var(--line); padding: 6px; }
+  .tab { align-content: center; text-align: center; border-radius: 20px; padding: 5px 2px; font-size: .8em; }
+  .tab b { display: block; font-size: 1.45em; line-height: 1.1; }
+  .compact .tabs { gap: 0; padding-inline: 1px; }
+  .compact .tab { padding-inline: 0; letter-spacing: -.025em; }
+  .tab.current { color: var(--plum); background: var(--lavender); font-weight: 750; }
+  .compact .phone { width: min(100%, 320px); font-size: 30px; }
+  .compact .grid, .compact .legend.calendar-only { display: none; }
+  .compact .date-list { display: grid; gap: 4px; }
+  .compact .split { grid-template-columns: 1fr; }
+  .compact .split > :nth-child(n+2) { border: 0; padding-inline-start: 0; }
+  .compact .top { grid-template-columns: 48px minmax(0, 1fr); text-align: start; }
+
+
+  .compact .calendar-title { grid-template-columns: 48px 1fr 48px; }
+  @container (max-width: 391px) {
+    .grid, .legend.calendar-only { display: none; }
+    .date-list { display: grid; gap: 4px; }
+  }
+  @media (max-width: 400px) {
+    main { padding-inline: .5rem; }
+  }
+</style>
+<main>
+  <div class="review">
+    <div><h1>JIV-106</h1><p id="subtitle">Uzupełnienia do odbioru · Playful Cozy</p></div>
+    <div class="toolbar">
+      <label id="language-label" for="language">Język</label>
+      <select id="language"><option value="pl">Polski</option><option value="en">English</option></select>
+      <label id="layout-label" for="layout">Układ</label>
+      <select id="layout"><option value="standard">400 dp · 100%</option><option value="compact">320 dp · 200%</option></select>
+    </div>
+  </div>
+  <nav class="index" id="index" aria-label="Makiety"></nav>
+  <div class="boards" id="boards"></div>
+</main>
+<script>
+  const language = document.querySelector('#language');
+  const layout = document.querySelector('#layout');
+  const preview = new URLSearchParams(location.search);
+  if (preview.get('lang') === 'en') language.value = 'en';
+  if (preview.get('layout') === 'compact') layout.value = 'compact';
+  const copy = (pl, en) => language.value === 'pl' ? pl : en;
+  const title = (pl, en) => () => copy(pl, en);
+  const localDate = (iso, options = { dateStyle: 'long' }) =>
+    new Intl.DateTimeFormat(language.value === 'pl' ? 'pl-PL' : 'en-GB', { ...options, timeZone: 'UTC' })
+      .format(new Date(iso + 'T12:00:00Z'));
+
+  const tile = (mark, tone = '') => '<span aria-hidden="true" class="tile ' + tone + '">' + mark + '</span>';
+  const badge = (mark, tone = '') => '<span aria-hidden="true" class="badge ' + tone + '">' + mark + '</span>';
+  const heading = (mark, label, tone) => '<div class="heading">' + tile(mark, tone) + '<h3>' + label + '</h3></div>';
+  const card = (inside, extra = '') => '<section class="card ' + extra + '">' + inside + '</section>';
+  const lead = (n, unit = '') => '<p class="metric">' + n + (unit ? ' <span>' + unit + '</span>' : '') + '</p>';
+  const msg = (label, style = '') => '<p class="callout ' + style + '">' + label + '</p>';
+  const small = (label) => '<p class="label">' + label + '</p>';
+  const meter = (value, max, label) => '<progress value="' + value + '" max="' + max + '" aria-label="' + label + '"></progress>';
+  const rows = (...items) => '<ul class="rows">' + items.map((item) => '<li>' + item + '</li>').join('') + '</ul>';
+  const nav = (mark, label, tone) => '<div class="navrow">' + tile(mark, tone) + '<span>' + label + '</span><span aria-hidden="true">›</span></div>';
+  const cta = (label) => '<span class="cta">' + label + '</span>';
+  const picker = (mark, main, label = '') =>
+    '<div class="picker">' + (mark ? tile(mark) : '') + '<div>' + (label ? '<small>' + label + '</small>' : '') + main + '</div><span aria-hidden="true">⌄</span></div>';
+
+  const walk = title('Spacer', 'Walk');
+  const training = title('Trening', 'Workout');
+  const cycle = title('Cykl 1', 'Cycle 1');
+  const active = title('Aktywny', 'Active');
+  const progress = title('Postęp', 'Progress');
+  const points = title('Historia punktów', 'Points history');
+  const archive = title('Archiwum i cykle', 'Archive and cycles');
+  const stats = title('Statystyki', 'Statistics');
+  const settlement = title('Rozliczenie tygodni', 'Weekly outcomes');
+  const slots = title('Miejsca na nawyki', 'Habit slots');
+  const context = (habit) => habit() + ' · ' + cycle();
+  const header = (label, isRoot = false, subtitle = '') =>
+    '<header class="top"><span class="iconbox" aria-hidden="true">' + (isRoot ? '☰' : '←') +
+    '</span><div><h2>' + label + '</h2>' + (subtitle ? '<p>' + subtitle + '</p>' : '') + '</div></header>';
+  const tabs = () =>
+    '<footer class="tabs"><span class="tab"><b aria-hidden="true">⌂</b>' + copy('Główna','Home') +
+    '</span><span class="tab current" aria-current="page"><b aria-hidden="true">▥</b>' + progress() +
+    '</span><span class="tab"><b aria-hidden="true">♡</b>Jive</span></footer>';
+  const screen = (label, content, options = {}) =>
+    '<div class="phone"><div class="screen' + (options.empty ? ' empty' : '') + '">' +
+    header(label, options.root, options.subtitle) + content + '</div>' + tabs() + '</div>';
+
+  const state = {
+    done: ['✓', 'Wykonano', 'Completed'], full: ['✓', 'Pełny sukces', 'Full success'],
+    conditional: ['»✓', 'Sukces warunkowy', 'Conditional success'], fail: ['−', 'Niepowodzenie', 'Unsuccessful'],
+    skip: ['»', 'Pominięto', 'Skipped'], paused: ['Ⅱ', 'Pauza', 'Paused'],
+    pending: ['◷', 'W toku', 'In progress'], future: ['·', 'Zaplanowano', 'Scheduled'],
+    quiet: ['○', 'Bez obowiązku', 'No obligation'], outside: ['×', 'Poza cyklem', 'Outside cycle']
+  };
+  const stateText = (key) => copy(state[key][1], state[key][2]);
+  const stateBadge = (key) => badge(state[key][0], key);
+
+  function cycleCard(days, completions, balance) {
+    return card(heading('▥', copy('Postęp cyklu','Cycle progress')) +
+      lead(days + ' / 60', copy('aktywnych dni','active days')) +
+      meter(days, 60, copy('Aktywne dni cyklu','Active cycle days')) +
+      '<div class="split ruled">' +
+      '<div class="row">' + tile('✓','full') + '<div><strong>' + completions + '</strong>' + small(copy('wykonań','completions')) + '</div></div>' +
+      '<div class="row">' + tile('★','star') + '<div><strong>' + balance + '</strong>' + small(copy('punktów cyklu','cycle points')) + '</div></div></div>');
+  }
+
+  const otherViews = () => nav('★', points(), 'star') + nav('▥', stats()) + nav('↻', archive());
+  const doneDates = new Set([1, 2, 3, 4, 5, 6, 9, 11, 15, 16, 17, 18, 19, 20, 22, 23]);
+  const failedDates = new Set([12, 13, 14, 21]);
+  function dailyStatus(day) {
+    if (doneDates.has(day)) return 'done';
+    if (failedDates.has(day)) return 'fail';
+    if ([7, 8].includes(day)) return 'paused';
+    if (day === 10) return 'skip';
+    return day === 24 ? 'pending' : 'future';
+  }
+  function month() {
+    const days = Array.from({ length: 30 }, (_, i) => i + 1);
+    const weekdays = copy(['Pn','Wt','Śr','Cz','Pt','So','Nd'], ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+    const iso = (day) => '2026-09-' + String(day).padStart(2, '0');
+    const dateLabel = (day) => localDate(iso(day), { weekday:'long', day:'numeric', month:'long' });
+    const grid = '<div class="grid">' + weekdays.map((name) => '<b class="weekday">' + name + '</b>').join('') +
+      '<span aria-hidden="true"></span>' + days.map((day) => {
+        const key = dailyStatus(day);
+        const selection = day === 17 ? ' selected' : day === 24 ? ' today' : '';
+        const hint = day === 17 ? copy(', wybrano', ', selected') : day === 24 ? copy(', dzisiaj', ', today') : '';
+        return '<span class="date' + selection + '"><span aria-hidden="true">' + day +
+          '</span><span class="visually-hidden">' + dateLabel(day) + ', ' + stateText(key) + hint + '</span>' + stateBadge(key) + '</span>';
+      }).join('') + '</div>';
+    const list = '<div class="date-list">' + rows(...days.map((day) => {
+      const key = dailyStatus(day);
+      return stateBadge(key) + '<span><strong>' + dateLabel(day) + '</strong>' + small(stateText(key)) + '</span>';
+    })) + '</div>';
+    const legend = '<div class="legend calendar-only ruled">' +
+      ['done','fail','skip','paused','pending','future','quiet','outside'].map((key) =>
+        '<span>' + stateBadge(key) + stateText(key) + '</span>').join('') + '</div>';
+    return card('<div class="calendar-title"><span class="iconbox" aria-hidden="true">‹</span><h3>' +
+      copy('Wrzesień 2026','September 2026') + '</h3><span class="iconbox" aria-hidden="true">›</span></div>' +
+      grid + list + legend, 'calendar');
+  }
+  function daily() {
+    return screen(progress(), picker('👟', walk()) + picker('', cycle() + ' · ' + active()) + cycleCard(24,18,80) +
+      month() + otherViews(), { root: true });
+  }
+  const weekData = [
+    { label: ['5–11 paź','5–11 Oct'], state:'pending', result:'2 / 3' },
+    { label: ['28 wrz–4 paź','28 Sep–4 Oct'], state:'paused', result:'' },
+    { label: ['21–27 wrz','21–27 Sep'], state:'full', result:'2 / 2' },
+    { label: ['14–20 wrz','14–20 Sep'], state:'conditional', result:'2 / 3' },
+    { label: ['7–13 wrz','7–13 Sep'], state:'fail', result:'1 / 3' },
+    { label: ['31 sie–6 wrz','31 Aug–6 Sep'], state:'full', result:'3 / 3' }
+  ];
+  const segmentBar = (values) => '<div class="segments" aria-hidden="true">' +
+    values.map((value) => '<span class="segment ' + value + '">' + (value === 'full' ? '✓' : value === 'conditional' ? '»' : ' ') + '</span>').join('') + '</div>';
+  const weekRow = (week) => stateBadge(week.state) + '<div><strong>' + copy(...week.label) + '</strong>' +
+    small((week.result ? week.result + ' · ' : '') +
+      (week.state === 'paused' ? copy('Neutralny · Pauza', 'Neutral · Paused') : stateText(week.state))) + '</div>';
+  function weekly() {
+    return screen(progress(), picker('🏋', training()) + picker('', cycle() + ' · ' + active()) + cycleCard(27,10,100) +
+      card(heading('⚑',copy('Cel tygodniowy','Weekly goal')) + lead('2 / 3', copy('wykonania','completions')) +
+      segmentBar(['full','full','']) + small(copy('5–11 paź · W toku','5–11 Oct · In progress'))) +
+      card(heading('▦',settlement()) + rows(...weekData.slice(0,3).map(weekRow)) + nav('▦',settlement())) +
+      card(heading('✓',copy('Daty wykonań','Completion dates'),'full') +
+        rows(stateBadge('done') + localDate('2026-10-06'), stateBadge('done') + localDate('2026-10-05')) +
+        small(copy('Daty dotyczą wykonania. Wynik dotyczy całego tygodnia.','These dates show completions. The outcome covers the whole week.'))) +
+      otherViews(), { root: true });
+  }
+
+  function weeklyDetail() {
+    return screen(settlement(), card(heading('ⓘ', copy('Tydzień częściowy','Partial week')) +
+      small(copy('21–27 wrz 2026','21–27 Sep 2026')) +
+      '<div class="row"><span class="empty-art" aria-hidden="true">🏋</span><div>' +
+      lead('2 / 2', copy('wykonania','completions')) + '</div></div>' +
+      segmentBar(['full','full']) + small(copy('Cel 3 na tydzień · 4 aktywne dni · próg 2','Goal 3 per week · 4 active days · threshold 2')) +
+      msg(stateBadge('full') + ' ' + stateText('full')) +
+      small(copy('Wykonania 21 i 23 wrz. Rozliczono po wznowieniu 5 paź.','Completed 21 and 23 Sep. Settled after resuming on 5 Oct.'))) +
+      card(heading('▥', copy('Wyniki okresów','Period outcomes')) + rows(...weekData.map(weekRow)) +
+      msg(copy('Tygodnie bez obowiązku są poza skutecznością.','Weeks without an obligation are excluded from the success rate.'))),
+      { subtitle: context(training) });
+  }
+
+  function pointsView() {
+    const event = (mark, label, date, detail, amount, balance, tone) =>
+      tile(mark, tone) + '<div><strong>' + label + '</strong>' + small(date) + small(detail) +
+      '</div><div class="money"><strong class="' + tone + '">' + amount + '</strong>' +
+      small(copy('Saldo ', 'Balance ') + balance) + '</div>';
+    return screen(points(),
+      card(heading('★', copy('Punkty cyklu','Cycle points'), 'star') + lead('80', copy('pkt','pts')) + small(copy('Bieżące saldo','Current balance'))) +
+      card(heading('↶', copy('Historia zmian','Point events')) + rows(
+        event('✎',copy('Korekta punktów','Points adjustment'),copy('25 wrz · okres 12 wrz','25 Sep · period 12 Sep'),copy('Rewizja 1 · Pełny sukces','Revision 1 · Full success'),'0',80,'quiet'),
+        event('✓',copy('Przyznano punkty','Points awarded'),copy('24 wrz · okres 23 wrz','24 Sep · period 23 Sep'),stateText('full'),'+10',80,'full'),
+        event('✓',copy('Przyznano punkty','Points awarded'),copy('23 wrz · okres 22 wrz','23 Sep · period 22 Sep'),stateText('full'),'+10',70,'full')
+      ) + small(copy('Wcześniejsze przyznania od 16 do 21 wrz','Earlier awards from 16 to 21 Sep')) + rows(
+        event('↻',copy('Reset punktów cyklu','Cycle points reset'),copy('15 wrz','15 Sep'),copy('Punkty tego cyklu','Points for this cycle'),'−100',0,'reset'),
+        event('✓',copy('Przyznano punkty','Points awarded'),copy('12 wrz · okres 11 wrz','12 Sep · period 11 Sep'),stateText('full'),'+10',100,'full')
+      )) +
+      card(heading('ⓘ',copy('Reset punktów','Points reset')) +
+        msg(copy('Reset dotyczy punktów tego cyklu. Historia wykonań, osiągnięcia i odblokowane przedmioty pozostają. Korekta nie usuwa zapisanego resetu.',
+        'The reset applies to this cycle’s points. Your completion history, achievements and unlocked items are kept. A correction does not remove a recorded reset.'))),
+      { subtitle: context(walk) });
+  }
+
+  function archiveView() {
+    const historyRow = (mark, name, status, metrics) => tile(mark) + '<div><strong>' + name +
+      '</strong>' + small(status) + '<div class="chipline">' + metrics + '</div></div><b aria-hidden="true">›</b>';
+    return screen(archive(),
+      picker('▽', copy('Wszystkie nawyki','All habits'), copy('Wybierz nawyk','Select a habit')) +
+      card(heading('▦',copy('Zakończone cykle','Completed cycles')) + rows(
+        historyRow('👟',walk(),copy('Cykl 1 · Zakończony','Cycle 1 · Complete'),copy('✓ 60/60 dni · 45 wykonań','✓ 60/60 days · 45 completions')),
+        historyRow('📖',copy('Czytanie','Reading'),copy('Cykl 2 · Zakończony','Cycle 2 · Complete'),copy('✓ 60/60 dni · 38 wykonań','✓ 60/60 days · 38 completions')))) +
+      card(heading('▱',copy('Archiwalne nawyki','Archived habits')) + rows(
+        historyRow('✿',copy('Medytacja','Meditation'),copy('Cykl 1 · Archiwalny','Cycle 1 · Archived'),copy('26/60 dni','26/60 days')),
+        historyRow('◌',copy('Joga','Yoga'),copy('Cykl 1 · Archiwalny','Cycle 1 · Archived'),copy('42/60 dni','42/60 days')))) +
+      msg(copy('Historia tylko do odczytu','Read-only history')));
+  }
+
+  function slotsCard(maximum = false) {
+    const counts = maximum ? [5,4,1] : [2,1,1];
+    return card(heading('▣', slots()) +
+      '<p><strong>' + counts[0] + ' ' + copy(maximum ? 'odblokowanych miejsc' : 'odblokowane miejsca','unlocked slots') + '</strong></p>' +
+      small(copy('Zajęte ', 'In use ') + counts[1] + ' · ' + copy('Wolne ', 'Free ') + counts[2]) +
+      (maximum ? msg(copy('Wszystkie miejsca odblokowane','All habit slots unlocked')) + small(copy('247 kwalifikujących się zamkniętych dni','247 qualifying closed days')) :
+        lead('92 / 120',copy('dni profilu','profile days')) + meter(92,120,copy('92 z 120 dni profilu','92 of 120 profile days')) +
+        small(copy('Do kolejnego miejsca: 28 dni','28 days to the next slot'))) +
+      msg(copy('Postęp całego profilu','Overall profile progress')));
+  }
+
+  function statistics() {
+    return screen(stats(), picker('👟',walk()) + picker('',cycle() + ' · ' + active()) +
+      card(heading('▥',copy('Skuteczność','Success rate')) + lead('78%') + meter(18,23,copy('18 z 23 pełnych sukcesów','18 full successes out of 23')) +
+      '<p class="ruled"><strong>' + copy('18 z 23 rozliczonych dni','18 of 23 settled days') + '</strong> ' + copy('to pełne sukcesy','were full successes') + '</p>' +
+      small(copy('Dni bez obowiązku są poza skutecznością. Skip wlicza się do rozliczonych obowiązków.','Days with no obligation are excluded. Skips count as settled obligations.'))) +
+      card(heading('♧',copy('Seria regularności','Consistency streak')) + '<div class="split"><div><strong>' +
+      copy('2 dni','2 days') + '</strong>' + small(copy('Bieżąca seria','Current streak')) + '</div><div><strong>' +
+      copy('10 dni','10 days') + '</strong>' + small(copy('Najdłuższa seria','Longest streak')) + '</div></div>' +
+      small(copy('Pauza zamraża serię. Skip i sukces warunkowy jej nie wydłużają.','A pause freezes the streak. Skips and conditional successes keep it unchanged.'))) + slotsCard(),
+      { subtitle: context(walk) });
+  }
+
+  function dayDetail(readOnly = false) {
+    return screen(copy('Szczegóły dnia','Day details'),
+      card(heading('▦',localDate('2026-09-17')) +
+      '<div class="row ruled">' + tile('✓','done') + '<div><strong>' + stateText('done') + '</strong>' +
+      small(copy('Wynik okresu: Pełny sukces','Period outcome: Full success')) + '</div></div>' +
+      '<div class="row ruled">' + tile('★','star') + '<strong>' + copy('Punkty cyklu','Cycle points') + '</strong><strong>+10</strong></div>') +
+      card(heading('↶',copy('Historia dnia','Day history')) + rows(
+        stateBadge('done') + '<strong>' + copy('Zapis wykonania','Completion recorded') + '</strong>',
+        stateBadge('full') + '<span>' + copy('18 wrz · Przyznano +10 punktów','18 Sep · Awarded +10 points') + '</span>') +
+        (readOnly ? msg(copy('Zakończony cykl · tylko do odczytu','Completed cycle · Read-only')) :
+          small(copy('Korekta może zmienić wynik okresu.','A correction may change the period outcome.')))) +
+      (readOnly ? '' : cta(copy('✎ Korekta','✎ Correction'))), { subtitle: context(walk) });
+  }
+
+  function emptyView(hasHabit = false) {
+    return screen(progress(),
+      (hasHabit ? picker('👟',walk()) + picker('',cycle() + ' · ' + active()) + cycleCard(1,0,0) : '') +
+      card('<div class="empty-art" aria-hidden="true">▦</div><h3>' + copy('Jeszcze nie ma historii','No history yet') + '</h3>' +
+      '<p>' + copy('Tutaj pojawią się Twoje wykonania i postępy.','Your completions and progress will appear here.') + '</p>' +
+      (hasHabit ? msg(copy('Brak okresów do oceny','No periods to assess')) : '') +
+      cta(copy('Wróć na Główną','Back to Home')), 'empty-card'), { root: true, empty: !hasHabit });
+  }
+
+  function moreStates() {
+    return screen(progress(),
+      picker('👟',walk()) +
+      card(heading('⌄',copy('Wybierz cykl','Select a cycle')) + rows(
+        stateBadge('paused') + copy('Cykl 3 · Pauza od 7 paź','Cycle 3 · Paused since 7 Oct'),
+        stateBadge('full') + copy('Cykl 2 · Zakończony','Cycle 2 · Complete'),
+        stateBadge('outside') + copy('Cykl 1 · Archiwalny','Cycle 1 · Archived'))) +
+      msg(copy('Pauza od 7 paź · licznik cyklu zatrzymany','Paused since 7 Oct · Cycle progress is on hold')) +
+      msg(copy('60/60 · Rozliczanie cyklu','60/60 · Finalizing cycle')) +
+      card(heading('▦',copy('Granice kalendarza','Calendar boundaries')) + rows(
+        stateBadge('outside') + copy('1 wrz · Poza cyklem (przed startem)','1 Sep · Outside cycle (before start)'),
+        stateBadge('quiet') + copy('6 wrz · Bez obowiązku','6 Sep · No obligation'),
+        stateBadge('future') + copy('7 wrz · Zaplanowano','7 Sep · Scheduled'),
+        stateBadge('outside') + copy('30 wrz · Poza cyklem (po archiwizacji)','30 Sep · Outside cycle (after archiving)'))) +
+      slotsCard(true), { root:true });
+  }
+
+  function readingStates() {
+    return screen(progress(),
+      card(heading('◷',copy('Wczytywanie postępu…','Loading progress…'))) +
+      card(heading('ⓘ',copy('Nie udało się odczytać historii','Could not load history')) +
+        msg(copy('Spróbuj odczytać historię ponownie.','Try loading your history again.'),'error') +
+        cta(copy('Spróbuj ponownie','Try again'))) +
+      card(heading('▽',copy('Brak cykli dla tego filtra','No cycles match this filter')) +
+        small(copy('Wybierz inny nawyk lub cykl.','Select another habit or cycle.'))),
+      { root:true });
+  }
+
+  const screens = [
+    ['daily', title('Postęp · DAILY','Progress · DAILY'), daily],
+    ['weekly', title('Postęp · WEEKLY_TARGET','Progress · WEEKLY_TARGET'), weekly],
+    ['points', points, pointsView],
+    ['archive', archive, archiveView],
+    ['settlement', settlement, weeklyDetail],
+    ['empty', title('Brak historii','No history'), () => emptyView()],
+    ['statistics', stats, statistics],
+    ['day', title('Szczegóły dnia','Day details'), () => dayDetail()],
+    ['new-habit', title('Aktywny nawyk bez historii','Active habit without history'), () => emptyView(true)],
+    ['read-only', title('Dzień w zakończonym cyklu','Day in a completed cycle'), () => dayDetail(true)],
+    ['states', title('Warianty cyklu i kalendarza','Cycle and calendar states'), moreStates],
+    ['read', title('Warianty odczytu','History loading states'), readingStates]
+  ];
+  function render() {
+    document.documentElement.lang = language.value;
+    document.body.classList.toggle('compact', layout.value === 'compact');
+    document.querySelector('#language-label').textContent = copy('Język','Language');
+    document.querySelector('#layout-label').textContent = copy('Układ','Layout');
+    document.querySelector('#subtitle').textContent = copy('Uzupełnienia do odbioru · Playful Cozy','Design supplements for review · Playful Cozy');
+    document.querySelector('#index').setAttribute('aria-label',copy('Makiety','Mockups'));
+    document.querySelector('#index').innerHTML = screens.map(([id,label]) => '<a href="#' + id + '">' + label() + '</a>').join('');
+    document.querySelector('#boards').innerHTML = screens.map(([id,label,view]) =>
+      '<figure id="' + id + '"><figcaption>' + label() + '</figcaption>' + view() + '</figure>').join('');
+  }
+  language.addEventListener('change', render);
+  layout.addEventListener('change', render);
+  render();
+</script>
+</html>
