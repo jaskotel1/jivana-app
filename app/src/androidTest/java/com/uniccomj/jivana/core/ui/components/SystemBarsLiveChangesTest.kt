@@ -23,6 +23,8 @@ class SystemBarsLiveChangesTest {
     fun systemThemeAndNavigationCanChangeWhileTheAppProcessStaysAlive() {
         compose.mainClock.autoAdvance = false
         val process = Process.myPid()
+        val originalNight = shell("cmd uimode night").trim().substringAfter("Night mode: ")
+        val originalOverlay = if (Build.VERSION.SDK_INT >= 29) activeNavigationOverlay() else null
         val steps = if (Build.VERSION.SDK_INT >= 29) {
             listOf(false to true, true to true, true to false, false to false, false to true)
         } else {
@@ -46,12 +48,11 @@ class SystemBarsLiveChangesTest {
                     val insets = WindowInsetsCompat.toWindowInsetsCompat(
                         activity.window.decorView.rootWindowInsets
                     )
-                    actualNight == night &&
+                    activity.hasWindowFocus() && actualNight == night &&
                         (insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom > 0) ==
                         buttons
                 }
                 compose.mainClock.advanceTimeBy(700)
-                android.os.SystemClock.sleep(700)
                 assertEquals(
                     "Process restarted during configuration change",
                     process,
@@ -60,7 +61,13 @@ class SystemBarsLiveChangesTest {
                 verifyRender(index, night, buttons)
             }
         } finally {
-            shell("cmd uimode night no")
+            try {
+                if (originalOverlay != null) {
+                    shell("cmd overlay enable-exclusive --category $originalOverlay")
+                }
+            } finally {
+                shell("cmd uimode night $originalNight")
+            }
         }
     }
 
@@ -76,13 +83,16 @@ class SystemBarsLiveChangesTest {
             activity.window.decorView
         )
         assertEquals(!protection, controller.isAppearanceLightNavigationBars)
-        val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot()
-        val pixels =
-            inspectBar(bitmap, bitmap.height - navigationHeight, bitmap.height, emptyList())
         val folder = File(activity.getExternalFilesDir(null), "jiv102/live").apply { mkdirs() }
         val name = "api${Build.VERSION.SDK_INT}_${index}_night${night}_buttons$buttons"
-        File(folder, "$name.png").outputStream().use {
-            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        val bitmap = captureSettledSystemBars(navigationHeight)
+        val pixels = try {
+            File(folder, "$name.png").outputStream().use {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+            inspectBar(bitmap, bitmap.height - navigationHeight, bitmap.height, emptyList())
+        } finally {
+            bitmap.recycle()
         }
         File(folder, "$name.txt").writeText(
             "pid=${Process.myPid()} night=$night buttons=$buttons protection=$protection pixels=$pixels"
@@ -91,9 +101,12 @@ class SystemBarsLiveChangesTest {
         assertTrue("System navigation contrast: $pixels", pixels.contrast >= 3.0)
     }
 
-    private fun shell(command: String) {
-        ParcelFileDescriptor.AutoCloseInputStream(
-            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
-        ).bufferedReader().use { it.readText() }
-    }
+    private fun activeNavigationOverlay(): String = shell("cmd overlay list android").lineSequence()
+        .map(String::trim)
+        .first { it.startsWith("[x] com.android.internal.systemui.navbar.") }
+        .removePrefix("[x] ")
+
+    private fun shell(command: String): String = ParcelFileDescriptor.AutoCloseInputStream(
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+    ).bufferedReader().use { it.readText() }
 }
