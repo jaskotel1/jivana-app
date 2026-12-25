@@ -12,7 +12,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.uniccomj.jivana.MainActivity
-import com.uniccomj.jivana.core.ui.theme.JivanaSurfaceContainer
+import com.uniccomj.jivana.core.ui.theme.JivanaSurfaceContainerLowest
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -69,8 +69,8 @@ class SystemBarsTest {
                     "density=${activity.resources.displayMetrics.densityDpi} " +
                     "fontScale=${activity.resources.configuration.fontScale} night=$night cutouts=$cutouts"
             }
-            android.os.SystemClock.sleep(700) // Await the system-bar transition.
-            val bitmap = instrumentation.uiAutomation.takeScreenshot()
+            compose.waitUntil(5_000) { compose.activity.hasWindowFocus() }
+            val bitmap = captureSettledSystemBars(navigationHeight)
             File(folder, "$name.png").outputStream().use {
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
@@ -118,7 +118,8 @@ class SystemBarsTest {
                     bitmap.height - navigationHeight - 8,
                     bitmap.height - navigationHeight,
                     emptyList(),
-                    referenceBackground = JivanaSurfaceContainer.toArgb()
+                    // This strip is the bottom edge of BottomNavigationBar.
+                    referenceBackground = JivanaSurfaceContainerLowest.toArgb()
                 )
                 assertTrue(
                     "Protection exceeds navigation inset: $aboveBar",
