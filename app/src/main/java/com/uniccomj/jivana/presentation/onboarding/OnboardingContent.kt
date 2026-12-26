@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -70,14 +71,18 @@ internal fun RhythmContent(compact: Boolean) {
         body = stringResource(R.string.onboarding_daily_body),
         compact = compact,
         peach = true,
-        illustration = { DailyIcon() }
+        illustration = {
+            Box(Modifier.width(RhythmIconWidth), contentAlignment = Alignment.Center) {
+                DailyIcon()
+            }
+        }
     )
     LessonCard(
         title = stringResource(R.string.onboarding_weekly_title),
         body = stringResource(R.string.onboarding_weekly_body),
         compact = compact,
         illustration = {
-            Artwork(R.drawable.ic_onboarding_weekly_target, Modifier.size(72.dp, 48.dp))
+            Artwork(R.drawable.ic_onboarding_weekly_target, Modifier.size(RhythmIconWidth, 48.dp))
         }
     )
     Information(stringResource(R.string.onboarding_rhythm_info))
@@ -169,8 +174,8 @@ private fun CalendarHero() {
                 if (fits) {
                     Box(
                         Modifier.offset(
-                            x = frame * .34f,
-                            y = height * .35f
+                            x = frame * CalendarPaperCenterX - fieldWidth / 2,
+                            y = height * CalendarPaperCenterY - fieldHeight / 2
                         ).size(fieldWidth, fieldHeight),
                         contentAlignment = Alignment.Center
                     ) {
@@ -205,6 +210,11 @@ private fun DailyIcon() {
     }
 }
 
+private val RhythmIconWidth = 72.dp
+
+// Center of the visible paper in the approved illustration's 360 × 192 viewBox.
+private const val CalendarPaperCenterX = 169f / 360f
+private const val CalendarPaperCenterY = 111.3f / 192f
 private const val CalendarNumberScale = .145f
 private const val CalendarRatio = 15f / 8f
 private const val WideHeroRatio = 15f / 7f
