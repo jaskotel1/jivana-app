@@ -1,0 +1,273 @@
+{
+  "base": "8216b71",
+  "brief": "ONBOARDING_SPEC.md §5",
+  "status": "approved",
+  "assets": [
+    {
+      "id": "A",
+      "asset": "ic_onboarding_seedling",
+      "step": [
+        1,
+        4
+      ],
+      "revision": "v2",
+      "owner_decision": {
+        "date": "2026-12-26",
+        "revision": "v2",
+        "decision": "Zaakceptowano bez dalszych zmian w czacie JIV-118.",
+        "linear": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-f20203c8"
+      },
+      "source": "docs/product/design-references/jiv-118/source/ic_onboarding_seedling.svg",
+      "source_sha256": "473a63f2fbebad52d134843e43401011b30886f1d42ee66245118a984a2f9246",
+      "export": "app/src/main/res/drawable/ic_onboarding_seedling.xml",
+      "sha256": "855529326f15b99e771816c3aec8dc582843e39d5769ba023cf2048a7fc7c45b",
+      "size_dp": [
+        48,
+        48
+      ],
+      "viewport": [
+        48,
+        48
+      ],
+      "size_px": null,
+      "format": "VectorDrawable XML z gradientami aapt",
+      "alpha": "transparent viewport",
+      "min_margin_ltrb_at_3x_px": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "actual_margin_ltrb_at_3x_px": [
+        13,
+        19,
+        15,
+        17
+      ],
+      "origin": "Ręcznie opracowany wektor dla Jivany, na podstawie zaakceptowanych plansz JIV-108, bez zewnętrznych grafik.",
+      "status": "approved"
+    },
+    {
+      "id": "B",
+      "asset": "onboarding_cycle_calendar",
+      "step": [
+        2
+      ],
+      "revision": "v2",
+      "owner_decision": {
+        "date": "2026-12-26",
+        "revision": "v2",
+        "decision": "Zaakceptowano bez dalszych zmian w czacie JIV-118.",
+        "linear": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-f20203c8"
+      },
+      "source": "docs/product/design-references/jiv-118/source/onboarding_cycle_calendar.svg",
+      "source_sha256": "5a6ab94b07ec2465a88e7871486d18fcc97b0c28bfd565107fc22c63aae3167e",
+      "export": "app/src/main/res/drawable-nodpi/onboarding_cycle_calendar.webp",
+      "sha256": "940a02db76810e1ce2841dd038a290522521f055da7c1b27d36d350389ed5a42",
+      "size_dp": [
+        360,
+        192
+      ],
+      "viewport": null,
+      "size_px": [
+        1080,
+        576
+      ],
+      "format": "WebP lossless sRGB ICC",
+      "alpha": "RGBA",
+      "min_margin_ltrb_at_3x_px": [
+        65,
+        35,
+        65,
+        35
+      ],
+      "actual_margin_ltrb_at_3x_px": [
+        69,
+        67,
+        69,
+        38
+      ],
+      "origin": "Ręcznie opracowany wektor dla Jivany, na podstawie zaakceptowanych plansz JIV-108, bez zewnętrznych grafik.",
+      "status": "approved"
+    },
+    {
+      "id": "C",
+      "asset": "ic_onboarding_weekly_target",
+      "step": [
+        2
+      ],
+      "revision": "v2",
+      "owner_decision": {
+        "date": "2026-12-26",
+        "revision": "v2",
+        "decision": "Zaakceptowano bez dalszych zmian w czacie JIV-118.",
+        "linear": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-f20203c8"
+      },
+      "source": "docs/product/design-references/jiv-118/source/ic_onboarding_weekly_target.svg",
+      "source_sha256": "0efcbfa4e60869d0ae62ea7b6f5f52b2641e649e89a8ccb5019b91aee4cafcdc",
+      "export": "app/src/main/res/drawable/ic_onboarding_weekly_target.xml",
+      "sha256": "7a07d5d3099cc22fedbf94798b8b8612e77a77999a88e1496d87f579685cc056",
+      "size_dp": [
+        72,
+        48
+      ],
+      "viewport": [
+        72,
+        48
+      ],
+      "size_px": null,
+      "format": "VectorDrawable XML z gradientami aapt",
+      "alpha": "transparent viewport",
+      "min_margin_ltrb_at_3x_px": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "actual_margin_ltrb_at_3x_px": [
+        15,
+        31,
+        15,
+        31
+      ],
+      "origin": "Ręcznie opracowany wektor dla Jivany, na podstawie zaakceptowanych plansz JIV-108, bez zewnętrznych grafik.",
+      "status": "approved"
+    },
+    {
+      "id": "D",
+      "asset": "onboarding_pause_support",
+      "step": [
+        3
+      ],
+      "revision": "v2.1",
+      "owner_decision": {
+        "date": "2026-12-26",
+        "revision": "v2.1",
+        "decision": "Zaakceptowano po korekcie promieni.",
+        "linear": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-f20203c8"
+      },
+      "source": "docs/product/design-references/jiv-118/source/onboarding_pause_support.svg",
+      "source_sha256": "9f73600e15bfc0d424084e73d53f5534d47e4fc4163f9f308dc599e86eed59a5",
+      "export": "app/src/main/res/drawable-nodpi/onboarding_pause_support.webp",
+      "sha256": "3c731b4589731aa82b8757e54832629216dbb41bc02f1d0dd8c47a1f2a54729a",
+      "size_dp": [
+        360,
+        168
+      ],
+      "viewport": null,
+      "size_px": [
+        1080,
+        504
+      ],
+      "format": "WebP lossless sRGB ICC",
+      "alpha": "RGBA",
+      "min_margin_ltrb_at_3x_px": [
+        65,
+        31,
+        65,
+        31
+      ],
+      "actual_margin_ltrb_at_3x_px": [
+        69,
+        41,
+        69,
+        35
+      ],
+      "origin": "Ręcznie opracowany wektor dla Jivany, na podstawie zaakceptowanych plansz JIV-108, bez zewnętrznych grafik.",
+      "status": "approved"
+    },
+    {
+      "id": "E",
+      "asset": "onboarding_habit_slots",
+      "step": [
+        4
+      ],
+      "revision": "v2.1",
+      "owner_decision": {
+        "date": "2026-12-26",
+        "revision": "v2.1",
+        "decision": "Zaakceptowano po korekcie promieni.",
+        "linear": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-f20203c8"
+      },
+      "source": "docs/product/design-references/jiv-118/source/onboarding_habit_slots.svg",
+      "source_sha256": "bc9962a640c72c4edf84b02842f963cdda3c0cbaaeb85dabf2e38a00cdd3e71d",
+      "export": "app/src/main/res/drawable-nodpi/onboarding_habit_slots.webp",
+      "sha256": "e051e7aad382131e28358717d39901b3634545d52879d471321c3704866df24e",
+      "size_dp": [
+        360,
+        168
+      ],
+      "viewport": null,
+      "size_px": [
+        1080,
+        504
+      ],
+      "format": "WebP lossless sRGB ICC",
+      "alpha": "RGBA",
+      "min_margin_ltrb_at_3x_px": [
+        65,
+        31,
+        65,
+        31
+      ],
+      "actual_margin_ltrb_at_3x_px": [
+        69,
+        71,
+        69,
+        32
+      ],
+      "origin": "Ręcznie opracowany wektor dla Jivany, na podstawie zaakceptowanych plansz JIV-108, bez zewnętrznych grafik.",
+      "status": "approved"
+    },
+    {
+      "id": "F",
+      "asset": "ic_onboarding_habit_slots",
+      "step": [
+        4
+      ],
+      "revision": "v2",
+      "owner_decision": {
+        "date": "2026-12-26",
+        "revision": "v2",
+        "decision": "Zaakceptowano bez dalszych zmian w czacie JIV-118.",
+        "linear": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-f20203c8"
+      },
+      "source": "docs/product/design-references/jiv-118/source/ic_onboarding_habit_slots.svg",
+      "source_sha256": "721b21127ee1efb21f770fa65868273bc2865de74fd601075a556114c65a849b",
+      "export": "app/src/main/res/drawable/ic_onboarding_habit_slots.xml",
+      "sha256": "c1259da1965e20e2662519fdd5a60b76560fb57e6773e0756e8e1df113c3fa3e",
+      "size_dp": [
+        100,
+        44
+      ],
+      "viewport": [
+        100,
+        44
+      ],
+      "size_px": null,
+      "format": "VectorDrawable XML z gradientami aapt",
+      "alpha": "transparent viewport",
+      "min_margin_ltrb_at_3x_px": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "actual_margin_ltrb_at_3x_px": [
+        15,
+        25,
+        16,
+        22
+      ],
+      "origin": "Ręcznie opracowany wektor dla Jivany, na podstawie zaakceptowanych plansz JIV-108, bez zewnętrznych grafik.",
+      "status": "approved"
+    }
+  ],
+  "revision": "v2.1",
+  "stage_1_approval": {
+    "date": "2026-12-26",
+    "linear": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-f20203c8",
+    "scope": "A, B, C i F v2; D i E v2.1"
+  },
+  "final_issue_approval": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-a42a5139"
+}

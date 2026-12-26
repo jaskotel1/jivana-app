@@ -1,0 +1,3 @@
+# Preserve the exact bytes recorded in the JIV-118 approval manifests.
+app/src/main/res/drawable/ic_onboarding_*.xml -text whitespace=cr-at-eol
+docs/product/design-references/jiv-118/source/*.svg -text whitespace=cr-at-eol
