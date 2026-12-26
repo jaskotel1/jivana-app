@@ -144,10 +144,10 @@ large text, accessibility, actual system bars and relevant permissions/notificat
 Verify the production release artifact. Mark omitted tests NOT RUN with the reason
 and report any blocker that keeps the release gate open.
 
-Release accessibility checks must include any required real service audit; semantics
-tests alone are not a TalkBack audit. A waiver granted for one story/run is not a global
-waiver for future stories or releases. Do not invent dates or background schedules for
-checkpoints; record them when agreed or required by these feature/release gates.
+Release accessibility checks include the [final MVP accessibility audit](#final-mvp-accessibility-audit)
+for MVP and any required real service checks for subsequent releases. Do not invent dates
+or background schedules for checkpoints. Record them when agreed or required by these
+feature or release gates.
 
 ## Visual and accessibility verification during MVP development
 
@@ -173,11 +173,23 @@ the integrated target screens, including small widths, large text, PL/EN, naviga
 focus, accessibility services and required actual-render/contrast checks. Use the
 release gate above for subsequent production releases as well.
 
-Preserve all existing tests and accepted story requirements. This default policy does
-not retrospectively waive a story's promised visual or accessibility evidence. If a
-criterion needs changing, identify the story and exact criterion, explain the proposed
-change and its impact, and obtain explicit owner acceptance before applying it.
-Until then, retain the criterion and report missing evidence as open.
+Preserve existing accessibility behavior, all automated tests and the required checks
+for semantics, contrast, text scaling and readability. Detailed TalkBack integration
+checks are optional during MVP development. They are deferred to the final audit even
+where an existing story lists them as acceptance evidence. An omitted TalkBack check
+does not block feature acceptance or a PR merge. Report it as NOT RUN and note the final
+audit. All other accepted story requirements remain in force and changes to those
+requirements need explicit owner approval.
+
+### Final MVP accessibility audit
+
+Run a separate accessibility audit once MVP functionality is complete and before MVP
+release. On the integrated release candidate, use the actual TalkBack service to verify
+key journeys, navigation and focus order, control announcements and state changes,
+and spoken output, including audible playback. Cover the relevant PL/EN and supported
+text and window configurations. Record the device, TalkBack version, tested scenarios,
+results and unresolved issues against the release gate. Automated semantics checks
+remain part of development verification and do not replace this audit.
 
 ## Android version selection and the API 35 exception
 
