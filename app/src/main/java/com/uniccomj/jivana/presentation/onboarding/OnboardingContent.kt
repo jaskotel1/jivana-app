@@ -152,8 +152,8 @@ private fun CalendarHero() {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val frame = maxWidth
         val height = frame / CalendarRatio
-        val fieldWidth = frame * .29f
-        val fieldHeight = height * .35f
+        val fieldWidth = frame * CalendarPaperNumberWidth
+        val fieldHeight = height * CalendarPaperNumberHeight
         val fontSize = (frame.value * CalendarNumberScale).sp
         val style = MaterialTheme.typography.displaySmall.copy(
             fontWeight = FontWeight.Bold,
@@ -212,9 +212,11 @@ private fun DailyIcon() {
 
 private val RhythmIconWidth = 72.dp
 
-// Center of the visible paper in the approved illustration's 360 × 192 viewBox.
+// Center and inset rectangle of the visible paper in the 360 × 192 illustration.
 private const val CalendarPaperCenterX = 169f / 360f
 private const val CalendarPaperCenterY = 111.3f / 192f
+private const val CalendarPaperNumberWidth = 112f / 360f
+private const val CalendarPaperNumberHeight = 80f / 192f
 private const val CalendarNumberScale = .145f
 private const val CalendarRatio = 15f / 8f
 private const val WideHeroRatio = 15f / 7f
