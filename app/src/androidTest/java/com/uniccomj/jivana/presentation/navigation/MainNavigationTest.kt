@@ -182,6 +182,12 @@ class MainNavigationTest {
         assertEquals(settings, navigation.currentBackStackEntry)
     }
 
+    @Test
+    fun reviewWithoutASettingsSourceFallsBackToHome() {
+        launch(start = AppDestination.OnboardingReview)
+        assertRoute(AppDestination.Home)
+    }
+
     private fun launch(
         reactions: Flow<JiveReaction> = kotlinx.coroutines.flow.emptyFlow(),
         start: AppDestination = AppDestination.Home

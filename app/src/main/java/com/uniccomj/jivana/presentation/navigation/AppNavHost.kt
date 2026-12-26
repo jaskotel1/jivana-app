@@ -318,18 +318,22 @@ private fun HomeDestination(
 }
 
 private fun NavGraphBuilder.onboardingReview(navController: NavHostController) {
-    composable(AppDestination.OnboardingReview.route) {
-        val source = navController.previousBackStackEntry
-        LaunchedEffect(source) {
-            if (source?.destination?.route != AppDestination.Settings.route) {
-                navController.restoreSettingsSource()
-            }
-        }
+    composable(AppDestination.OnboardingReview.route) { reviewEntry ->
+        // The current stack changes before the review's exit transition leaves composition.
+        val source = remember(reviewEntry) { navController.previousBackStackEntry }
         if (source?.destination?.route == AppDestination.Settings.route) {
             FocusedDestination {
                 ReviewOnboardingRoute {
-                    source.savedStateHandle[RestoreIntroductionFocus] = true
-                    navController.popBackStack()
+                    if (navController.currentBackStackEntry == reviewEntry) {
+                        source.savedStateHandle[RestoreIntroductionFocus] = true
+                        navController.popBackStack()
+                    }
+                }
+            }
+        } else {
+            LaunchedEffect(reviewEntry) {
+                if (navController.currentBackStackEntry == reviewEntry) {
+                    navController.restoreSettingsSource()
                 }
             }
         }
