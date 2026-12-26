@@ -8,16 +8,23 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -29,6 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.BottomNavigationBar
 import com.uniccomj.jivana.core.ui.components.MainTab
+import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveReaction
 import com.uniccomj.jivana.presentation.avatar.JiveScreen
@@ -39,6 +47,8 @@ import com.uniccomj.jivana.presentation.home.AddHabitButton
 import com.uniccomj.jivana.presentation.home.HomeHabitPanel
 import com.uniccomj.jivana.presentation.home.HomeScreen
 import com.uniccomj.jivana.presentation.home.HomeViewModel
+import com.uniccomj.jivana.presentation.onboarding.OnboardingHandoff
+import com.uniccomj.jivana.presentation.onboarding.ReviewOnboardingRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -51,7 +61,9 @@ internal fun AppNavHost(
     jiveReactions: Flow<JiveReaction> = emptyFlow(),
     createHabitFactory: ViewModelProvider.Factory? = null,
     homeViewModel: HomeViewModel? = null,
-    developmentFactory: ViewModelProvider.Factory? = null
+    developmentFactory: ViewModelProvider.Factory? = null,
+    onboardingHandoff: OnboardingHandoff? = null,
+    onOnboardingHandoff: () -> Unit = {}
 ) {
     DisposableEffect(navController, homeViewModel) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
@@ -75,11 +87,31 @@ internal fun AppNavHost(
                 CreateHabitRoute(createHabitViewModel, navController::returnToSource)
             }
         }
-        composable(AppDestination.Settings.route) {
-            SettingsDestination(navController::returnToSource)
+        composable(AppDestination.Settings.route) { settingsEntry ->
+            SettingsDestination(
+                entry = settingsEntry,
+                onBack = navController::returnToSource,
+                onReadIntroduction = {
+                    navController.navigate(AppDestination.OnboardingReview.route) {
+                        launchSingleTop = true
+                    }
+                }
+            )
         }
+        onboardingReview(navController)
         developmentDestinations(navController)
         variantDevelopmentDestinations(navController, developmentFactory)
+    }
+    LaunchedEffect(onboardingHandoff) {
+        if (onboardingHandoff == null) return@LaunchedEffect
+        val home = navController.currentBackStackEntry
+        if (home?.destination?.route == AppDestination.Home.route) {
+            when (onboardingHandoff) {
+                OnboardingHandoff.OPEN_CATALOG -> navController.openHabitCatalog()
+                OnboardingHandoff.NO_FREE_SLOT -> home.savedStateHandle[ShowNoHabitSlot] = true
+            }
+        }
+        onOnboardingHandoff()
     }
 }
 
@@ -94,7 +126,7 @@ private fun NavGraphBuilder.mainSections(
         navigation(tab.destination.route, tab.graphRoute) {
             composable(tab.destination.route) { entry ->
                 // The entry owns its layout during transitions; Settings never resizes its source.
-                MainSectionScaffold(entry.destination.mainTab()!!, navController) {
+                MainSectionScaffold(entry.destination.mainTab()!!, navController, entry) {
                     when (tab) {
                         MainTab.Home -> HomeDestination(
                             condition,
@@ -155,12 +187,23 @@ private fun JiveDestination(
 private fun MainSectionScaffold(
     tab: MainTab,
     navController: NavHostController,
+    entry: NavBackStackEntry,
     content: @Composable () -> Unit
 ) {
     val openSettings = {
         navController.navigate(AppDestination.Settings.route) { launchSingleTop = true }
     }
+    val messages = remember { SnackbarHostState() }
+    val showNoSlot by entry.savedStateHandle.getStateFlow(ShowNoHabitSlot, false).collectAsState()
+    val noSlot = stringResource(R.string.onboarding_slots_full)
+    LaunchedEffect(showNoSlot) {
+        if (showNoSlot) {
+            messages.showSnackbar(noSlot)
+            entry.savedStateHandle[ShowNoHabitSlot] = false
+        }
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(messages) },
         topBar = {
             if (tab != MainTab.Home) {
                 NavigationTopBar(
@@ -194,11 +237,32 @@ internal fun FocusedDestination(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SettingsDestination(onBack: () -> Unit) {
+private fun SettingsDestination(
+    entry: NavBackStackEntry,
+    onBack: () -> Unit,
+    onReadIntroduction: () -> Unit
+) {
+    val focus = remember { FocusRequester() }
+    val restoreFocus by entry.savedStateHandle.getStateFlow(RestoreIntroductionFocus, false)
+        .collectAsState()
     Scaffold(topBar = {
         NavigationTopBar(stringResource(R.string.settings_title), true, {}, onBack)
     }) { padding ->
-        Box(Modifier.padding(padding)) { SectionEntryScreen(R.string.navigation_settings_intro) }
+        Box(Modifier.padding(padding)) {
+            SectionEntryScreen(R.string.navigation_settings_intro) {
+                SecondaryButton(
+                    stringResource(R.string.onboarding_read_again),
+                    onReadIntroduction,
+                    Modifier.focusRequester(focus)
+                )
+            }
+        }
+    }
+    LaunchedEffect(restoreFocus) {
+        if (restoreFocus) {
+            focus.requestFocus()
+            entry.savedStateHandle[RestoreIntroductionFocus] = false
+        }
     }
 }
 
@@ -210,9 +274,7 @@ private fun HomeDestination(
     homeViewModel: HomeViewModel?,
     developmentFactory: ViewModelProvider.Factory?
 ) {
-    val openCreateHabit = {
-        navController.navigate(AppDestination.CreateHabit.route) { launchSingleTop = true }
-    }
+    val openCreateHabit = navController::openHabitCatalog
     val state = homeViewModel?.state?.collectAsState()?.value
     val entry by navController.currentBackStackEntryAsState()
     val active = entry?.destination?.route == AppDestination.Home.route
@@ -254,3 +316,41 @@ private fun HomeDestination(
         }
     }
 }
+
+private fun NavGraphBuilder.onboardingReview(navController: NavHostController) {
+    composable(AppDestination.OnboardingReview.route) {
+        val source = navController.previousBackStackEntry
+        LaunchedEffect(source) {
+            if (source?.destination?.route != AppDestination.Settings.route) {
+                navController.restoreSettingsSource()
+            }
+        }
+        if (source?.destination?.route == AppDestination.Settings.route) {
+            FocusedDestination {
+                ReviewOnboardingRoute {
+                    source.savedStateHandle[RestoreIntroductionFocus] = true
+                    navController.popBackStack()
+                }
+            }
+        }
+    }
+}
+
+private fun NavHostController.openHabitCatalog() {
+    navigate(AppDestination.CreateHabit.route) { launchSingleTop = true }
+}
+
+private fun NavHostController.restoreSettingsSource() {
+    if (previousBackStackEntry?.destination?.mainTab() != null) {
+        popBackStack()
+        navigate(AppDestination.Settings.route) { launchSingleTop = true }
+    } else {
+        navigate(AppDestination.Home.sectionRoute) {
+            popUpTo(graph.id) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
+}
+
+private const val RestoreIntroductionFocus = "restoreIntroductionFocus"
+private const val ShowNoHabitSlot = "showNoHabitSlot"

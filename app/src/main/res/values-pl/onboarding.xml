@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step_number">%1$d z %2$d</string>
+    <string name="onboarding_step_description">Krok %1$d z %2$d</string>
+    <string name="onboarding_skip">Pomiń wprowadzenie</string>
+    <string name="onboarding_next">Dalej</string>
+    <string name="onboarding_choose_habit">Wybierz pierwszy nawyk</string>
+    <string name="onboarding_finish">Zakończ wprowadzenie</string>
+    <string name="onboarding_read_again">Przeczytaj wprowadzenie</string>
+    <string name="onboarding_loading">Wczytujemy wprowadzenie…</string>
+    <string name="onboarding_read_error">Nie udało się wczytać wprowadzenia.</string>
+    <string name="onboarding_write_error">Nie udało się zapisać postępu wprowadzenia.</string>
+    <string name="onboarding_checking_slots">Sprawdzamy dostępne miejsca na nawyki…</string>
+    <string name="onboarding_slots_error">Nie udało się sprawdzić dostępnych miejsc na nawyki.</string>
+    <string name="onboarding_slots_full">Wszystkie dostępne miejsca na nawyki są zajęte.</string>
+    <string name="onboarding_go_home">Przejdź do Głównej</string>
+    <string name="onboarding_welcome_title">Cześć, jestem Jive!</string>
+    <string name="onboarding_welcome_body">Towarzyszę Ci w budowaniu dobrych nawyków. Moja kondycja odzwierciedla Twój rytm z wielu dni.</string>
+    <string name="onboarding_small_steps">Małe kroki, bez presji.</string>
+    <string name="onboarding_rhythm_title">Twój rytm, %1$d aktywnych dni</string>
+    <string name="onboarding_calendar_number">%1$d</string>
+    <string name="onboarding_daily_title">Codziennie</string>
+    <string name="onboarding_daily_body">Cel to jedno wykonanie dziennie.</string>
+    <string name="onboarding_weekly_title">Cel tygodniowy</string>
+    <string name="onboarding_weekly_body">Np. 3 wykonania w tygodniu, w wybrane dni.</string>
+    <string name="onboarding_rhythm_info">Aktywny dzień przybliża Cię do końca cyklu, także bez wykonania. Dni pauzy nie liczą się do cyklu.</string>
+    <string name="onboarding_support_title">Każdy ma trudniejsze dni.</string>
+    <string name="onboarding_pause_title">Pauza</string>
+    <string name="onboarding_pause_body">Zatrzymuje dni cyklu od dnia rozpoczęcia. Licznik rusza w dniu wznowienia.</string>
+    <plurals name="onboarding_pause_limit">
+        <item quantity="one">%d rozpoczęcie na cykl</item>
+        <item quantity="few">%d rozpoczęcia na cykl</item>
+        <item quantity="many">%d rozpoczęć na cykl</item>
+        <item quantity="other">%d rozpoczęcia na cykl</item>
+    </plurals>
+    <string name="onboarding_pause_zero">Pauza jest niedostępna w tym cyklu.</string>
+    <string name="onboarding_skip_title">Pomiń</string>
+    <string name="onboarding_skip_body">Pominięcie zwalnia z części celu. Dzień nadal liczy się do cyklu, a pominięcie nie jest wykonaniem.</string>
+    <plurals name="onboarding_skip_limit">
+        <item quantity="one">%d jednostka na cykl</item>
+        <item quantity="few">%d jednostki na cykl</item>
+        <item quantity="many">%d jednostek na cykl</item>
+        <item quantity="other">%d jednostki na cykl</item>
+    </plurals>
+    <string name="onboarding_skip_zero">Pominięcie jest niedostępne w tym cyklu.</string>
+    <string name="onboarding_support_info">Po kilku niepowodzeniach z rzędu punkty danego cyklu mogą się wyzerować, a Jive może się schować. Twoja historia pozostaje. Jive może wrócić po pełnym sukcesie w rozliczonym okresie.</string>
+    <string name="onboarding_first_habit_title">Zacznij od jednego nawyku.</string>
+    <string name="onboarding_slots_title">%1$d miejsce na start</string>
+    <string name="onboarding_slots_body">Co %1$d aktywnych dni profilu odblokujesz na stałe kolejne miejsce, aż do %2$d miejsc łącznie.</string>
+    <string name="onboarding_slots_info">Każdy dzień liczy się raz po zakończeniu, jeśli przynajmniej jeden cykl jest tego dnia aktywny. Gdy wszystkie nawyki są w pauzie, licznik nie rośnie.</string>
+    <string name="onboarding_choose_note">Wybierz nawyk, od którego chcesz zacząć.</string>
+    <string name="onboarding_revisit_note">Zawsze możesz wrócić do tych wskazówek.</string>
+</resources>

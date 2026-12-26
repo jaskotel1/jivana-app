@@ -148,6 +148,40 @@ class MainNavigationTest {
         assertRoute(AppDestination.Home)
     }
 
+    @Test
+    fun readingAgainReturnsToTheSameSettingsEntryAndStartsOverEachTime() {
+        launch()
+        select(R.string.ds_progress)
+        clickText(R.string.ds_menu)
+        clickText(R.string.settings_title)
+        val settings = navigation.currentBackStackEntry
+        clickText(R.string.onboarding_read_again)
+        clickText(R.string.onboarding_next)
+        compose.onNodeWithText(text(R.string.onboarding_daily_title)).assertExists()
+        compose.runOnUiThread {
+            back.dispatchOnBackStarted(BackEventCompat(0f, 200f, 0f, BackEventCompat.EDGE_LEFT))
+            back.dispatchOnBackProgressed(
+                BackEventCompat(100f, 200f, 0.6f, BackEventCompat.EDGE_LEFT)
+            )
+            back.dispatchOnBackCancelled()
+        }
+        settle()
+        compose.onNodeWithText(text(R.string.onboarding_daily_title)).assertExists()
+        back()
+        compose.onNodeWithText(text(R.string.onboarding_welcome_title)).assertExists()
+        back()
+        assertEquals(settings, navigation.currentBackStackEntry)
+        clickText(R.string.onboarding_read_again)
+        repeat(3) { clickText(R.string.onboarding_next) }
+        compose.onNodeWithText(text(R.string.onboarding_revisit_note)).assertExists()
+        clickText(R.string.onboarding_finish)
+        assertEquals(settings, navigation.currentBackStackEntry)
+        clickText(R.string.onboarding_read_again)
+        compose.onNodeWithText(text(R.string.onboarding_welcome_title)).assertExists()
+        clickText(R.string.onboarding_skip)
+        assertEquals(settings, navigation.currentBackStackEntry)
+    }
+
     private fun launch(
         reactions: Flow<JiveReaction> = kotlinx.coroutines.flow.emptyFlow(),
         start: AppDestination = AppDestination.Home

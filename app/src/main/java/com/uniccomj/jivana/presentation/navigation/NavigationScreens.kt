@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -81,11 +82,15 @@ internal fun NavigationMenuAction(onSettings: () -> Unit) {
 
 /** Honest entry content until the owning feature supplies its approved implementation. */
 @Composable
-internal fun SectionEntryScreen(@StringRes message: Int) {
+internal fun SectionEntryScreen(
+    @StringRes message: Int,
+    action: @Composable ColumnScope.() -> Unit = {}
+) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(JivanaSpacing.Large),
         verticalArrangement = Arrangement.spacedBy(JivanaSpacing.Medium)
     ) {
         CozyCard { Text(stringResource(message)) }
+        action()
     }
 }

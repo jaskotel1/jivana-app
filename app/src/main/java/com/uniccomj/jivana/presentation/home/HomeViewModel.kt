@@ -6,6 +6,8 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.data.repository.SelectedHabitKey
+import com.uniccomj.jivana.data.repository.homeSelectionPreferences
 import com.uniccomj.jivana.di.AppEnvironment
 import com.uniccomj.jivana.domain.model.HabitSlotGrantId
 import com.uniccomj.jivana.domain.model.HomeHabitSnapshot
@@ -66,12 +68,9 @@ internal class HomeViewModel @Inject constructor(
     @ApplicationContext context: Context,
     private val environment: AppEnvironment
 ) : ViewModel() {
-    private val selection = context.getSharedPreferences(
-        if (environment.isLab) "home_selection_lab" else "home_selection",
-        Context.MODE_PRIVATE
-    )
+    private val selection = homeSelectionPreferences(context, environment.isLab)
     private val mutableState = MutableStateFlow(
-        HomeUiState(selectedHabitId = selection.getString(SelectedHabit, null))
+        HomeUiState(selectedHabitId = selection.getString(SelectedHabitKey, null))
     )
     val state = mutableState.asStateFlow()
     private val mutableReactions = MutableSharedFlow<JiveReaction>(extraBufferCapacity = 1)
@@ -245,10 +244,6 @@ internal class HomeViewModel @Inject constructor(
     }
 
     private fun saveSelection(habitId: String?) {
-        selection.edit().putString(SelectedHabit, habitId).apply()
-    }
-
-    private companion object {
-        const val SelectedHabit = "habit_id"
+        selection.edit().putString(SelectedHabitKey, habitId).apply()
     }
 }

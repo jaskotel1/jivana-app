@@ -5,5 +5,6 @@ sealed class AppDestination(val route: String) {
     data object Progress : AppDestination("progress")
     data object CreateHabit : AppDestination("habits/create")
     data object Jive : AppDestination("jive")
+    data object OnboardingReview : AppDestination("onboarding/review")
     data object Settings : AppDestination("settings")
 }

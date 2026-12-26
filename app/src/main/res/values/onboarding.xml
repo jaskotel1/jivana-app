@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_step_number">%1$d of %2$d</string>
+    <string name="onboarding_step_description">Step %1$d of %2$d</string>
+    <string name="onboarding_skip">Skip introduction</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_choose_habit">Choose your first habit</string>
+    <string name="onboarding_finish">Finish introduction</string>
+    <string name="onboarding_read_again">Read the introduction</string>
+    <string name="onboarding_loading">Loading the introduction…</string>
+    <string name="onboarding_read_error">Couldn’t load the introduction.</string>
+    <string name="onboarding_write_error">Couldn’t save your introduction progress.</string>
+    <string name="onboarding_checking_slots">Checking your available habit slots…</string>
+    <string name="onboarding_slots_error">Couldn’t check your available habit slots.</string>
+    <string name="onboarding_slots_full">All available habit slots are in use.</string>
+    <string name="onboarding_go_home">Go to Home</string>
+    <string name="onboarding_welcome_title">Hi, I’m Jive!</string>
+    <string name="onboarding_welcome_body">I’m here as you build healthy habits. How I’m doing reflects your routine over time.</string>
+    <string name="onboarding_small_steps">Small steps, no pressure.</string>
+    <string name="onboarding_rhythm_title">Your rhythm, %1$d active days</string>
+    <string name="onboarding_calendar_number">%1$d</string>
+    <string name="onboarding_daily_title">Daily</string>
+    <string name="onboarding_daily_body">Aim to do your habit once a day.</string>
+    <string name="onboarding_weekly_title">Weekly goal</string>
+    <string name="onboarding_weekly_body">For example, 3 completions a week, on days you choose.</string>
+    <string name="onboarding_rhythm_info">An active day moves your cycle forward, even without a completion. Paused days don’t count toward the cycle.</string>
+    <string name="onboarding_support_title">Everyone has harder days</string>
+    <string name="onboarding_pause_title">Pause</string>
+    <string name="onboarding_pause_body">Stops the cycle day count from the day you start your pause. Counting resumes on the day you return.</string>
+    <plurals name="onboarding_pause_limit">
+        <item quantity="one">%d pause start per cycle</item>
+        <item quantity="other">%d pause starts per cycle</item>
+    </plurals>
+    <string name="onboarding_pause_zero">Pausing is unavailable in this cycle.</string>
+    <string name="onboarding_skip_title">Skip</string>
+    <string name="onboarding_skip_body">A skip excuses part of your goal. The day still counts toward your cycle, and the skip adds no completion.</string>
+    <plurals name="onboarding_skip_limit">
+        <item quantity="one">%d skip unit per cycle</item>
+        <item quantity="other">%d skip units per cycle</item>
+    </plurals>
+    <string name="onboarding_skip_zero">Skipping is unavailable in this cycle.</string>
+    <string name="onboarding_support_info">After several setbacks in a row, points for that cycle may reset and Jive may hide. Your history stays. Jive can return once a period closes with its full goal met.</string>
+    <string name="onboarding_first_habit_title">Start with one habit</string>
+    <string name="onboarding_slots_title">%1$d slot to start</string>
+    <string name="onboarding_slots_body">Every %1$d active profile days, you permanently unlock another slot, up to %2$d in total.</string>
+    <string name="onboarding_slots_info">After a day ends, it counts once if at least one cycle was active that day. If all habits are paused, the total stays the same.</string>
+    <string name="onboarding_choose_note">Choose a habit you’d like to start with.</string>
+    <string name="onboarding_revisit_note">You can revisit these tips anytime.</string>
+</resources>

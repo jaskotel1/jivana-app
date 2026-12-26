@@ -19,11 +19,16 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.text.AnnotatedString
 import com.uniccomj.jivana.MainActivity
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.enterHome
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class NavigationRecreationTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun passFirstLaunchGate() = compose.enterHome()
 
     @Test
     fun settingsAndSourceTabSurviveActivityRecreation() {
