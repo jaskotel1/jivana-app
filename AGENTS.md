@@ -377,7 +377,13 @@ this policy never weakens them.
 * Temporary screens/placeholders need basic functional and accessibility-semantics checks.
   Target screens, significant layout changes or a concrete accessibility risk require
   PL/EN checks at 320 dp / 200% text. Do not repeat the full visual matrix for small fixes.
-  Existing story criteria remain binding; propose any criterion change for owner approval.
+  Keep the existing accessibility behavior and required checks for semantics, contrast,
+  text scaling and readability.
+* During MVP development, detailed TalkBack integration checks are optional for feature
+  acceptance and are not a PR merge gate. This applies to existing story criteria for those
+  checks. Run them in the [final MVP accessibility audit](docs/development/testing-strategy.md#final-mvp-accessibility-audit)
+  after MVP functionality is complete and before release. All other acceptance criteria
+  and existing automated tests remain in force.
 * Before MVP release and subsequent production releases, run full DEV and PROD regression,
   build both release variants and complete the compatibility matrix, including required
   accessibility and actual-render checks.
