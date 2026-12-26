@@ -1,0 +1,247 @@
+{
+  "stage": 2,
+  "revision": "v1",
+  "status": "approved",
+  "base": "8216b71",
+  "approved_mockup_revision": "8dee1e6",
+  "production_new_assets": [],
+  "room_sources": {
+    "base_frame_px": [
+      1087,
+      1446
+    ],
+    "viewport_fraction": 0.81,
+    "implementation": "JiveRoomScene.kt / DefaultRoomSlots",
+    "sha256": {
+      "jive_room_base.webp": "dfdf6d1da2c4b8773e347309b759a91dd84b0197c31ee006e541c68863d35eea",
+      "jive_room_lamp.webp": "1ab6830cd71ab264f902ce54bbfd11ff9e14ab165bfe6adcb029d21ac91c345b",
+      "jive_room_bookshelf.webp": "237a027035e981a0d25f85337100b16b4a37e55beceea946d0d0182fa67a1b4d",
+      "jive_room_sofa.webp": "fe33291456edfd968826752b59130190ea4aec48e863ed84ecaf2bbb9ae96b4c",
+      "jive_room_pouf.webp": "3596fdb60179ab72b1d4e0bd80517fc966ca4159a7307c33a37bb87be8ea1d06",
+      "jive_room_rug.webp": "e0735220929071e064d3a172a1553b1d1744ab74b69e08555a2c217c23eed318",
+      "jive_room_floor_plant.webp": "fc552d7a881ac3e49c0b57f914e4ed020fb6143cdcddafe0e2b141614915dd12",
+      "jive_room_shelf_plant.webp": "26a687c12956fe7fe6794e327f14149045fb01503a896e801687a37319b278f6",
+      "jive_room_shelf_plant_small.webp": "2319143779a0c04e3dc4ef4356917132aad1be11bcc9993670b4c8eb38011017",
+      "jive_room_hanging_plant.webp": "8575c3cb76332184503af4b0cb62ef539d083befed9d453a384a9ba9bad1a357",
+      "jive_room_left_floor_plant.webp": "fc552d7a881ac3e49c0b57f914e4ed020fb6143cdcddafe0e2b141614915dd12"
+    },
+    "provenance": "Zaakceptowane zasoby Home Stage 1. Źródła pokoju dostarczył właściciel, zgodnie z manifestem JIV-117."
+  },
+  "screens": [
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/01-daily-en.png",
+      "variant": "visible",
+      "sha256_reference": "e6ee03c0bde836e7a33658bd397f86f945cc938236c8b6ce144ab93dfbc5a176",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/01-daily-pl.png",
+      "variant": "visible",
+      "sha256_reference": "0add25029f366d05de8f6501930a5eb4974f86056473bcc8fb35de17143c84d8",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/02-weekly-en.png",
+      "variant": "visible",
+      "sha256_reference": "567b1d73fdca4a755e6e2325bdb47e9feb5203e00aba2ea508f797a671d2b349",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/02-weekly-pl.png",
+      "variant": "visible",
+      "sha256_reference": "d7cdf5aaaa3bd045974335ac0bc65e4625be11c1a79a0997d0664443faeb0167",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/03-difficult-en.png",
+      "variant": "visible",
+      "sha256_reference": "1b397220b789964b3d46d4590e7d6ddb4f3d45ceb2b18c94a280ecab132d075a",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/03-difficult-pl.png",
+      "variant": "visible",
+      "sha256_reference": "8f53790c115b79b1df97f1269030ff0d42bc96553d84ae1814b217690dd6580e",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/04-hidden-en.png",
+      "variant": "hidden",
+      "sha256_reference": "c0ccc10c6340e5d537e00f8e7366f3b0b528100f196b637a1ce90e4e6f0de07f",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/04-hidden-pl.png",
+      "variant": "hidden",
+      "sha256_reference": "ebe318c13fda33d7d92e07f82a9df28b7e1f35faeceb2cc2a153b4f590da0656",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/05-unlock-en.png",
+      "variant": "visible",
+      "sha256_reference": "85bb6c0dcb656ab903736e037cda417eeb6616658660b93fb71936806b65ba74",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/05-unlock-pl.png",
+      "variant": "visible",
+      "sha256_reference": "829482cdea42dd57e20e2327ed6590cb61c51639ccd6bfca9df59e63ffb29678",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/06-cap-en.png",
+      "variant": "visible",
+      "sha256_reference": "0ebf60294df4ec7eb44c611c1a66918f86ef3a972f310b9ba13d3616b3b2d2c8",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/06-cap-pl.png",
+      "variant": "visible",
+      "sha256_reference": "7f88e0b5c896abc476fdf6f85c3a555d5c0307f8fdefa8d87473a1e2ca1f63d9",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/07-next-en.png",
+      "variant": "no_scene",
+      "sha256_reference": "290bd064e89a6cf7d7823768eaeaa1309bd3d95f51479e63ee763e00bcaae443"
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/07-next-pl.png",
+      "variant": "no_scene",
+      "sha256_reference": "4261a45480df2dda7282c65f8d44843be11167383b9a26aae6df567889033eb7"
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/08-next-saved-en.png",
+      "variant": "no_scene",
+      "sha256_reference": "8cbc51212b261a0f41a18006e67a4b0390e0bd1e1eab4452ca410d86714db96d"
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/08-next-saved-pl.png",
+      "variant": "no_scene",
+      "sha256_reference": "5a1c87b3b5ad0d5549e78b666ad31da0919a219fbcb8f14b5ba4c336ab25bf7a"
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/09-archive-en.png",
+      "variant": "no_scene",
+      "sha256_reference": "8b8093c8f5dcec2e9217291e721298f928099a7d83b4c59bf0532d1ae9045999"
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/09-archive-pl.png",
+      "variant": "no_scene",
+      "sha256_reference": "0d7f1b5608f5691b4dd89433aecc898d966c180ecf60af41f0dee32eaf840406"
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/10-history-en.png",
+      "variant": "history",
+      "sha256_reference": "56f107639fe0c869b99ba14108bf22533a6c026b97b1d21b74c9f6c0c63d8ddc",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/10-history-pl.png",
+      "variant": "history",
+      "sha256_reference": "f5111a2b21b6843ff3e75d63408a9de3df7371b34222b282c68ba59045da236a",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 332
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/11-home-two-habits-en.png",
+      "variant": "home",
+      "sha256_reference": "f3e65ba55cf344912561e5a28d8a4e59228c7c26405aa3bb67162cd5e211ab51",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 176
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/11-home-two-habits-pl.png",
+      "variant": "home",
+      "sha256_reference": "ca900479f64777de42c1fd74872637b771e666a2df333bd709d29b5f2f9a1262",
+      "viewport_px": [
+        780,
+        840
+      ],
+      "top_px": 176
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/12-compact-320dp-200-en.png",
+      "variant": "compact",
+      "sha256_reference": "c24f4244e8822c1865ed99b82c0fc35c75b1fb2d1d7b3d2481b62461fabd0437",
+      "viewport_px": [
+        640,
+        690
+      ],
+      "top_px": 840
+    },
+    {
+      "reference": "docs/product/design-references/cycle-completion-mockups/12-compact-320dp-200-pl.png",
+      "variant": "compact",
+      "sha256_reference": "356bbbe480d782e4236c2de858e97d7f493a85972b5bb0bb026fd4c0ea80fd5c",
+      "viewport_px": [
+        640,
+        690
+      ],
+      "top_px": 932
+    }
+  ],
+  "owner_decision": {
+    "date": "2026-12-26",
+    "linear": "https://linear.app/jivana/issue/JIV-118/create-approved-onboarding-and-cycle-completion-illustrations#comment-a42a5139",
+    "decision": "Zaakceptowano wszystkie warianty i ponowne wykorzystanie istniejących zasobów."
+  }
+}

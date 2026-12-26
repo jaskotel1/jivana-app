@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+<defs>
+<linearGradient id="seed-left" x1="7.0000" y1="13.0000" x2="22.0000" y2="32.0000" gradientUnits="userSpaceOnUse"><stop offset="0.0000" stop-color="#EBF278" stop-opacity="1.0000"/><stop offset="0.5000" stop-color="#B4D649" stop-opacity="1.0000"/><stop offset="1.0000" stop-color="#84B239" stop-opacity="1.0000"/></linearGradient>
+<linearGradient id="seed-right" x1="34.0000" y1="6.0000" x2="36.0000" y2="32.0000" gradientUnits="userSpaceOnUse"><stop offset="0.0000" stop-color="#E3EE75" stop-opacity="1.0000"/><stop offset="0.5000" stop-color="#9FC949" stop-opacity="1.0000"/><stop offset="1.0000" stop-color="#6B9E38" stop-opacity="1.0000"/></linearGradient>
+<linearGradient id="seed-soil" x1="17.0000" y1="31.0000" x2="24.0000" y2="43.0000" gradientUnits="userSpaceOnUse"><stop offset="0.0000" stop-color="#FFD2A4" stop-opacity="1.0000"/><stop offset="0.5000" stop-color="#E69569" stop-opacity="1.0000"/><stop offset="1.0000" stop-color="#BC6F51" stop-opacity="1.0000"/></linearGradient>
+<linearGradient id="seed-vein" x1="24.0000" y1="30.0000" x2="29.0000" y2="12.0000" gradientUnits="userSpaceOnUse"><stop offset="0.0000" stop-color="#609033" stop-opacity="1.0000"/><stop offset="0.5000" stop-color="#87AC35" stop-opacity="1.0000"/><stop offset="1.0000" stop-color="#C2DA66" stop-opacity="1.0000"/></linearGradient>
+</defs>
+<path d="M5 38C11 32 19 31 24 31S37 33 41 38Q43 42 24 42Q3 42 5 38Z" fill="url(#seed-soil)" stroke="#BA7954" stroke-width="0.66" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 33C16 30 9 27 6 19C2 10 16 11 22 17C26 22 26 28 24 33Z" fill="url(#seed-left)" stroke="#83A239" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 32C24 19 31 9 39 7C45 5 42 16 39 21C36 27 29 28 24 32Z" fill="url(#seed-right)" stroke="#789F38" stroke-width="0.72" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7.5 16.8C12 14.3 17.4 15.8 20.5 20.4M28.7 16Q33 10.1 39.4 9.2" fill="none" stroke="#E5EE8D" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 35C25 26 32 18 39 12M24 32C21 25 15 21 10 17" fill="none" stroke="url(#seed-vein)" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M9 38.1Q14 34.8 19 34.8" fill="none" stroke="#F9BF91" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
