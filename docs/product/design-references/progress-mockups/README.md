@@ -2,11 +2,11 @@
 
 [Specyfikacja](../../PROGRESS_SPEC.md) · [Makiety uzupełniające w PL/EN](review.html)
 
-Otwórz `review.html` lokalnie w przeglądarce, aby przełączyć język oraz standardowy lub kompaktowy układ. Makiety pokazują przykładowe stany interfejsu do odbioru. Oryginały poniżej są zatwierdzonym wzorcem Playful Cozy, a nowe ekrany pokazują korekty treści, układu kalendarza i dostępności. Ikony w uzupełnieniach są znakami poglądowymi. Produkcyjny styl ilustracji wyznaczają oryginały.
+Otwórz `review.html` lokalnie w przeglądarce, aby przełączyć język oraz standardowy lub kompaktowy układ. Makiety pokazują zatwierdzone przykłady układu i zachowania. Oryginały poniżej są zatwierdzonym wzorcem Playful Cozy, a nowe ekrany pokazują korekty treści, układu kalendarza i dostępności. Ikony w uzupełnieniach są znakami poglądowymi. Cztery oryginalne plansze określają produkcyjny wygląd Playful Cozy, w tym ikon i komponentów. HTML i podglądy PNG służą do dokumentowania układu i zachowania.
 
 ## Zatwierdzone plansze i uzupełnienia
 
-| Plansza | Widoki | Zmiany do odbioru |
+| Plansza | Widoki | Zatwierdzone uzupełnienia |
 | --- | --- | --- |
 | [01 · DAILY i WEEKLY_TARGET](approved/01-daily-and-weekly.png) | [Postęp DAILY](review.html#daily), [Postęp WEEKLY_TARGET](review.html#weekly) | 1 września 2026 przypada we wtorek. Każdy dzień zachowuje numer. Status, dzisiejsza data i zaznaczenie są odrębne. Pasek 24/60 odpowiada 40%. Dodano wejścia do statystyk i archiwum obu harmonogramów, sekcję dat tygodniowych i rok w szczególe. |
 | [02 · Punkty i archiwum](approved/02-points-and-archive.png) | [Historia punktów](review.html#points), [Archiwum i cykle](review.html#archive) | Gwiazda zamiast ikon monet. Przykład zawiera korektę +0 po resecie, osobną datę zdarzenia i okres. Saldo wynika z chronologicznych delt. Archiwalna historia zostaje dostępna w trybie do odczytu. |
@@ -50,7 +50,7 @@ Start 1 września 2026, cel 3. Pauza obejmuje 25 września–4 października wł
 | 28 wrz–4 paź | 0 | 0 | 0 | 0 | Neutralny tydzień pauzy |
 | 5–11 paź | 7 | 3 | 2 | 0 | W toku, wykonania 5 i 6 paź |
 
-Historia archiwalna i globalna pojemność to odrębne przykłady, bez założenia wspólnego przebiegu tych samych nawyków. W domyślnym profilu dwa miejsca są przyznane przy 92 zamkniętych datach, z progiem 120 i 28 pozostałymi dniami. Przykład po maksimum pokazuje 247 dat i pięć przyznanych miejsc.
+W archiwum każdy cykl występuje raz w danym widoku. Historia archiwalna i globalna pojemność to odrębne przykłady, bez założenia wspólnego przebiegu tych samych nawyków. W domyślnym profilu dwa miejsca są przyznane przy 92 zamkniętych datach, z progiem 120 i 28 pozostałymi dniami. Przykład po maksimum pokazuje 247 dat i pięć przyznanych miejsc.
 
 ## Weryfikacja dokumentacyjna
 

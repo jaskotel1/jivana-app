@@ -2,7 +2,7 @@
 <html lang="pl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JIV-106 · Makiety do odbioru</title>
+<title>JIV-106 · Zatwierdzony układ i zachowanie</title>
 <style>
   :root {
     --surface: #fff8ef; --card: #fffdf9; --ink: #30243a; --muted: #61506d;
@@ -117,7 +117,7 @@
 </style>
 <main>
   <div class="review">
-    <div><h1>JIV-106</h1><p id="subtitle">Uzupełnienia do odbioru · Playful Cozy</p></div>
+    <div><h1>JIV-106</h1><p id="subtitle">Zatwierdzony układ i zachowanie · Playful Cozy</p></div>
     <div class="toolbar">
       <label id="language-label" for="language">Język</label>
       <select id="language"><option value="pl">Polski</option><option value="en">English</option></select>
@@ -338,7 +338,7 @@
         stateBadge('done') + '<strong>' + copy('Zapis wykonania','Completion recorded') + '</strong>',
         stateBadge('full') + '<span>' + copy('18 wrz · Przyznano +10 punktów','18 Sep · Awarded +10 points') + '</span>') +
         (readOnly ? msg(copy('Zakończony cykl · tylko do odczytu','Completed cycle · Read-only')) :
-          small(copy('Korekta może zmienić wynik okresu.','A correction may change the period outcome.')))) +
+          small(copy('Korekta może zmienić wynik okresu i saldo punktów według reguł cyklu. Zapisany reset pozostaje.','A correction may change the period outcome and points balance under the cycle rules. The recorded reset is kept.')))) +
       (readOnly ? '' : cta(copy('✎ Korekta','✎ Correction'))), { subtitle: context(walk) });
   }
 
@@ -398,7 +398,7 @@
     document.body.classList.toggle('compact', layout.value === 'compact');
     document.querySelector('#language-label').textContent = copy('Język','Language');
     document.querySelector('#layout-label').textContent = copy('Układ','Layout');
-    document.querySelector('#subtitle').textContent = copy('Uzupełnienia do odbioru · Playful Cozy','Design supplements for review · Playful Cozy');
+    document.querySelector('#subtitle').textContent = copy('Zatwierdzony układ i zachowanie · Playful Cozy','Approved layout and behavior · Playful Cozy');
     document.querySelector('#index').setAttribute('aria-label',copy('Makiety','Mockups'));
     document.querySelector('#index').innerHTML = screens.map(([id,label]) => '<a href="#' + id + '">' + label() + '</a>').join('');
     document.querySelector('#boards').innerHTML = screens.map(([id,label,view]) =>
