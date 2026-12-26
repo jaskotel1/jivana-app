@@ -13,13 +13,18 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.test.platform.app.InstrumentationRegistry
 import com.uniccomj.jivana.MainActivity
 import com.uniccomj.jivana.core.ui.theme.JivanaSurfaceContainerLowest
+import com.uniccomj.jivana.enterHome
 import java.io.File
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class SystemBarsTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun passFirstLaunchGate() = compose.enterHome()
 
     @Test
     fun realActivityMeetsApprovedSystemBarContract() {

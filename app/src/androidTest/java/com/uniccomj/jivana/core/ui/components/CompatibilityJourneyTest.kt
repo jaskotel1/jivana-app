@@ -18,13 +18,18 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso
 import androidx.test.platform.app.InstrumentationRegistry
 import com.uniccomj.jivana.MainActivity
+import com.uniccomj.jivana.enterHome
 import java.io.File
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 /** Real Activity/Room/Hilt journey, with no persisted test habit or changes to existing data. */
 class CompatibilityJourneyTest {
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun passFirstLaunchGate() = compose.enterHome()
 
     @Test
     fun homeCatalogFormValidationAndKeyboardRemainReachable() {

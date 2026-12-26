@@ -1,5 +1,6 @@
 package com.uniccomj.jivana.data.local.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.uniccomj.jivana.data.local.dao.CyclePointsDao
@@ -10,6 +11,7 @@ import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
 import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
 import com.uniccomj.jivana.data.local.dao.JiveReturnDao
+import com.uniccomj.jivana.data.local.dao.OnboardingDao
 import com.uniccomj.jivana.data.local.entity.CycleCompletionEntity
 import com.uniccomj.jivana.data.local.entity.CycleContinuationRequestEntity
 import com.uniccomj.jivana.data.local.entity.CycleFinalizationEntity
@@ -31,6 +33,7 @@ import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
 import com.uniccomj.jivana.data.local.entity.HabitSkipChangeEntity
 import com.uniccomj.jivana.data.local.entity.HabitSlotGrantEntity
 import com.uniccomj.jivana.data.local.entity.JiveReturnEntity
+import com.uniccomj.jivana.data.local.entity.OnboardingEntity
 import com.uniccomj.jivana.data.local.entity.ProfileActiveDateEntity
 
 @Database(
@@ -56,9 +59,11 @@ import com.uniccomj.jivana.data.local.entity.ProfileActiveDateEntity
         HabitCapacityEntity::class,
         ProfileActiveDateEntity::class,
         HabitSlotGrantEntity::class,
-        JiveReturnEntity::class
+        JiveReturnEntity::class,
+        OnboardingEntity::class
     ],
-    version = 12,
+    version = 13,
+    autoMigrations = [AutoMigration(from = 12, to = 13)],
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {
@@ -70,4 +75,5 @@ abstract class JivanaDatabase : RoomDatabase() {
     abstract fun failureRecoveryDao(): FailureRecoveryDao
     abstract fun habitCapacityDao(): HabitCapacityDao
     abstract fun jiveReturnDao(): JiveReturnDao
+    abstract fun onboardingDao(): OnboardingDao
 }

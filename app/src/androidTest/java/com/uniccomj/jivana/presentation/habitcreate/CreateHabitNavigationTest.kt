@@ -19,17 +19,22 @@ import com.uniccomj.jivana.MainActivity
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.database.JivanaMigrations
+import com.uniccomj.jivana.enterHome
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
 class CreateHabitNavigationTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun passFirstLaunchGate() = compose.enterHome()
 
     @Test
     fun homeOpensCatalogRestoresEditedTemplateAfterActivityRecreationAndSavesToRoom() {
