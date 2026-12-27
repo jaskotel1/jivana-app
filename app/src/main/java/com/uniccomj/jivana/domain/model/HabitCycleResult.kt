@@ -7,11 +7,25 @@ enum class HabitCycleResultStatus { IN_PROGRESS, FINALIZING, FINALIZED, INTERRUP
 
 data class HabitCycleResult(
     val cycle: HabitCycle,
+    val habit: Habit,
     val status: HabitCycleResultStatus,
     val summary: HabitCycleSummary?,
-    val successorCycleId: String?,
+    val successor: HabitCycle?,
+    val earliestStart: LocalDate?,
+    val easeRating: CycleEaseRating?,
     val canContinue: Boolean,
     val canArchive: Boolean
+) {
+    val successorCycleId get() = successor?.id
+}
+
+enum class CycleEaseRating { DIFFICULT, MANAGEABLE, EASY }
+
+data class CompletedCycleEntry(
+    val cycleId: String,
+    val habitName: String,
+    val startDate: LocalDate,
+    val endDate: LocalDate
 )
 
 data class HabitCycleSummary(
@@ -25,15 +39,25 @@ data class HabitCycleSummary(
     val longestFailureSeries: Int,
     val skips: HabitAllowance,
     val pauseStarts: HabitAllowance,
-    val pausedDays: Long
+    val pausedDays: Long,
+    val lastPeriodPoints: Long
 ) {
-    val fullSuccesses get() = periods.count { it.outcome == HabitPeriodOutcome.FULL_SUCCESS }
-    val assessablePeriods get() = periods.count { it.effectiveTarget > 0 }
-    val conditionalSuccesses get() = periods.count {
+    private val assessed = periods.filter {
+        it.settledOn != null && it.activeDays > 0 && it.effectiveTarget > 0
+    }
+
+    val fullSuccesses get() = assessed.count { it.outcome == HabitPeriodOutcome.FULL_SUCCESS }
+    val assessablePeriods get() = assessed.size
+    val successRate get() = if (assessablePeriods == 0) {
+        null
+    } else {
+        fullSuccesses.toDouble() / assessablePeriods
+    }
+    val conditionalSuccesses get() = assessed.count {
         it.outcome == HabitPeriodOutcome.CONDITIONAL_SUCCESS && it.completedDays > 0
     }
-    val coveredBySkip get() = periods.count {
+    val coveredBySkip get() = assessed.count {
         it.outcome == HabitPeriodOutcome.CONDITIONAL_SUCCESS && it.completedDays == 0
     }
-    val failedPeriods get() = periods.count { it.outcome == HabitPeriodOutcome.FAILURE }
+    val failedPeriods get() = assessed.count { it.outcome == HabitPeriodOutcome.FAILURE }
 }

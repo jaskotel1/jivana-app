@@ -16,6 +16,7 @@ data class CreateHabitUiState(
     val validationError: HabitValidationError? = null,
     val saveFailure: HabitSaveFailure? = null,
     val saved: Boolean = false,
+    val savedHabitName: String? = null,
     val discarded: Boolean = false,
     val hasDraft: Boolean = false
 ) {

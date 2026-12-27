@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cycle_summary_title">Cykl zakończony</string>
+    <string name="cycle_history_title">Historia cyklu</string>
+    <string name="cycle_continuation_title">Kontynuacja nawyku</string>
+    <string name="cycle_date_range">%1$s – %2$s · %3$s</string>
+    <string name="cycle_actual_completions">Rzeczywiste wykonania</string>
+    <string name="cycle_success_rate">Skuteczność</string>
+    <string name="cycle_no_periods">Brak okresów do oceny</string>
+    <string name="cycle_final_points">Saldo końcowe punktów cyklu</string>
+    <string name="cycle_longest_streak">Najdłuższa seria regularności</string>
+    <string name="cycle_settled_periods">Rozliczone okresy</string>
+    <string name="cycle_period_counts">Pełne sukcesy %1$d · Warunkowe %2$d · Nieudane %3$d · Pokryte przez Pomiń %4$d</string>
+    <string name="cycle_allowances">Jednostki Pomiń %1$d/%2$d · Rozpoczęcia pauzy %3$d/%4$d · Dni pauzy %5$d</string>
+    <string name="cycle_failure_streaks">Seria niepowodzeń na koniec %1$s · Najdłuższa %2$s</string>
+    <string name="cycle_partial_week">Ostatni częściowy tydzień</string>
+    <string name="cycle_partial_week_details">Aktywne dni %1$d · Próg %2$d · Wykonania %3$d · Jednostki Pomiń %4$d</string>
+    <string name="cycle_partial_week_outcome">%1$s · %2$d pkt</string>
+    <string name="cycle_full_success">Pełny sukces</string>
+    <string name="cycle_conditional">Wynik warunkowy</string>
+    <string name="cycle_failed">Cel nieosiągnięty</string>
+    <string name="cycle_read_only">Tylko do odczytu</string>
+    <string name="cycle_read_only_details">Wynik i zapisana ocena pozostają dostępne w historii cyklu.</string>
+    <string name="cycle_rating_title">Jak łatwy był ten nawyk?</string>
+    <string name="cycle_rating_optional">Ocena opcjonalna</string>
+    <string name="cycle_save_rating">Zapisz ocenę</string>
+    <string name="cycle_rating_saved">Zapisana ocena łatwości</string>
+    <string name="cycle_difficult">Trudno</string>
+    <string name="cycle_manageable">Umiarkowanie</string>
+    <string name="cycle_easy">Łatwo</string>
+    <string name="cycle_continue">Kontynuuj nawyk</string>
+    <string name="cycle_later">Wróć później</string>
+    <string name="cycle_manage">Zarządzaj nawykiem</string>
+    <string name="cycle_archive_title">Zarchiwizować nawyk?</string>
+    <string name="cycle_archive_message">Archiwizacja nawyku „%1$s” zwolni miejsce. Podsumowanie pozostanie w historii cyklu.</string>
+    <string name="cycle_back_to_progress">Wróć do Postępu</string>
+    <string name="cycle_jive_positive">Zobacz, ile udało Ci się zrobić.</string>
+    <string name="cycle_jive_difficult">Ten cykl już za Tobą. Co dalej?</string>
+    <string name="cycle_jive_hidden">Jive odpoczywa w kryjówce.</string>
+    <string name="cycle_habit_added">Dodano nawyk: %1$s</string>
+    <string name="cycle_next_schedule">Nowy cykl · %1$s</string>
+    <string name="cycle_next_balance">Zaczynasz od 0 punktów. Wynik i historia poprzedniego cyklu są dostępne w Postępie.</string>
+    <string name="cycle_start_today">Dzisiaj · %1$s</string>
+    <string name="cycle_earliest">Najwcześniejszy start · %1$s</string>
+    <string name="cycle_start_later">Wybierz późniejszą datę</string>
+    <string name="cycle_start_later_selected">Później · %1$s (wybrano)</string>
+    <string name="cycle_start_preview">Start: %1$s</string>
+    <string name="cycle_start_gap">Do daty startu nie masz obowiązków i nie zużywasz pauzy.</string>
+    <string name="cycle_start_next">Rozpocznij kolejny cykl</string>
+    <string name="cycle_start_changed">Dostępna data startu się zmieniła. Sprawdź datę i potwierdź ponownie.</string>
+    <string name="cycle_read_failed">Nie udało się wczytać podsumowania cyklu. Spróbuj ponownie.</string>
+    <string name="cycle_write_failed">Nie udało się potwierdzić zapisu. Odśwież podsumowanie i w razie potrzeby ponów zapis.</string>
+    <string name="cycle_context_changed">Stan cyklu się zmienił. Sprawdź aktualne podsumowanie przed ponowieniem.</string>
+    <string name="cycle_unavailable">Podsumowanie tego cyklu jest niedostępne.</string>
+    <string name="cycle_successor_saved">Zapisano kolejny cykl</string>
+    <string name="cycle_go_to_habit">Przejdź do nawyku</string>
+    <string name="cycle_view_summary">Zobacz podsumowanie</string>
+    <string name="cycle_selector_completed">%1$s · Cykl zakończony</string>
+    <string name="cycle_history_list">Zakończone cykle</string>
+    <string name="cycle_history_empty">Tu pojawią się zakończone cykle.</string>
+    <string name="cycle_history_range">%1$s – %2$s</string>
+    <plurals name="cycle_active_days">
+        <item quantity="one">%d aktywny dzień</item>
+        <item quantity="few">%d aktywne dni</item>
+        <item quantity="many">%d aktywnych dni</item>
+        <item quantity="other">%d aktywnych dni</item>
+    </plurals>
+    <plurals name="cycle_success_days">
+        <item quantity="one">%1$s/%2$s dzień z obowiązkiem</item>
+        <item quantity="few">%1$s/%2$s dni z obowiązkiem</item>
+        <item quantity="many">%1$s/%2$s dni z obowiązkiem</item>
+        <item quantity="other">%1$s/%2$s dni z obowiązkiem</item>
+    </plurals>
+    <plurals name="cycle_success_weeks">
+        <item quantity="one">%1$s/%2$s tydzień z obowiązkiem</item>
+        <item quantity="few">%1$s/%2$s tygodnie z obowiązkiem</item>
+        <item quantity="many">%1$s/%2$s tygodni z obowiązkiem</item>
+        <item quantity="other">%1$s/%2$s tygodni z obowiązkiem</item>
+    </plurals>
+    <plurals name="cycle_weeks">
+        <item quantity="one">tydzień</item>
+        <item quantity="few">tygodnie</item>
+        <item quantity="many">tygodni</item>
+        <item quantity="other">tygodni</item>
+    </plurals>
+    <plurals name="cycle_days">
+        <item quantity="one">dzień</item>
+        <item quantity="few">dni</item>
+        <item quantity="many">dni</item>
+        <item quantity="other">dni</item>
+    </plurals>
+    <plurals name="cycle_duration_days">
+        <item quantity="one">%d dzień</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dni</item>
+        <item quantity="other">%d dni</item>
+    </plurals>
+    <plurals name="cycle_duration_weeks">
+        <item quantity="one">%d tydzień</item>
+        <item quantity="few">%d tygodnie</item>
+        <item quantity="many">%d tygodni</item>
+        <item quantity="other">%d tygodni</item>
+    </plurals>
+    <plurals name="cycle_schedule_weekly">
+        <item quantity="one">Raz w tygodniu</item>
+        <item quantity="few">%d razy w tygodniu</item>
+        <item quantity="many">%d razy w tygodniu</item>
+        <item quantity="other">%d razy w tygodniu</item>
+    </plurals>
+</resources>

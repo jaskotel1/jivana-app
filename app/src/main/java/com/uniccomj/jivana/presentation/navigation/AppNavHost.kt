@@ -41,6 +41,8 @@ import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveReaction
 import com.uniccomj.jivana.presentation.avatar.JiveScreen
 import com.uniccomj.jivana.presentation.avatar.JiveScreenState
+import com.uniccomj.jivana.presentation.cyclecompletion.CompletedCycleHistory
+import com.uniccomj.jivana.presentation.cyclecompletion.CompletedCycleHistoryViewModel
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitRoute
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitViewModel
 import com.uniccomj.jivana.presentation.home.AddHabitButton
@@ -77,16 +79,16 @@ internal fun AppNavHost(
         startDestination = startDestination.sectionRoute,
         modifier = modifier.fillMaxSize()
     ) {
-        mainSections(jiveCondition, jiveReactions, navController, homeViewModel, developmentFactory)
-        composable(AppDestination.CreateHabit.route) { createEntry ->
-            val createHabitViewModel: CreateHabitViewModel = viewModel(
-                viewModelStoreOwner = createEntry,
-                factory = createHabitFactory
-            )
-            FocusedDestination {
-                CreateHabitRoute(createHabitViewModel, navController::returnToSource)
-            }
-        }
+        mainSections(
+            jiveCondition,
+            jiveReactions,
+            navController,
+            homeViewModel,
+            developmentFactory,
+            createHabitFactory
+        )
+        cycleSummary(navController, homeViewModel, createHabitFactory)
+        habitCreation(navController, createHabitFactory)
         composable(AppDestination.Settings.route) { settingsEntry ->
             SettingsDestination(
                 entry = settingsEntry,
@@ -120,7 +122,8 @@ private fun NavGraphBuilder.mainSections(
     reactions: Flow<JiveReaction>,
     navController: NavHostController,
     homeViewModel: HomeViewModel?,
-    developmentFactory: ViewModelProvider.Factory?
+    developmentFactory: ViewModelProvider.Factory?,
+    viewModelFactory: ViewModelProvider.Factory?
 ) {
     MainTab.entries.forEach { tab ->
         navigation(tab.destination.route, tab.graphRoute) {
@@ -136,7 +139,17 @@ private fun NavGraphBuilder.mainSections(
                             developmentFactory
                         )
 
-                        MainTab.Progress -> SectionEntryScreen(R.string.navigation_progress_intro)
+                        MainTab.Progress -> if (homeViewModel != null && viewModelFactory != null) {
+                            val history: CompletedCycleHistoryViewModel = viewModel(
+                                viewModelStoreOwner = entry,
+                                factory = viewModelFactory
+                            )
+                            CompletedCycleHistory(history) { id ->
+                                navController.openCycleSummary(id, fromProgress = true)
+                            }
+                        } else {
+                            SectionEntryScreen(R.string.navigation_progress_intro)
+                        }
 
                         MainTab.Jive -> JiveDestination(
                             condition,
@@ -304,7 +317,8 @@ private fun HomeDestination(
                     onAction = homeViewModel::execute,
                     onRetry = homeViewModel::retry,
                     onGrantsPresented = homeViewModel::acknowledgeGrants,
-                    active = active
+                    active = active,
+                    onViewSummary = { navController.openCycleSummary(it, fromProgress = false) }
                 )
             }
             DevelopmentHomeAction(navController, Modifier.padding(vertical = 8.dp))
@@ -312,6 +326,30 @@ private fun HomeDestination(
                 navController,
                 Modifier.padding(vertical = 8.dp),
                 developmentFactory
+            )
+        }
+    }
+}
+
+private fun NavGraphBuilder.habitCreation(
+    navController: NavHostController,
+    factory: ViewModelProvider.Factory?
+) {
+    composable(AppDestination.CreateHabit.route) { createEntry ->
+        val createHabitViewModel: CreateHabitViewModel = viewModel(
+            viewModelStoreOwner = createEntry,
+            factory = factory
+        )
+        FocusedDestination {
+            CreateHabitRoute(
+                createHabitViewModel,
+                onCreated = { name ->
+                    val source = navController.previousBackStackEntry
+                    if (source?.destination?.route == AppDestination.CycleSummary.route) {
+                        source.savedStateHandle[AddedHabitName] = name
+                    }
+                },
+                onBack = navController::returnToSource
             )
         }
     }
@@ -340,7 +378,7 @@ private fun NavGraphBuilder.onboardingReview(navController: NavHostController) {
     }
 }
 
-private fun NavHostController.openHabitCatalog() {
+internal fun NavHostController.openHabitCatalog() {
     navigate(AppDestination.CreateHabit.route) { launchSingleTop = true }
 }
 

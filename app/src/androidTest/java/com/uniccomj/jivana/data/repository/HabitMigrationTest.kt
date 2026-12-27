@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.database.JivanaMigrations
+import com.uniccomj.jivana.domain.model.CycleEaseRating
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
 import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
@@ -56,7 +57,7 @@ class HabitMigrationTest {
         val database = openMigratedDatabase(databaseName)
         try {
             // Opening runs the production migration and Room's generated schema validation.
-            assertEquals(13, database.openHelper.writableDatabase.version)
+            assertEquals(14, database.openHelper.writableDatabase.version)
             database.openHelper.readableDatabase.query("SELECT COUNT(*) FROM habits").use {
                 it.moveToFirst()
                 assertEquals(0, it.getInt(0))
@@ -138,7 +139,7 @@ class HabitMigrationTest {
         }
         val migrated = openMigratedDatabase(name)
         try {
-            assertEquals(13, migrated.openHelper.writableDatabase.version)
+            assertEquals(14, migrated.openHelper.writableDatabase.version)
         } finally {
             migrated.close()
         }
@@ -213,7 +214,7 @@ class HabitMigrationTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val database = openMigratedDatabase(name)
         try {
-            assertEquals(13, database.openHelper.writableDatabase.version)
+            assertEquals(14, database.openHelper.writableDatabase.version)
             val history = RoomHabitHistoryRepository(
                 database,
                 JiveScoringConfig(),
@@ -266,7 +267,7 @@ class HabitMigrationTest {
                     )
                 val newPolicy = HabitCyclePolicySnapshot(5, 1)
                 val repository = RoomHabitCycleRepository(db, newPolicy)
-                assertEquals(13, db.openHelper.writableDatabase.version)
+                assertEquals(14, db.openHelper.writableDatabase.version)
                 assertNull(repository.observeCycle("weekly").first())
                 history.setHabitCompleted("weekly", start, false)
                 assertTrue(
@@ -336,7 +337,7 @@ class HabitMigrationTest {
         }
         try {
             withMigratedDatabase(name) { db ->
-                assertEquals(13, db.openHelper.writableDatabase.version)
+                assertEquals(14, db.openHelper.writableDatabase.version)
                 val cycle = checkNotNull(db.habitCycleDao().getLatestCycle("daily"))
                 assertEquals("cycle", cycle.cycle.id)
                 assertEquals(epochDay, cycle.cycle.startEpochDay)
@@ -432,7 +433,7 @@ class HabitMigrationTest {
         }
         try {
             val saved = withMigratedDatabase(name) { db ->
-                assertEquals(13, db.openHelper.writableDatabase.version)
+                assertEquals(14, db.openHelper.writableDatabase.version)
                 assertTrue(db.cyclePointsDao().history("cycle").isEmpty())
                 assertEquals(0L, db.cyclePointsDao().balance("cycle"))
                 assertEquals(listOf(2, 0), db.habitPeriodDao().periods("cycle").map { it.revision })
@@ -533,7 +534,7 @@ class HabitMigrationTest {
         }
         try {
             withMigratedDatabase(name) { db ->
-                assertEquals(13, db.openHelper.writableDatabase.version)
+                assertEquals(14, db.openHelper.writableDatabase.version)
                 assertEquals(10L, db.cyclePointsDao().balance("cycle"))
                 assertEquals("saved-award", db.cyclePointsDao().history("cycle").single().id)
                 assertEquals(10L, db.cyclePointsDao().period("cycle", day)?.creditedPoints)
@@ -638,7 +639,7 @@ class HabitMigrationTest {
             repeat(2) {
                 withMigratedDatabase(name) { db ->
                     val sql = db.openHelper.writableDatabase
-                    assertEquals(13, sql.version)
+                    assertEquals(14, sql.version)
                     assertEquals(
                         before,
                         policyMigrationHistory(cycleOwned = true) {
@@ -728,7 +729,7 @@ class HabitMigrationTest {
             repeat(2) {
                 withMigratedDatabase(name) { db ->
                     val sql = db.openHelper.writableDatabase
-                    assertEquals(13, sql.version)
+                    assertEquals(14, sql.version)
                     assertEquals(
                         before,
                         policyMigrationHistory(cycleOwned = true) {
@@ -932,7 +933,7 @@ class HabitMigrationTest {
             repeat(3) { opening ->
                 withMigratedDatabase(name) { db ->
                     val sql = db.openHelper.writableDatabase
-                    assertEquals(13, sql.version)
+                    assertEquals(14, sql.version)
                     val repository = RoomHabitCapacityRepository(
                         db,
                         clockOn(today),
@@ -1004,7 +1005,7 @@ class HabitMigrationTest {
                     )
                     assertEquals(null, db.jiveReturnDao().latest())
                     val sql = db.openHelper.writableDatabase
-                    assertEquals(13, sql.version)
+                    assertEquals(14, sql.version)
                     sql.query("PRAGMA foreign_key_check").use { assertEquals(0, it.count) }
                     if (opening == 0) db.habitDao().archive("b", 123L)
                 }
@@ -1026,6 +1027,50 @@ class HabitMigrationTest {
         val owned = table.replace("habit_", "cycle_")
         return "$legacy UNION ALL SELECT habitId, dateEpochDay FROM $owned " +
             "JOIN habit_cycles ON id = cycleId ORDER BY habitId, dateEpochDay"
+    }
+
+    @Test
+    fun versionThirteenKeepsFinalizedResultAndAddsOneRatingAcrossReopen() = runTest {
+        val name = "habit-migration-v13-cycle-rating"
+        val start = LocalDate.of(2026, 1, 5)
+        val end = start.plusDays(59)
+        try {
+            createLegacyDatabase(name, sourceVersion = 13).use { fixture ->
+                fixture.execSQL(
+                    "INSERT INTO habits (id, name, scheduledDaysMask, startEpochDay, " +
+                        "scheduledThroughEpochDay, scheduleType, creationOrder) " +
+                        "VALUES ('habit', 'Read', 127, ?, ?, 'DAILY', 1)",
+                    arrayOf<Any>(start.toEpochDay(), end.toEpochDay())
+                )
+                fixture.execSQL(
+                    "INSERT INTO habit_cycles (id, habitId, startEpochDay, scheduleType, " +
+                        "closedThroughEpochDay) VALUES ('cycle', 'habit', ?, 'DAILY', ?)",
+                    arrayOf<Any>(start.toEpochDay(), end.toEpochDay())
+                )
+                fixture.execSQL(
+                    "INSERT INTO cycle_finalizations VALUES ('cycle', ?, 1, 40)",
+                    arrayOf<Any>(end.toEpochDay())
+                )
+            }
+            val clock = clockOn(end.plusDays(1))
+            val policy = HabitCyclePolicySnapshot(3, 2)
+            withMigratedDatabase(name) { db ->
+                val cycles = RoomHabitCycleRepository(db, policy, clock = clock)
+                assertEquals(40L, cycles.readCycleResult("cycle")?.summary?.finalBalance)
+                assertEquals(null, cycles.readCycleResult("cycle")?.easeRating)
+                cycles.saveEaseRating("habit", "cycle", CycleEaseRating.EASY)
+            }
+            withMigratedDatabase(name) { db ->
+                val cycles = RoomHabitCycleRepository(db, policy, clock = clock)
+                assertEquals(CycleEaseRating.EASY, cycles.readCycleResult("cycle")?.easeRating)
+                assertEquals(end, cycles.readCycleResult("cycle")?.summary?.lastActiveDate)
+                db.openHelper.writableDatabase.query("PRAGMA foreign_key_check").use {
+                    assertEquals(0, it.count)
+                }
+            }
+        } finally {
+            ApplicationProvider.getApplicationContext<Context>().deleteDatabase(name)
+        }
     }
 
     private fun clockOn(date: LocalDate): Clock =

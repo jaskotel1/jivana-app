@@ -40,12 +40,17 @@ import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.HabitValidationError
 
 @Composable
-fun CreateHabitRoute(viewModel: CreateHabitViewModel, onBack: () -> Unit) {
+fun CreateHabitRoute(
+    viewModel: CreateHabitViewModel,
+    onCreated: (String) -> Unit = {},
+    onBack: () -> Unit
+) {
     val state by viewModel.state.collectAsState()
     var expandedCategory by rememberSaveable { mutableStateOf<String?>(null) }
     var discardOpen by remember { mutableStateOf(false) }
     val screenState = rememberSaveableStateHolder()
     LaunchedEffect(state.saved, state.discarded) {
+        if (state.saved) state.savedHabitName?.let(onCreated)
         if (state.saved || state.discarded) onBack()
     }
     val leaveFlow = {

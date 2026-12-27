@@ -40,6 +40,7 @@ import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.domain.model.HabitCapacity
 import com.uniccomj.jivana.domain.model.HabitCreationBlock
+import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
 import com.uniccomj.jivana.domain.model.HabitSlotGrantId
 import com.uniccomj.jivana.domain.model.HomeHabit
 import com.uniccomj.jivana.domain.repository.HomeHabitAction
@@ -53,7 +54,8 @@ internal fun HomeHabitPanel(
     onAction: (HomeHabitContext, HomeHabitAction) -> Unit,
     onRetry: () -> Unit,
     onGrantsPresented: (Set<HabitSlotGrantId>) -> Unit = {},
-    active: Boolean = true
+    active: Boolean = true,
+    onViewSummary: (String) -> Unit = {}
 ) {
     Column(
         Modifier.widthIn(
@@ -86,7 +88,9 @@ internal fun HomeHabitPanel(
             else -> {
                 if (snapshot.habits.size > 1) HabitSelector(snapshot.habits, habit, onSelect)
                 key(context.habitId, context.cycleId, context.date, context.zone) {
-                    SelectedHabitPanel(habit, context, state) { onAction(context, it) }
+                    SelectedHabitPanel(habit, context, state, onViewSummary) {
+                        onAction(context, it)
+                    }
                 }
                 if (active) {
                     HomeCapacityGrant(snapshot.capacity, onGrantsPresented)
@@ -132,7 +136,7 @@ private fun HabitSelector(
     var expanded by remember { mutableStateOf(false) }
     Column {
         SecondaryButton(
-            stringResource(R.string.home_selected_habit, selectedHabit.habit.name),
+            stringResource(R.string.home_selected_habit, selectorLabel(selectedHabit)),
             { expanded = true },
             Modifier.fillMaxWidth().testTag("habit_selector")
         )
@@ -143,7 +147,7 @@ private fun HabitSelector(
         ) {
             habits.forEach { habit ->
                 DropdownMenuItem(
-                    text = { Text(habit.habit.name) },
+                    text = { Text(selectorLabel(habit)) },
                     onClick = {
                         expanded = false
                         onSelect(habit.habitId)
@@ -156,6 +160,14 @@ private fun HabitSelector(
         }
     }
 }
+
+@Composable
+private fun selectorLabel(habit: HomeHabit): String =
+    if (habit.currentCycle?.resultStatus == HabitCycleResultStatus.FINALIZED) {
+        stringResource(R.string.cycle_selector_completed, habit.habit.name)
+    } else {
+        habit.habit.name
+    }
 
 @Composable
 private fun HabitCapacityCard(

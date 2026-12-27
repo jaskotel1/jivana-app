@@ -60,6 +60,7 @@ internal fun SelectedHabitPanel(
     habit: HomeHabit,
     context: HomeHabitContext,
     state: HomeUiState,
+    onViewSummary: (String) -> Unit,
     onAction: (HomeHabitAction) -> Unit
 ) {
     val cycle = habit.currentCycle
@@ -97,6 +98,13 @@ internal fun SelectedHabitPanel(
                         cycle?.resultStatus != HabitCycleResultStatus.FINALIZING,
                     Modifier.align(Alignment.TopEnd).offset(x = 16.dp, y = (-16).dp)
                 ) { onAction(HomeHabitAction.Archive) }
+            }
+            if (cycle?.resultStatus == HabitCycleResultStatus.FINALIZED) {
+                PrimaryButton(
+                    stringResource(R.string.cycle_view_summary),
+                    { onViewSummary(cycle.cycle.id) },
+                    Modifier.fillMaxWidth().testTag("cycle_view_summary")
+                )
             }
         }
         if (cycle != null) {

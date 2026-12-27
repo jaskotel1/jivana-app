@@ -3,7 +3,9 @@ package com.uniccomj.jivana.data.repository
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.CycleContinuationRequestEntity
 import com.uniccomj.jivana.data.local.entity.CycleFinalizationEntity
+import com.uniccomj.jivana.data.local.entity.LocalProfileId
 import com.uniccomj.jivana.data.mapper.toDomain
+import com.uniccomj.jivana.domain.model.CycleEaseRating
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.HabitAllowance
 import com.uniccomj.jivana.domain.model.HabitCycle
@@ -12,6 +14,7 @@ import com.uniccomj.jivana.domain.model.HabitCycleResult
 import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
 import com.uniccomj.jivana.domain.model.HabitCycleSummary
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
+import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.activeSkipChanges
 import com.uniccomj.jivana.domain.repository.CycleContinuationException
 import com.uniccomj.jivana.domain.repository.CycleContinuationRejection
@@ -44,14 +47,18 @@ internal class CycleLifecyclePersistence(
         val current = checkNotNull(cycles.getById(cycleId)).toDomain()
         val finalization = cycles.finalization(cycleId)
         val status = resultStatus(current, closedDate, finalization != null)
-        val successor = cycles.successor(cycleId)
+        val habit = checkNotNull(database.habitDao().getById(current.habitId)).toDomain()
+        val successor = cycles.successor(cycleId)?.let { cycles.getById(it.id)?.toDomain() }
         val canDecide = status == HabitCycleResultStatus.FINALIZED && successor == null &&
-            database.habitDao().getById(current.habitId)?.archivedAtEpochMillis == null
+            habit.archivedAt == null
         return HabitCycleResult(
-            current,
-            status,
-            finalization?.let { summarize(current, it) },
-            successor?.id,
+            cycle = current,
+            habit = habit,
+            status = status,
+            summary = finalization?.let { summarize(current, it) },
+            successor = successor,
+            earliestStart = finalization?.takeIf { canDecide }?.let { earliestStart(it, today) },
+            easeRating = cycles.easeRating(cycleId)?.let(CycleEaseRating::valueOf),
             canContinue = canDecide,
             canArchive = canDecide
         )
@@ -112,19 +119,25 @@ internal class CycleLifecyclePersistence(
         } ?: reject(CycleContinuationRejection.STALE_SOURCE)
         val final =
             cycles.finalization(source.id) ?: reject(CycleContinuationRejection.NOT_FINALIZED)
-        val today = LocalDate.now(clock)
-        val observed = database.habitPeriodDao().observedThrough(
-            source.id
-        )?.let(LocalDate::ofEpochDay)
-        val earliest = maxOf(
-            today,
-            observed ?: today,
-            LocalDate.ofEpochDay(final.lastActiveEpochDay).plusDays(1)
-        )
-        if (startDate < earliest || database.isClosedProfileDate(startDate)) {
+        if (startDate < earliestStart(final, LocalDate.now(clock))) {
             reject(CycleContinuationRejection.START_DATE)
         }
         return cycles.insertCycle(habit, startDate, policy, source.id)
+    }
+
+    private suspend fun earliestStart(final: CycleFinalizationEntity, today: LocalDate): LocalDate {
+        val observed = database.habitPeriodDao().observedThrough(
+            final.cycleId
+        )?.let(LocalDate::ofEpochDay)
+        val profileCutoff = database.habitCapacityDao().profile(
+            LocalProfileId
+        )?.closedThroughEpochDay
+        return maxOf(
+            today,
+            observed ?: today,
+            LocalDate.ofEpochDay(final.lastActiveEpochDay).plusDays(1),
+            profileCutoff?.let { LocalDate.ofEpochDay(it).plusDays(1) } ?: today
+        )
     }
 
     private fun reject(reason: CycleContinuationRejection): Nothing =
@@ -154,15 +167,25 @@ internal class CycleLifecyclePersistence(
         }
         val skips = database.habitPeriodDao().changes(cycle.id).map { it.toDomain() }
             .activeSkipChanges().size
+        val lastPeriodPoints = periods.lastOrNull()?.let {
+            database.cyclePointsDao().periodPoints(cycle.id, it.id.startDate.toEpochDay())
+        } ?: 0L
         return HabitCycleSummary(
             end, Instant.ofEpochMilli(final.finalizedAtEpochMillis),
             database.habitHistoryDao().cycleCompletedDays(cycle.id).map(LocalDate::ofEpochDay)
-                .filter { it in cycle.calendar.activeDates },
+                .filter {
+                    it in cycle.calendar.activeDates &&
+                        (
+                            cycle.schedule !is HabitSchedule.LegacyWeekdays ||
+                                cycle.schedule.isPlannedOn(it.dayOfWeek)
+                            )
+                },
             periods, final.finalBalance, longestSuccesses, failure.consecutiveFailures,
             failure.episodes.maxOfOrNull { it.failures.size } ?: 0,
             HabitAllowance(cycle.policy.skipLimit, skips),
             HabitAllowance(cycle.policy.pauseStartLimit, cycle.pauses.size),
-            ChronoUnit.DAYS.between(cycle.startDate, end) + 1 - cycle.calendar.activeDates.size
+            ChronoUnit.DAYS.between(cycle.startDate, end) + 1 - cycle.calendar.activeDates.size,
+            lastPeriodPoints
         )
     }
 }

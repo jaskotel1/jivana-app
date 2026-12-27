@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Relation
 import androidx.room.Transaction
 import com.uniccomj.jivana.data.local.entity.CycleContinuationRequestEntity
+import com.uniccomj.jivana.data.local.entity.CycleEaseRatingEntity
 import com.uniccomj.jivana.data.local.entity.CycleFinalizationEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleEntity
 import com.uniccomj.jivana.data.local.entity.HabitCyclePauseEntity
@@ -15,6 +16,13 @@ import kotlinx.coroutines.flow.Flow
 data class HabitCycleWithPauses(
     @Embedded val cycle: HabitCycleEntity,
     @Relation(parentColumn = "id", entityColumn = "cycleId") val pauses: List<HabitCyclePauseEntity>
+)
+
+data class CompletedCycleRow(
+    val cycleId: String,
+    val habitName: String,
+    val startEpochDay: Long,
+    val lastActiveEpochDay: Long
 )
 
 @Dao
@@ -104,6 +112,23 @@ interface HabitCycleDao {
 
     @Query("SELECT * FROM cycle_finalizations WHERE cycleId = :cycleId")
     suspend fun finalization(cycleId: String): CycleFinalizationEntity?
+
+    @Query(
+        """
+        SELECT c.id AS cycleId, h.name AS habitName, c.startEpochDay, f.lastActiveEpochDay
+        FROM cycle_finalizations f
+        JOIN habit_cycles c ON c.id = f.cycleId
+        JOIN habits h ON h.id = c.habitId
+        ORDER BY f.lastActiveEpochDay DESC, c.id
+        """
+    )
+    fun observeCompletedCycles(): Flow<List<CompletedCycleRow>>
+
+    @Query("SELECT rating FROM cycle_ease_ratings WHERE cycleId = :cycleId")
+    suspend fun easeRating(cycleId: String): String?
+
+    @Insert
+    suspend fun insertEaseRating(rating: CycleEaseRatingEntity)
 
     @Insert
     suspend fun insertFinalization(finalization: CycleFinalizationEntity)

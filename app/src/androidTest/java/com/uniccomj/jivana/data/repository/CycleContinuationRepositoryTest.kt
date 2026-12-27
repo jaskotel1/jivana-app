@@ -4,10 +4,13 @@ import android.content.Context
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
+import com.uniccomj.jivana.domain.model.CycleEaseRating
+import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
 import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
+import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.repository.CycleContinuationException
 import com.uniccomj.jivana.domain.repository.CycleContinuationRejection
@@ -67,6 +70,7 @@ class CycleContinuationRepositoryTest {
                 assertEquals(lastDay, frozen.periods.last().endDate)
                 assertEquals(2, frozen.periods.last().effectiveTarget)
                 assertEquals(50L, frozen.finalBalance)
+                next.cycles.saveEaseRating(habit, first.id, CycleEaseRating.MANAGEABLE)
                 val second = List(6) { index ->
                     async { next.cycles.continueHabit(habit, first.id, friday, "request-$index") }
                 }.awaitAll().distinct().single()
@@ -123,6 +127,11 @@ class CycleContinuationRepositoryTest {
                 val restored = checkNotNull(rolledBack.cycles.readCycleResult(saved.first))
                 assertEquals(HabitCycleResultStatus.FINALIZED, restored.status)
                 assertEquals(saved.second, restored.summary)
+                assertEquals(CycleEaseRating.MANAGEABLE, restored.easeRating)
+                assertEquals(
+                    saved.first,
+                    rolledBack.cycles.observeCompletedCycles().first().single().cycleId
+                )
                 assertTrue(
                     runCatching {
                         rolledBack.history.setHabitCompletedWithSchedule(
@@ -136,6 +145,74 @@ class CycleContinuationRepositoryTest {
             }
         } finally {
             context.deleteDatabase(name)
+        }
+    }
+
+    @Test
+    fun dailyIncludesCoveredDaysAndFreezesRatingAndResultWhenArchived() = runTest {
+        openDatabase().useDatabase { db ->
+            val habit = store(db, monday).create(HabitSchedule.Daily)
+            val first = checkNotNull(store(db, monday).cycles.observeCycle(habit).first())
+            repeat(42) { index ->
+                val date = monday.plusDays(index.toLong())
+                store(db, date).history.setHabitCompletedWithSchedule(habit, date, true, first.id)
+            }
+            repeat(2) { index ->
+                val date = monday.plusDays(42 + index.toLong())
+                store(db, date).skip(habit, "daily-skip-$index")
+            }
+            val cycles = store(db, lastDay.plusDays(1)).cycles
+            val before = checkNotNull(cycles.readCycleResult(first.id)?.summary)
+            assertEquals(42, before.completionDates.size)
+            assertEquals(42, before.fullSuccesses)
+            assertEquals(60, before.assessablePeriods)
+            assertEquals(0.7, checkNotNull(before.successRate), 0.0001)
+            assertEquals(2, before.coveredBySkip)
+            assertEquals(16, before.failedPeriods)
+            assertEquals(16, before.consecutiveFailures)
+            assertEquals(16, before.longestFailureSeries)
+            assertEquals(42, before.longestSuccessSeries)
+            assertEquals(0L, before.finalBalance)
+            cycles.saveEaseRating(habit, first.id, CycleEaseRating.DIFFICULT)
+            cycles.saveEaseRating(habit, first.id, CycleEaseRating.EASY)
+            cycles.archiveCompletedCycle(habit, first.id)
+            cycles.archiveCompletedCycle(habit, first.id)
+            val after = checkNotNull(cycles.readCycleResult(first.id))
+            assertFalse(after.canContinue)
+            assertEquals(CycleEaseRating.DIFFICULT, after.easeRating)
+            assertEquals(before, after.summary)
+        }
+    }
+
+    @Test
+    fun weeklyWaitsForSixtiethActiveDayAndUsesConditionalPartialWeekAfterPause() = runTest {
+        openDatabase().useDatabase { db ->
+            val initial = store(db, monday)
+            val habit = initial.create(HabitSchedule.WeeklyTarget(3))
+            val first = checkNotNull(initial.cycles.observeCycle(habit).first())
+            val pause = monday.plusWeeks(1)
+            store(db, pause).cycles.pause(habit, pause, first.id)
+            val resume = pause.plusWeeks(1)
+            store(db, resume).cycles.resume(habit, pause, resume, first.id)
+            assertNull(store(db, lastDay.plusDays(1)).cycles.readCycleResult(first.id)?.summary)
+            val shiftedEnd = lastDay.plusWeeks(1)
+            val finalDay = store(db, shiftedEnd)
+            finalDay.history.setHabitCompletedWithSchedule(habit, shiftedEnd, true, first.id)
+            finalDay.skip(habit, "conditional-final-week")
+            assertNull(finalDay.cycles.readCycleResult(first.id)?.summary)
+            val summary = checkNotNull(
+                store(db, shiftedEnd.plusDays(1)).cycles.readCycleResult(first.id)?.summary
+            )
+            val finalWeek = summary.periods.last()
+            assertEquals(4, finalWeek.activeDays)
+            assertEquals(2, finalWeek.effectiveTarget)
+            assertEquals(HabitPeriodOutcome.CONDITIONAL_SUCCESS, finalWeek.outcome)
+            assertEquals(1, summary.completionDates.size)
+            assertEquals(9, summary.assessablePeriods)
+            assertEquals(1, summary.conditionalSuccesses)
+            assertEquals(0, summary.fullSuccesses)
+            assertEquals(0L, summary.lastPeriodPoints)
+            assertEquals(7L, summary.pausedDays)
         }
     }
 
@@ -168,6 +245,31 @@ class CycleContinuationRepositoryTest {
                 ).cycles.continueHabit(habit, source.id, future, "future")
             )
             assertTrue(db.habitHistoryDao().cycleCompletedDays(saved.id).isEmpty())
+        }
+    }
+
+    @Test
+    fun creatingAnotherHabitDoesNotResolveOrConsumeTheSourceCycle() = runTest {
+        for (addFirst in listOf(true, false)) {
+            openDatabase().useDatabase { db ->
+                val sourceHabit = store(db, monday).create(HabitSchedule.Daily)
+                val today = lastDay.plusDays(1)
+                val current = store(db, today)
+                val source = checkNotNull(current.cycles.observeCycle(sourceHabit).first())
+                val frozen = checkNotNull(current.cycles.readCycleResult(source.id)?.summary)
+                if (addFirst) current.createToday("Additional habit")
+                assertTrue(checkNotNull(current.cycles.readCycleResult(source.id)).canContinue)
+                val next = current.cycles.continueHabit(sourceHabit, source.id, today, "continue")
+                if (!addFirst) current.createToday("Additional habit")
+                assertEquals(sourceHabit, next.habitId)
+                assertNotEquals(source.id, next.id)
+                assertEquals(0L, current.points.observe(next.id, today).first().balance)
+                assertEquals(frozen, current.cycles.readCycleResult(source.id)?.summary)
+                assertTrue(
+                    runCatching { current.cycles.archiveCompletedCycle(sourceHabit, source.id) }
+                        .exceptionOrNull() is HabitOperationException.ActiveHabitsChanged
+                )
+            }
         }
     }
 
@@ -263,11 +365,26 @@ class CycleContinuationRepositoryTest {
             RoomHabitHistoryRepository(db, JiveScoringConfig(), HabitCompletionEvents(), clock)
         val cycles = RoomHabitCycleRepository(db, policy, clock = clock)
         val points = RoomCyclePointsRepository(db, clock)
-        private val habits = RoomHabitRepository(db, history, policy)
+        private val skips = RoomHabitSkipRepository(db, clock = clock)
+        private val habits = RoomHabitRepository(
+            db,
+            history,
+            policy,
+            availability = HabitCapacityAvailability(true)
+        )
 
         suspend fun create(schedule: HabitSchedule): String = CreateHabitUseCase(
             habits,
             clock.forFixtureStart(monday)
         ).createWithSchedule("Habit", "", schedule, startDate = monday).id
+
+        suspend fun createToday(name: String): String =
+            CreateHabitUseCase(habits, clock).createWithSchedule(name, "", HabitSchedule.Daily).id
+
+        suspend fun skip(habit: String, requestId: String) {
+            val date = LocalDate.now(clock)
+            val skip = checkNotNull(skips.observe(habit, date).first()?.nextSkip)
+            skips.setSkip(skip, true, requestId, date)
+        }
     }
 }

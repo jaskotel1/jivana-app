@@ -78,7 +78,7 @@ internal fun HabitStartDate(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HabitDatePicker(
+internal fun HabitDatePicker(
     selectedDate: LocalDate?,
     today: LocalDate,
     onDismiss: () -> Unit,
