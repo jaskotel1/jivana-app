@@ -157,7 +157,9 @@ private fun scheduleLabel(schedule: HabitSchedule): String = when (schedule) {
     HabitSchedule.Daily -> stringResource(R.string.home_daily)
 
     is HabitSchedule.WeeklyTarget -> pluralStringResource(
-        R.plurals.cycle_schedule_weekly, schedule.completionsPerWeek, schedule.completionsPerWeek
+        R.plurals.cycle_schedule_weekly,
+        schedule.completionsPerWeek,
+        schedule.completionsPerWeek
     )
 
     is HabitSchedule.LegacyWeekdays -> stringResource(R.string.home_selected_days)
