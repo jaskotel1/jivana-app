@@ -147,7 +147,8 @@ fun AppTopBar(
     modifier: Modifier = Modifier,
     isDetail: Boolean = false,
     showTitle: Boolean = true,
-    actionSlot: (@Composable () -> Unit)? = null
+    actionSlot: (@Composable () -> Unit)? = null,
+    startAlignedTitle: Boolean = false
 ) {
     Surface(
         modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars),
@@ -161,10 +162,11 @@ fun AppTopBar(
             if (showTitle) {
                 Text(
                     title,
-                    Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 54.dp)
+                    Modifier.fillMaxWidth().align(Alignment.Center)
+                        .padding(start = 54.dp, end = if (startAlignedTitle) 0.dp else 54.dp)
                         .semantics { heading() },
                     style = MaterialTheme.typography.titleLarge,
-                    textAlign = TextAlign.Center
+                    textAlign = if (startAlignedTitle) TextAlign.Start else TextAlign.Center
                 )
             }
             Box(Modifier.align(Alignment.CenterStart)) {

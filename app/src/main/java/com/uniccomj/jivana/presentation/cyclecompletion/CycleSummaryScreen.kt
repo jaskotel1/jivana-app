@@ -88,7 +88,14 @@ internal fun CycleSummaryRoute(
         else -> R.string.cycle_summary_title
     }
     val summaryScroll = rememberScrollState()
-    Scaffold(topBar = { AppTopBar(stringResource(title), up, isDetail = true) }) { insets ->
+    Scaffold(topBar = {
+        AppTopBar(
+            stringResource(title),
+            up,
+            isDetail = true,
+            startAlignedTitle = compactCycleLayout()
+        )
+    }) { insets ->
         Box(
             Modifier.fillMaxSize().padding(insets),
             contentAlignment = Alignment.TopCenter
