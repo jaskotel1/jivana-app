@@ -23,3 +23,21 @@ Brakującymi elementami były metadana oceny, wejście do wyniku, prezentacja i 
 - **Zakres Postępu.** Lista zakończonych cykli zapewnia dostęp do konkretnego wyniku przez `cycleId`. Za pełny widok Postępu i jego pozostałe dane odpowiada JIV-82.
 
 [Strategia Risk-Based Testing](testing-strategy.md).
+
+## Wyniki weryfikacji
+
+Pełną regresję uruchomiono dla `df780ad`. Rewizja `f089c14` zawęża zmianę po regresji do położenia tytułu na ekranach JIV-80 przy małej szerokości lub dużym tekście. Końcowe kontrole statyczne, JVM, buildy DEV i ponowną instrumentację zakresu UI wykonano dla `f089c14`.
+
+| Kontrola | Wynik |
+| --- | --- |
+| `ktlintCheck`, `detekt`, `lintDevDebug`, oba APK DEV debug | **PASS**. Końcowy przebieg Gradle użył lokalnego cache i wrappera. Wcześniejszy lint wykrył brak polskich form `few` i `many`. Uzupełniono formy i ponowiono kontrolę. |
+| `testDevDebugUnitTest` | **PASS**, 489 testów, 0 błędów, 0 pominiętych. |
+| Ukierunkowana instrumentacja | Pierwszy przebieg **FAIL**, 22/23. Test Compose oczekiwał na bezczynność podczas działającej animacji Jive’a. Sprawdzenie zapisu i przycisków używa teraz stanu HIDDEN, a widoczny Jive jest sprawdzany na rzeczywistym renderze. Oba testy S9, migracja i scenariusze rozliczeń przeszły w poniższym nieprzefiltrowanym przebiegu. |
+| Pełna instrumentacja DEV | **PASS**, 222/222, 371,769 s. `adb shell am instrument -w -r com.uniccomj.jivana.dev.test/androidx.test.runner.AndroidJUnitRunner` bez filtra na API 35. Emulator `Jivana_API35_411dp`, 1080 × 2400 px, 420 dpi, tekst 100%. Przed przebiegiem potwierdzono `Normal DEV data` i `Device time` na ekranie DEV Test Lab. |
+| Układ po poprawce | **PASS**, 5/5 testów `CycleSummaryScreenTest` i `DesignSystemTest` na API 35. Pierwszy render polskiego tytułu przy 320 dp / 200% łamał ostatnią literę słowa w osobnym wierszu. Poprawka udostępnia tytułowi szerokość po prawej stronie przycisku Wstecz. Kod standardowego układu korzysta z tych samych wymiarów i wyrównania co w pełnej regresji. |
+| Rzeczywista ścieżka użytkownika | **PASS** na syntetycznej bazie DEV API 35. Dodanie nawyku sprawdzono przed kontynuacją i po niej. Po zapisaniu oceny i następcy starszy cykl otwiera się w Postępie do odczytu. Po archiwizacji Home wybiera pierwszy dostępny nawyk. |
+| Odtworzenie procesu | **PASS** na DEV API 35. Po wybraniu przyszłej daty przeniesiono aplikację w tło, zakończono jej proces i przywrócono istniejące zadanie z listy ostatnich aplikacji. PID zmienił się z 7500 na 8612. Formularz zachował datę 28 grudnia, którą następnie jawnie zatwierdzono. Wcześniejsza próba uruchomienia aplikacji przez nową intencję prowadziła do Home i nie stanowi dowodu odtworzenia zadania. |
+
+[Rzeczywiste zrzuty z API 35](../product/screenshots/jiv-80-api35/README.md).
+
+Szczegółowy TalkBack ma status **NOT RUN** zgodnie z bieżącą strategią i decyzją w JIV-80. Rutynowe PROD oraz API 26/36/37 mają status **NOT RUN**. Zmiana korzysta ze wspólnych źródeł i istniejącego właściciela nawigacji, a migracja dodaje tabelę i klucz obcy obsługiwane przez Room. Regresja wydania, środowisko produkcyjne i pełny audyt dostępności pozostają na bramce MVP.
