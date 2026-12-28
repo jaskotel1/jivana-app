@@ -49,6 +49,18 @@ data class CycleFinalizationEntity(
 )
 
 @Entity(
+    tableName = "cycle_ease_ratings",
+    foreignKeys = [
+        ForeignKey(
+            entity = CycleFinalizationEntity::class,
+            parentColumns = ["cycleId"],
+            childColumns = ["cycleId"]
+        )
+    ]
+)
+data class CycleEaseRatingEntity(@PrimaryKey val cycleId: String, val rating: String)
+
+@Entity(
     tableName = "cycle_continuation_requests",
     indices = [Index("successorCycleId")],
     foreignKeys = [

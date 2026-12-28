@@ -3,10 +3,13 @@ package com.uniccomj.jivana.data.repository
 import androidx.room.withTransaction
 import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
+import com.uniccomj.jivana.data.local.entity.CycleEaseRatingEntity
 import com.uniccomj.jivana.data.local.entity.HabitCycleEntity
 import com.uniccomj.jivana.data.local.entity.HabitCyclePauseEntity
 import com.uniccomj.jivana.data.local.entity.HabitEntity
 import com.uniccomj.jivana.data.mapper.toDomain
+import com.uniccomj.jivana.domain.model.CompletedCycleEntry
+import com.uniccomj.jivana.domain.model.CycleEaseRating
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.HabitAllowance
 import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
@@ -59,6 +62,45 @@ class RoomHabitCycleRepository @Inject constructor(
         database.withTransaction {
             CycleLifecyclePersistence(database, pointsPolicy, clock).readResult(cycleId)
         }
+
+    override fun observeCompletedCycles(): Flow<List<CompletedCycleEntry>> =
+        cycles.observeCompletedCycles().map { rows ->
+            rows.map {
+                CompletedCycleEntry(
+                    it.cycleId,
+                    it.habitName,
+                    LocalDate.ofEpochDay(it.startEpochDay),
+                    LocalDate.ofEpochDay(it.lastActiveEpochDay)
+                )
+            }
+        }.distinctUntilChanged()
+
+    override suspend fun saveEaseRating(habitId: String, cycleId: String, rating: CycleEaseRating) {
+        database.withTransaction {
+            val habit = habits.getById(habitId)
+            if (habit == null || cycles.getById(cycleId)?.cycle?.habitId != habitId) {
+                throw ActiveHabitsChanged()
+            }
+            // The first committed rating wins, including retries after continuation.
+            if (cycles.easeRating(cycleId) != null) return@withTransaction
+            if (habit.archivedAtEpochMillis != null || cycles.successor(cycleId) != null ||
+                cycles.finalization(cycleId) == null
+            ) {
+                throw ActiveHabitsChanged()
+            }
+            cycles.insertEaseRating(CycleEaseRatingEntity(cycleId, rating.name))
+        }
+    }
+
+    override suspend fun archiveCompletedCycle(habitId: String, cycleId: String) {
+        database.withTransaction {
+            val cycle = cycles.getLatestCycle(habitId)?.cycle ?: throw ActiveHabitsChanged()
+            if (cycle.id != cycleId || cycles.finalization(cycleId) == null) {
+                throw ActiveHabitsChanged()
+            }
+            archiveCycle(habitId, cycleId, archivedAt = null)
+        }
+    }
 
     override suspend fun archiveCycle(habitId: String, cycleId: String) =
         archiveCycle(habitId, cycleId, archivedAt = null)

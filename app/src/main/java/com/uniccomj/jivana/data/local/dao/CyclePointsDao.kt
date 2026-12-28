@@ -50,6 +50,12 @@ interface CyclePointsDao {
     @Query("SELECT COALESCE(SUM(delta), 0) FROM cycle_points_events WHERE cycleId = :cycleId")
     suspend fun balance(cycleId: String): Long
 
+    @Query(
+        "SELECT COALESCE(SUM(delta), 0) FROM cycle_points_events " +
+            "WHERE cycleId = :cycleId AND periodEpochDay = :periodEpochDay"
+    )
+    suspend fun periodPoints(cycleId: String, periodEpochDay: Long): Long
+
     @Insert
     suspend fun insertEvent(event: CyclePointsEventEntity)
 

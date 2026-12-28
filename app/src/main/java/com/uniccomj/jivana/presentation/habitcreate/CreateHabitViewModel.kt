@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
+@Suppress("TooManyFunctions") // Draft edits and recovery belong to the same creation flow.
 @HiltViewModel
 class CreateHabitViewModel @Inject constructor(
     private val createHabit: CreateHabitUseCase,
@@ -41,6 +42,7 @@ class CreateHabitViewModel @Inject constructor(
                 ?.takeIf { it in HabitSchedule.WeeklyTarget.AllowedTargets } ?: DefaultWeeklyTarget,
             startDate = savedState.get<Long>(StartDateKey)?.let(LocalDate::ofEpochDay),
             saved = savedState[SavedKey] ?: false,
+            savedHabitName = savedState[SavedHabitNameKey],
             discarded = savedState[DiscardedKey] ?: false,
             hasDraft = savedState.get<String>(ChoiceKey) != null
         )
@@ -48,6 +50,22 @@ class CreateHabitViewModel @Inject constructor(
     val state = mutableState.asStateFlow()
     internal val today = createHabit::today
     internal val dates = time.localDateChanges().map { today() }
+
+    init {
+        val draft = state.value
+        if (!draft.finished && savedState.get<Boolean>(SaveAttemptedKey) == true) {
+            mutableState.value = draft.copy(saving = true)
+            viewModelScope.launch {
+                mutableState.value = try {
+                    createHabit.findSaved(requestToken)?.let { finishSave(it.name) } ?: draft
+                } catch (_: IOException) {
+                    draft.copy(saveFailure = HabitSaveFailure.STORAGE)
+                } catch (_: SQLiteException) {
+                    draft.copy(saveFailure = HabitSaveFailure.STORAGE)
+                }
+            }
+        }
+    }
 
     internal fun openForm(
         template: HabitTemplate? = null,
@@ -122,6 +140,7 @@ class CreateHabitViewModel @Inject constructor(
         if (!input.canEdit) return
         val draft = input.copy(validationError = null, saveFailure = null)
         mutableState.value = draft.copy(saving = true)
+        savedState[SaveAttemptedKey] = true
         viewModelScope.launch {
             mutableState.value = try {
                 val schedule = if (input.weekly) {
@@ -129,7 +148,7 @@ class CreateHabitViewModel @Inject constructor(
                 } else {
                     HabitSchedule.Daily
                 }
-                time.write {
+                val habit = time.write {
                     createHabit.createWithSchedule(
                         name = input.name,
                         description = input.description,
@@ -138,9 +157,7 @@ class CreateHabitViewModel @Inject constructor(
                         startDate = input.startDate
                     )
                 }
-                savedState[SavedKey] = true
-                savedState.clearHabitDraft()
-                CreateHabitUiState(saved = true)
+                finishSave(habit.name)
             } catch (error: HabitValidationException) {
                 draft.copy(validationError = error.error)
             } catch (_: HabitOperationException.ActiveHabitLimitReached) {
@@ -157,6 +174,13 @@ class CreateHabitViewModel @Inject constructor(
         }
     }
 
+    private fun finishSave(name: String): CreateHabitUiState {
+        savedState.clearHabitDraft()
+        savedState[SavedKey] = true
+        savedState[SavedHabitNameKey] = name
+        return CreateHabitUiState(saved = true, savedHabitName = name)
+    }
+
     private companion object {
         const val RequestKey = "habit.request"
         const val ChoiceKey = "habit.choice"
@@ -167,6 +191,8 @@ class CreateHabitViewModel @Inject constructor(
         const val WeeklyTargetKey = "habit.weeklyTarget"
         const val StartDateKey = "habit.startDate"
         const val SavedKey = "habit.saved"
+        const val SavedHabitNameKey = "habit.savedName"
+        const val SaveAttemptedKey = "habit.saveAttempted"
         const val DiscardedKey = "habit.discarded"
         const val CustomChoice = "custom"
     }

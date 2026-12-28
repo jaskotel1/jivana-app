@@ -93,7 +93,6 @@ internal class HomeViewModel @Inject constructor(
     }
 
     fun acknowledgeGrants(ids: Set<HabitSlotGrantId>) {
-        if (!homeVisible) return
         viewModelScope.launch {
             try {
                 capacity.acknowledgePresented(ids)

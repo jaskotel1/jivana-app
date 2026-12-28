@@ -17,6 +17,8 @@ class HabitValidationException(val error: HabitValidationError) :
 class CreateHabitUseCase(private val repository: HabitRepository, private val clock: Clock) {
     fun today(): LocalDate = LocalDate.now(clock)
 
+    suspend fun findSaved(requestToken: String): Habit? = repository.getById(habitId(requestToken))
+
     suspend operator fun invoke(
         name: String,
         description: String,
@@ -69,7 +71,7 @@ class CreateHabitUseCase(private val repository: HabitRepository, private val cl
         val today = today()
         val firstDay = startDate ?: today
         val habit = Habit(
-            id = UUID.nameUUIDFromBytes(requestToken.toByteArray(Charsets.UTF_8)).toString(),
+            id = habitId(requestToken),
             name = normalizedName,
             description = description.trim().takeIf(String::isNotEmpty),
             schedule = schedule,
@@ -86,5 +88,8 @@ class CreateHabitUseCase(private val repository: HabitRepository, private val cl
     companion object {
         const val MaxNameLength = 100
         private val Whitespace = Regex("\\s+")
+
+        private fun habitId(token: String) =
+            UUID.nameUUIDFromBytes(token.toByteArray(Charsets.UTF_8)).toString()
     }
 }

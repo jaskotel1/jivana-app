@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cycle_summary_title">Cycle summary</string>
+    <string name="cycle_summary_completed">CYCLE COMPLETE</string>
+    <string name="cycle_history_title">Cycle history</string>
+    <string name="cycle_continuation_title">Continue habit</string>
+    <string name="cycle_date_range">%1$s – %2$s · %3$s</string>
+    <string name="cycle_actual_completions">Actual completions</string>
+    <string name="cycle_success_rate">Success rate</string>
+    <string name="cycle_no_periods">No periods to assess</string>
+    <string name="cycle_final_points">Final cycle points</string>
+    <string name="cycle_longest_streak">Longest success streak</string>
+    <string name="cycle_settled_periods">Settled periods</string>
+    <string name="cycle_period_counts">Full success %1$d · Conditional %2$d · Failed %3$d · Covered by Skip %4$d</string>
+    <string name="cycle_allowances">Skip units %1$d/%2$d · Pause starts %3$d/%4$d · Paused days %5$d</string>
+    <string name="cycle_failure_streaks">Ending failure streak %1$s · Longest %2$s</string>
+    <string name="cycle_partial_week">Partial final week</string>
+    <string name="cycle_partial_week_details">Active days %1$d · Threshold %2$d · Completions %3$d · Skip units %4$d</string>
+    <string name="cycle_partial_week_outcome">%1$s · %2$d pts</string>
+    <string name="cycle_full_success">Full success</string>
+    <string name="cycle_conditional">Conditional result</string>
+    <string name="cycle_failed">Target missed</string>
+    <string name="cycle_read_only">Read only</string>
+    <string name="cycle_read_only_details">The result and any saved rating remain available in cycle history.</string>
+    <string name="cycle_rating_title">How easy was this habit?</string>
+    <string name="cycle_rating_optional">Optional rating</string>
+    <string name="cycle_save_rating">Save rating</string>
+    <string name="cycle_rating_saved">Saved ease rating</string>
+    <string name="cycle_difficult">Difficult</string>
+    <string name="cycle_manageable">Manageable</string>
+    <string name="cycle_easy">Easy</string>
+    <string name="cycle_continue">Continue habit</string>
+    <string name="cycle_later">Come back later</string>
+    <string name="cycle_manage">Manage habit</string>
+    <string name="cycle_archive_title">Archive habit?</string>
+    <string name="cycle_archive_message">Archiving “%1$s” frees a habit slot. The summary stays in your cycle history.</string>
+    <string name="cycle_back_to_progress">Back to Progress</string>
+    <string name="cycle_jive_positive">Look how much you did.</string>
+    <string name="cycle_jive_difficult">You made it through this cycle. What’s next?</string>
+    <string name="cycle_jive_hidden">Jive is resting in the hideout.</string>
+    <string name="cycle_habit_added">Habit added: %1$s</string>
+    <string name="cycle_next_schedule">New cycle · %1$s</string>
+    <string name="cycle_next_balance">You start with 0 points. Your previous result and history stay in Progress.</string>
+    <string name="cycle_start_today">Today · %1$s</string>
+    <string name="cycle_earliest">Earliest start · %1$s</string>
+    <string name="cycle_start_later">Choose a later date</string>
+    <string name="cycle_start_later_selected">Later · %1$s (selected)</string>
+    <string name="cycle_start_preview">Start: %1$s</string>
+    <string name="cycle_start_gap">There are no obligations or pauses to use before the start date.</string>
+    <string name="cycle_start_next">Start next cycle</string>
+    <string name="cycle_start_changed">The available start date changed. Check the date and confirm it again.</string>
+    <string name="cycle_read_failed">Couldn’t load the cycle summary. Please try again.</string>
+    <string name="cycle_write_failed">Couldn’t confirm the save. Refresh the summary and try again if needed.</string>
+    <string name="cycle_context_changed">This cycle has changed. Check the current summary before trying again.</string>
+    <string name="cycle_unavailable">This cycle summary is unavailable.</string>
+    <string name="cycle_successor_saved">Next cycle saved</string>
+    <string name="cycle_go_to_habit">Go to habit</string>
+    <string name="cycle_view_summary">View summary</string>
+    <string name="cycle_selector_completed">%1$s · Cycle complete</string>
+    <string name="cycle_history_list">Completed cycles</string>
+    <string name="cycle_history_empty">Completed cycles will appear here.</string>
+    <string name="cycle_history_range">%1$s – %2$s</string>
+    <plurals name="cycle_active_days">
+        <item quantity="one">%d active day</item>
+        <item quantity="other">%d active days</item>
+    </plurals>
+    <plurals name="cycle_success_days">
+        <item quantity="one">%1$s/%2$s day with an obligation</item>
+        <item quantity="other">%1$s/%2$s days with an obligation</item>
+    </plurals>
+    <plurals name="cycle_success_weeks">
+        <item quantity="one">%1$s/%2$s week with an obligation</item>
+        <item quantity="other">%1$s/%2$s weeks with an obligation</item>
+    </plurals>
+    <plurals name="cycle_weeks">
+        <item quantity="one">week</item>
+        <item quantity="other">weeks</item>
+    </plurals>
+    <plurals name="cycle_days">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="cycle_duration_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="cycle_duration_weeks">
+        <item quantity="one">%d week</item>
+        <item quantity="other">%d weeks</item>
+    </plurals>
+    <plurals name="cycle_schedule_weekly">
+        <item quantity="one">Once a week</item>
+        <item quantity="other">%d times a week</item>
+    </plurals>
+</resources>

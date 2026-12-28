@@ -14,6 +14,7 @@ import com.uniccomj.jivana.data.local.dao.JiveReturnDao
 import com.uniccomj.jivana.data.local.dao.OnboardingDao
 import com.uniccomj.jivana.data.local.entity.CycleCompletionEntity
 import com.uniccomj.jivana.data.local.entity.CycleContinuationRequestEntity
+import com.uniccomj.jivana.data.local.entity.CycleEaseRatingEntity
 import com.uniccomj.jivana.data.local.entity.CycleFinalizationEntity
 import com.uniccomj.jivana.data.local.entity.CyclePointsEpochEntity
 import com.uniccomj.jivana.data.local.entity.CyclePointsEventEntity
@@ -55,6 +56,7 @@ import com.uniccomj.jivana.data.local.entity.ProfileActiveDateEntity
         CycleCompletionEntity::class,
         CycleScheduleEntity::class,
         CycleFinalizationEntity::class,
+        CycleEaseRatingEntity::class,
         CycleContinuationRequestEntity::class,
         HabitCapacityEntity::class,
         ProfileActiveDateEntity::class,
@@ -62,8 +64,8 @@ import com.uniccomj.jivana.data.local.entity.ProfileActiveDateEntity
         JiveReturnEntity::class,
         OnboardingEntity::class
     ],
-    version = 13,
-    autoMigrations = [AutoMigration(from = 12, to = 13)],
+    version = 14,
+    autoMigrations = [AutoMigration(from = 12, to = 13), AutoMigration(from = 13, to = 14)],
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {

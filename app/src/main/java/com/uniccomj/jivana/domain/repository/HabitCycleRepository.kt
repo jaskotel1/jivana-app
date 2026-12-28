@@ -1,11 +1,14 @@
 package com.uniccomj.jivana.domain.repository
 
+import com.uniccomj.jivana.domain.model.CompletedCycleEntry
+import com.uniccomj.jivana.domain.model.CycleEaseRating
 import com.uniccomj.jivana.domain.model.HabitCycle
 import com.uniccomj.jivana.domain.model.HabitCycleResult
 import com.uniccomj.jivana.domain.model.HabitCycleState
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
+@Suppress("TooManyFunctions") // Lifecycle operations share the same identity and date boundaries.
 interface HabitCycleRepository {
     /** The cycle remains readable by habit ID after completion or archival. */
     fun observeCycle(habitId: String): Flow<HabitCycle?>
@@ -15,6 +18,12 @@ interface HabitCycleRepository {
     fun observeHistory(habitId: String): Flow<List<HabitCycle>>
 
     suspend fun readCycleResult(cycleId: String): HabitCycleResult?
+
+    fun observeCompletedCycles(): Flow<List<CompletedCycleEntry>>
+
+    suspend fun saveEaseRating(habitId: String, cycleId: String, rating: CycleEaseRating)
+
+    suspend fun archiveCompletedCycle(habitId: String, cycleId: String)
 
     suspend fun archiveCycle(habitId: String, cycleId: String)
 
