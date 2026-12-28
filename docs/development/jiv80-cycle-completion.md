@@ -51,3 +51,22 @@ Zakres to tytuł i status S9, znaczniki oceny i daty oraz polskie etykiety już 
 - **PASS** dla renderu PL/EN na API 35 w układzie standardowym i 320 dp / 200%. Rozliczenia DAILY pokazują wszystkie trzy nowe polskie etykiety, a częściowy tydzień pokazuje wykorzystane pominięcia w obrębie tygodnia. Dla dat są zrzuty obu stanów wyboru. [Zrzuty do ponownego odbioru](../product/screenshots/jiv-80-api35/visual-refinements/README.md).
 
 Pełna instrumentacja DEV, osobna instrumentacja migracji, PROD i dodatkowe wersje Androida mają w tym przebiegu status **NOT RUN** ze względu na zakres poprawek prezentacji i zasobów. Szczegółowy TalkBack należy do końcowego audytu MVP. Odbiór wizualny należy do właściciela.
+
+## Końcowa akceptacja wizualna
+
+28 grudnia 2026 r. właściciel zaakceptował wizualnie JIV-80 dla rewizji `b51ad2a` w PR #84. Odbiór obejmuje tytuł i fioletowy status podsumowania, znaczniki oceny i odstępy przy 320 dp / 200%, wyróżnienie wybranej daty startu oraz trzy polskie etykiety statystyk. Materiał do odbioru zawiera 13 zrzutów PL/EN z API 35. [Zrzuty z zaakceptowanej rewizji](https://github.com/jaskotel1/jivana-app/blob/b51ad2aeb26554aabf90e771d35901c1ba302063/docs/product/screenshots/jiv-80-api35/visual-refinements/README.md).
+
+Po pozytywnej pełnej regresji DEV PR przechodzi do Ready for Review, a JIV-80 pozostaje w In Review. Scalenie wymaga osobnej, końcowej zgody właściciela. [PR #84](https://github.com/jaskotel1/jivana-app/pull/84) · [JIV-80 w Linear](https://linear.app/jivana/issue/JIV-80).
+
+## Pełna regresja DEV po akceptacji
+
+28 grudnia 2026 r. pełna, niefiltrowana instrumentacja DEV dla `b51ad2aeb26554aabf90e771d35901c1ba302063` zakończyła się wynikiem **PASS, 223/223** w 291,986 s. Zestaw objął testy migracji Room, w tym 13→14. Zadania Gradle `:app:assembleDevDebug` i `:app:assembleDevDebugAndroidTest` zakończyły się powodzeniem. Commit dodający ten raport zmienia wyłącznie dokumentację.
+
+- **Środowisko.** `devDebug`, `Jivana_API35_411dp`, API 35, standardowy rozmiar 1080 × 2400 px, 420 dpi, tekst 100%, język aplikacji EN. Preflight zainstalowanej aplikacji w DEV Test Lab potwierdził `Normal DEV data` i `Device time`.
+- **Pierwsza próba — przerwana.** Po 142 zaliczonych testach Android zakończył proces instrumentacji podczas automatycznej aktualizacji Google Play Services. `dumpsys activity exit-info` zarejestrował `PACKAGE UPDATED` i `stop com.google.android.gms due to installPackageLI`. Runner zgłosił `Process crashed`.
+- **Pełne powtórzenie — PASS.** Te same APK uruchomiono od początku w świeżej, tymczasowej instancji emulatora z trybem samolotowym i wyłączonym Wi-Fi. Ponowny preflight potwierdził zwykłe dane DEV i zegar urządzenia. Runner zwrócił `OK (223 tests)`.
+- **Poza zakresem.** PROD, API 26/36/37 i szczegółowy TalkBack mają status **NOT RUN** w tym przebiegu zgodnie z bieżącą strategią. Odbiór wizualny odnosi się do zaakceptowanych zrzutów PL/EN.
+
+```shell
+adb -s emulator-5556 shell am instrument -w -r com.uniccomj.jivana.dev.test/androidx.test.runner.AndroidJUnitRunner
+```

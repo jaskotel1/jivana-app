@@ -1,5 +1,7 @@
 # JIV-80 · Poprawki do ponownego odbioru
 
+Właściciel zaakceptował ten zestaw zrzutów i odpowiadający mu wygląd rewizji `b51ad2a` 28 grudnia 2026 r. [Zapis końcowej akceptacji wizualnej](../../../../development/jiv80-cycle-completion.md#końcowa-akceptacja-wizualna).
+
 Zrzuty uruchomionej aplikacji `devDebug` z emulatora `Jivana_API35_411dp` na Android API 35. Dane cykli są syntetyczne. Standardowy układ ma 1080 × 2400 px, 420 dpi i tekst 100%. Układ 320 dp ma 840 × 1867 px, 420 dpi i tekst 200%.
 
 | Widok | PL | EN |
