@@ -59,6 +59,7 @@ internal fun HabitCorrectionDialog(
     initialDate: LocalDate,
     entries: List<HabitCorrectionEntry>,
     enabled: Boolean,
+    settledMessage: Int = R.string.home_correct_settled,
     onDismiss: () -> Unit,
     onSave: (LocalDate, Boolean) -> Unit
 ) {
@@ -94,7 +95,7 @@ internal fun HabitCorrectionDialog(
                     CardHeading(stringResource(R.string.home_correct))
                     Text(habitName)
                     CorrectionDateChoice(dateLabel, entries, formatter) { selectedEpochDay = it }
-                    CorrectionEntryStatus(entry)
+                    CorrectionEntryStatus(entry, settledMessage)
                     PrimaryButton(
                         stringResource(
                             if (undo) R.string.home_correct_undo else R.string.home_correct_add
@@ -151,7 +152,7 @@ private fun CorrectionDateChoice(
 }
 
 @Composable
-private fun CorrectionEntryStatus(entry: HabitCorrectionEntry?) {
+private fun CorrectionEntryStatus(entry: HabitCorrectionEntry?, settledMessage: Int) {
     val label = when {
         entry == null -> R.string.home_action_stale
         entry.rejection != null -> correctionRejectionText(entry.rejection)
@@ -159,7 +160,7 @@ private fun CorrectionEntryStatus(entry: HabitCorrectionEntry?) {
         else -> R.string.home_correct_unrecorded
     }
     Text(stringResource(label))
-    if (entry?.settled == true) Text(stringResource(R.string.home_correct_settled))
+    if (entry?.settled == true) Text(stringResource(settledMessage))
 }
 
 internal fun correctionRejectionText(reason: HabitCompletionRejection): Int = when (reason) {

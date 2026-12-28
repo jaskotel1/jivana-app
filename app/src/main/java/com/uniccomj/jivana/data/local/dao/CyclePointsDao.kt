@@ -9,6 +9,7 @@ import com.uniccomj.jivana.data.local.entity.CyclePointsEventEntity
 import com.uniccomj.jivana.data.local.entity.CyclePointsPeriodEntity
 
 @Dao
+@Suppress("TooManyFunctions") // Keep ledger operations and their projections together.
 interface CyclePointsDao {
     @Query(
         """
@@ -43,6 +44,9 @@ interface CyclePointsDao {
 
     @Query("SELECT * FROM cycle_points_events WHERE cycleId = :cycleId ORDER BY sequence")
     suspend fun history(cycleId: String): List<CyclePointsEventEntity>
+
+    @Query("SELECT * FROM cycle_points_periods WHERE cycleId = :cycleId")
+    suspend fun periodContributions(cycleId: String): List<CyclePointsPeriodEntity>
 
     @Query("SELECT * FROM cycle_points_events WHERE id = :id")
     suspend fun event(id: String): CyclePointsEventEntity?

@@ -42,7 +42,7 @@ class NavigationEvidenceTest {
         settle()
         compose.onNode(tab(R.string.home_title)).assertIsSelected()
         select(R.string.ds_progress)
-        compose.onNodeWithText(text(R.string.navigation_progress_intro)).assertIsDisplayed()
+        compose.onNodeWithTag("progress_content").assertIsDisplayed()
         capture("progress")
         select(R.string.ds_jive)
         compose.onNodeWithTag("jive_condition_card").assertIsDisplayed()
