@@ -1,5 +1,7 @@
 # JIV-80 · Zrzuty do odbioru
 
+[Zaktualizowane zrzuty poprawek w PR #84](visual-refinements/README.md).
+
 Zrzuty pochodzą z uruchomionego APK `devDebug` na emulatorze Android API 35 `Jivana_API35_411dp`. Dane syntetyczne podano do oddzielnych, tymczasowych instancji aplikacji. Obliczenia, odczyt bazy, nawigacja, scena i zapis decyzji odbyły się w aplikacji.
 
 | Konfiguracja | Rozmiar | Gęstość | Tekst |

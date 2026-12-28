@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -77,23 +78,31 @@ private fun NextCycleDateControls(
     } else {
         R.string.cycle_earliest
     }
-    SecondaryButton(
-        stringResource(defaultLabel, homeDate(earliest)),
-        { model.selectDate(earliest) },
-        Modifier.fillMaxWidth().testTag("cycle_start_today"),
-        enabled = !saving
-    )
-    val laterLabel = if (selected > earliest) {
+    val laterSelected = selected > earliest
+    val laterLabel = if (laterSelected) {
         stringResource(R.string.cycle_start_later_selected, homeDate(selected))
     } else {
         stringResource(R.string.cycle_start_later)
     }
-    SecondaryButton(
-        laterLabel,
-        { pickerOpen = true },
-        Modifier.fillMaxWidth().testTag("cycle_start_later"),
-        enabled = !saving
-    )
+    Column(
+        Modifier.selectableGroup(),
+        verticalArrangement = Arrangement.spacedBy(JivanaSpacing.Medium)
+    ) {
+        CycleChoice(
+            label = stringResource(defaultLabel, homeDate(earliest)),
+            selected = selected == earliest,
+            enabled = !saving,
+            onClick = { model.selectDate(earliest) },
+            modifier = Modifier.fillMaxWidth().testTag("cycle_start_today")
+        )
+        CycleChoice(
+            label = laterLabel,
+            selected = laterSelected,
+            enabled = !saving,
+            onClick = { pickerOpen = true },
+            modifier = Modifier.fillMaxWidth().testTag("cycle_start_later")
+        )
+    }
     HabitSubtitle(stringResource(R.string.cycle_start_preview, homeDate(selected)))
     HabitSubtitle(stringResource(R.string.cycle_start_gap))
     if (pickerOpen) {

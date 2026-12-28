@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cycle_summary_title">Cykl zakończony</string>
+    <string name="cycle_summary_title">Podsumowanie cyklu</string>
+    <string name="cycle_summary_completed">CYKL ZAKOŃCZONY</string>
     <string name="cycle_history_title">Historia cyklu</string>
     <string name="cycle_continuation_title">Kontynuacja nawyku</string>
     <string name="cycle_date_range">%1$s – %2$s · %3$s</string>
@@ -10,11 +11,11 @@
     <string name="cycle_final_points">Saldo końcowe punktów cyklu</string>
     <string name="cycle_longest_streak">Najdłuższa seria regularności</string>
     <string name="cycle_settled_periods">Rozliczone okresy</string>
-    <string name="cycle_period_counts">Pełne sukcesy %1$d · Warunkowe %2$d · Nieudane %3$d · Pokryte przez Pomiń %4$d</string>
-    <string name="cycle_allowances">Jednostki Pomiń %1$d/%2$d · Rozpoczęcia pauzy %3$d/%4$d · Dni pauzy %5$d</string>
+    <string name="cycle_period_counts">Pełne sukcesy %1$d · Warunkowe %2$d · Nieudane %3$d · Okresy w całości pokryte pominięciami %4$d</string>
+    <string name="cycle_allowances">Wykorzystane pominięcia %1$d/%2$d · Wykorzystane pauzy %3$d/%4$d · Dni pauzy %5$d</string>
     <string name="cycle_failure_streaks">Seria niepowodzeń na koniec %1$s · Najdłuższa %2$s</string>
     <string name="cycle_partial_week">Ostatni częściowy tydzień</string>
-    <string name="cycle_partial_week_details">Aktywne dni %1$d · Próg %2$d · Wykonania %3$d · Jednostki Pomiń %4$d</string>
+    <string name="cycle_partial_week_details">Aktywne dni %1$d · Próg %2$d · Wykonania %3$d · Wykorzystane pominięcia %4$d</string>
     <string name="cycle_partial_week_outcome">%1$s · %2$d pkt</string>
     <string name="cycle_full_success">Pełny sukces</string>
     <string name="cycle_conditional">Wynik warunkowy</string>

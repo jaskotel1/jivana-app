@@ -88,14 +88,7 @@ internal fun CycleSummaryRoute(
         else -> R.string.cycle_summary_title
     }
     val summaryScroll = rememberScrollState()
-    Scaffold(topBar = {
-        AppTopBar(
-            stringResource(title),
-            up,
-            isDetail = true,
-            startAlignedTitle = compactCycleLayout()
-        )
-    }) { insets ->
+    Scaffold(topBar = { CycleTopBar(title, up) }) { insets ->
         Box(
             Modifier.fillMaxSize().padding(insets),
             contentAlignment = Alignment.TopCenter
@@ -129,6 +122,24 @@ internal fun CycleSummaryRoute(
             }
         }
     }
+}
+
+@Composable
+private fun CycleTopBar(title: Int, onBack: () -> Unit) {
+    val compact = compactCycleLayout()
+    val typography = MaterialTheme.typography
+    val style = if (compact && title == R.string.cycle_summary_title) {
+        typography.titleMedium
+    } else {
+        typography.titleLarge
+    }
+    AppTopBar(
+        stringResource(title),
+        onBack,
+        isDetail = true,
+        startAlignedTitle = compact,
+        titleStyle = style
+    )
 }
 
 @Composable
@@ -178,7 +189,11 @@ private fun CycleSummaryContent(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(stringResource(R.string.home_completed), style = MaterialTheme.typography.labelLarge)
+        Text(
+            stringResource(R.string.cycle_summary_completed),
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.labelLarge
+        )
         CycleHabitHeading(result.habit.name)
         HabitSubtitle(
             stringResource(

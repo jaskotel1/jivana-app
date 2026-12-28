@@ -31,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
@@ -148,7 +149,8 @@ fun AppTopBar(
     isDetail: Boolean = false,
     showTitle: Boolean = true,
     actionSlot: (@Composable () -> Unit)? = null,
-    startAlignedTitle: Boolean = false
+    startAlignedTitle: Boolean = false,
+    titleStyle: TextStyle = MaterialTheme.typography.titleLarge
 ) {
     Surface(
         modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars),
@@ -165,7 +167,7 @@ fun AppTopBar(
                     Modifier.fillMaxWidth().align(Alignment.Center)
                         .padding(start = 54.dp, end = if (startAlignedTitle) 0.dp else 54.dp)
                         .semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
+                    style = titleStyle,
                     textAlign = if (startAlignedTitle) TextAlign.Start else TextAlign.Center
                 )
             }

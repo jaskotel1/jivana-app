@@ -41,3 +41,13 @@ Pełną regresję uruchomiono dla `df780ad`. Rewizja `f089c14` zawęża zmianę 
 [Rzeczywiste zrzuty z API 35](../product/screenshots/jiv-80-api35/README.md).
 
 Szczegółowy TalkBack ma status **NOT RUN** zgodnie z bieżącą strategią i decyzją w JIV-80. Rutynowe PROD oraz API 26/36/37 mają status **NOT RUN**. Zmiana korzysta ze wspólnych źródeł i istniejącego właściciela nawigacji, a migracja dodaje tabelę i klucz obcy obsługiwane przez Room. Regresja wydania, środowisko produkcyjne i pełny audyt dostępności pozostają na bramce MVP.
+
+## Poprawki do ponownego odbioru PR #84
+
+Zakres to tytuł i status S9, znaczniki oceny i daty oraz polskie etykiety już obliczonych statystyk. Największe ryzyko to łamanie tytułu i dłuższych etykiet przy 320 dp / 200% oraz mylące zaznaczenie po powrocie z kalendarza. Węższy widok używa mniejszego stylu nagłówka i pionowych opcji oceny. Ocena i data korzystają z tej samej prezentacji jednokrotnego wyboru opartej na aktualnym stanie ekranu.
+
+- **PASS** dla `ktlintCheck`, `detekt`, `lintDevDebug`, `assembleDevDebug` i `assembleDevDebugAndroidTest`. Pierwszy detekt wskazał złożoność funkcji ekranu po rozbudowaniu konfiguracji nagłówka. Wydzielenie kompozycji nagłówka usunęło ten błąd. Ponowny build pojedynczą sesją Gradle odtworzył także pliki wyjściowe po kolizji z wcześniejszą sesją na Windows.
+- **PASS** dla 6 testów `CycleSummaryScreenTest` i `DesignSystemTest` na DEV API 35. Sprawdzono między innymi obecność tytułu i statusu, przejście z niezaznaczonej na zaznaczoną ocenę oraz przełączanie podświetlenia po potwierdzeniu późniejszej daty i powrocie do najwcześniejszej. Preflight potwierdził `Normal DEV data` i `Device time`.
+- **PASS** dla renderu PL/EN na API 35 w układzie standardowym i 320 dp / 200%. Rozliczenia DAILY pokazują wszystkie trzy nowe polskie etykiety, a częściowy tydzień pokazuje wykorzystane pominięcia w obrębie tygodnia. Dla dat są zrzuty obu stanów wyboru. [Zrzuty do ponownego odbioru](../product/screenshots/jiv-80-api35/visual-refinements/README.md).
+
+Pełna instrumentacja DEV, osobna instrumentacja migracji, PROD i dodatkowe wersje Androida mają w tym przebiegu status **NOT RUN** ze względu na zakres poprawek prezentacji i zasobów. Szczegółowy TalkBack należy do końcowego audytu MVP. Odbiór wizualny należy do właściciela.

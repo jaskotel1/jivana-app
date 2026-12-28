@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cycle_summary_title">Cycle complete</string>
+    <string name="cycle_summary_title">Cycle summary</string>
+    <string name="cycle_summary_completed">CYCLE COMPLETE</string>
     <string name="cycle_history_title">Cycle history</string>
     <string name="cycle_continuation_title">Continue habit</string>
     <string name="cycle_date_range">%1$s – %2$s · %3$s</string>

@@ -4,10 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -20,6 +17,7 @@ import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.CardHeading
 import com.uniccomj.jivana.core.ui.components.CozyCard
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
+import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.domain.model.CycleEaseRating
 import com.uniccomj.jivana.domain.model.HabitCycleResult
 import com.uniccomj.jivana.presentation.home.HabitSubtitle
@@ -62,25 +60,31 @@ private fun RatingChoices(
     enabled: Boolean,
     onSelect: (CycleEaseRating) -> Unit
 ) {
-    val choices: @Composable (Modifier) -> Unit = { modifier ->
-        CycleEaseRating.entries.forEach { rating ->
-            FilterChip(
-                selected = rating == selected,
-                onClick = { onSelect(rating) },
-                label = { Text(stringResource(rating.label())) },
-                enabled = enabled,
-                modifier = modifier.heightIn(min = 48.dp)
-            )
-        }
+    val choice: @Composable (CycleEaseRating, Modifier) -> Unit = { rating, modifier ->
+        CycleChoice(
+            label = stringResource(rating.label()),
+            selected = rating == selected,
+            enabled = enabled,
+            onClick = { onSelect(rating) },
+            modifier = modifier
+        )
     }
     if (compactCycleLayout()) {
-        Column(Modifier.fillMaxWidth().selectableGroup()) { choices(Modifier.fillMaxWidth()) }
+        Column(
+            Modifier.fillMaxWidth().selectableGroup(),
+            verticalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)
+        ) {
+            CycleEaseRating.entries.forEach { choice(it, Modifier.fillMaxWidth()) }
+        }
     } else {
         Row(
             Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            choices(Modifier.weight(1f))
+            CycleEaseRating.entries.forEach { rating ->
+                val weight = if (rating == CycleEaseRating.MANAGEABLE) 1.35f else 1f
+                choice(rating, Modifier.weight(weight))
+            }
         }
     }
 }

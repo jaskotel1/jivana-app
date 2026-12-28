@@ -3,6 +3,8 @@ package com.uniccomj.jivana.presentation.cyclecompletion
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -57,10 +59,15 @@ class CycleSummaryScreenTest {
         var catalogOpened = 0
         show(source, onAdd = { catalogOpened++ })
         waitFor("cycle_save_rating")
+        compose.onNodeWithText(context.getString(R.string.cycle_summary_title)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.cycle_summary_completed))
+            .performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.cycle_jive_hidden)).assertExists()
         compose.onNodeWithTag("cycle_save_rating").performScrollTo().assertIsNotEnabled()
-        compose.onNodeWithText(context.getString(R.string.cycle_manageable)).performScrollTo()
-            .performClick()
+        val manageable = compose.onNodeWithText(context.getString(R.string.cycle_manageable))
+        manageable.performScrollTo().assertIsNotSelected().performClick()
+        manageable.assertIsSelected()
+        compose.onNodeWithText(context.getString(R.string.cycle_easy)).assertIsNotSelected()
         click("cycle_save_rating")
         waitFor("cycle_rating_saved")
         click("cycle_add_habit")
@@ -70,6 +77,24 @@ class CycleSummaryScreenTest {
         waitFor("cycle_go_to_habit")
         click("cycle_add_habit")
         compose.runOnIdle { assertEquals(2, catalogOpened) }
+    }
+
+    @Test
+    fun startDateHighlightsOnlyTheConfirmedChoice() {
+        show(prepare())
+        waitFor("cycle_continue")
+        click("cycle_continue")
+        val today = compose.onNodeWithTag("cycle_start_today")
+        val later = compose.onNodeWithTag("cycle_start_later")
+        today.assertIsSelected()
+        later.assertIsNotSelected()
+        later.performScrollTo().performClick()
+        compose.onNodeWithTag("habit_date_confirm").performClick()
+        today.assertIsNotSelected()
+        later.assertIsSelected()
+        today.performScrollTo().performClick()
+        today.assertIsSelected()
+        later.assertIsNotSelected()
     }
 
     @Test
