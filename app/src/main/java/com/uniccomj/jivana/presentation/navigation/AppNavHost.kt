@@ -41,8 +41,6 @@ import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveReaction
 import com.uniccomj.jivana.presentation.avatar.JiveScreen
 import com.uniccomj.jivana.presentation.avatar.JiveScreenState
-import com.uniccomj.jivana.presentation.cyclecompletion.CompletedCycleHistory
-import com.uniccomj.jivana.presentation.cyclecompletion.CompletedCycleHistoryViewModel
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitRoute
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitViewModel
 import com.uniccomj.jivana.presentation.home.AddHabitButton
@@ -140,13 +138,12 @@ private fun NavGraphBuilder.mainSections(
                         )
 
                         MainTab.Progress -> if (homeViewModel != null && viewModelFactory != null) {
-                            val history: CompletedCycleHistoryViewModel = viewModel(
-                                viewModelStoreOwner = entry,
-                                factory = viewModelFactory
+                            ProgressDestination(
+                                entry,
+                                navController,
+                                viewModelFactory,
+                                homeViewModel
                             )
-                            CompletedCycleHistory(history) { id ->
-                                navController.openCycleSummary(id, fromProgress = true)
-                            }
                         } else {
                             SectionEntryScreen(R.string.navigation_progress_intro)
                         }
@@ -158,6 +155,9 @@ private fun NavGraphBuilder.mainSections(
                         )
                     }
                 }
+            }
+            if (tab == MainTab.Progress) {
+                progressDestinations(navController, viewModelFactory, homeViewModel)
             }
         }
     }
@@ -197,10 +197,11 @@ private fun JiveDestination(
 }
 
 @Composable
-private fun MainSectionScaffold(
+internal fun MainSectionScaffold(
     tab: MainTab,
     navController: NavHostController,
     entry: NavBackStackEntry,
+    detailTitle: Int? = null,
     content: @Composable () -> Unit
 ) {
     val openSettings = {
@@ -220,8 +221,8 @@ private fun MainSectionScaffold(
         topBar = {
             if (tab != MainTab.Home) {
                 NavigationTopBar(
-                    stringResource(tab.titleRes),
-                    isSettings = false,
+                    stringResource(detailTitle ?: tab.titleRes),
+                    isSettings = detailTitle != null,
                     onSettings = openSettings,
                     onBack = navController::returnToSource
                 )

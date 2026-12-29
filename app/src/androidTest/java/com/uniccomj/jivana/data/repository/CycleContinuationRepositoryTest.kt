@@ -5,18 +5,22 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.domain.model.CycleEaseRating
+import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.HabitCapacityAvailability
+import com.uniccomj.jivana.domain.model.HabitCapacityPolicy
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
 import com.uniccomj.jivana.domain.model.HabitCyclePolicySnapshot
 import com.uniccomj.jivana.domain.model.HabitCycleResultStatus
 import com.uniccomj.jivana.domain.model.HabitCycleStatus
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.model.ProgressSelection
 import com.uniccomj.jivana.domain.repository.CycleContinuationException
 import com.uniccomj.jivana.domain.repository.CycleContinuationRejection
 import com.uniccomj.jivana.domain.repository.CyclePointsException
 import com.uniccomj.jivana.domain.repository.CyclePointsRejection
 import com.uniccomj.jivana.domain.repository.HabitOperationException
+import com.uniccomj.jivana.domain.time.BusinessTime
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.JiveScoringConfig
 import java.time.Clock
@@ -120,6 +124,27 @@ class CycleContinuationRepositoryTest {
                 )
                 assertEquals(3, newPeriod.activeDays)
                 assertEquals(2, newPeriod.effectiveTarget)
+                val readAt = friday.plusDays(3).atStartOfDay(ZoneOffset.UTC).toInstant()
+                val progress = RoomHabitProgressRepository(
+                    db,
+                    BusinessTime(Clock.fixed(readAt, ZoneOffset.UTC)),
+                    CyclePointsPolicy(),
+                    HabitCapacityPolicy(),
+                    HabitCapacityAvailability(true)
+                )
+                val historical = checkNotNull(
+                    progress.observe(ProgressSelection(habit, first.id), null).first().selected
+                )
+                val current = checkNotNull(
+                    progress.observe(ProgressSelection(habit, second.id), null).first().selected
+                )
+                assertEquals(frozen.completionDates.toSet(), historical.completedDates)
+                assertEquals(frozen.periods, historical.periods)
+                assertEquals(frozen.finalBalance, historical.balance)
+                assertEquals(2, current.entry.number)
+                assertEquals(setOf(friday, friday.plusDays(1)), current.completedDates)
+                assertTrue(current.points.all { it.cycleId == second.id })
+                assertEquals(first.id, historical.periods.last().id.cycleId)
                 first.id to frozen
             }
             openDatabase(name).useDatabase { db ->

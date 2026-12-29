@@ -8,6 +8,7 @@ import com.uniccomj.jivana.data.local.entity.HabitEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
+@Suppress("TooManyFunctions") // These queries intentionally share the habit table and ordering.
 abstract class HabitDao {
     @Transaction
     open suspend fun insert(habit: HabitEntity) {
@@ -31,6 +32,9 @@ abstract class HabitDao {
 
     @Query("SELECT * FROM habits WHERE archivedAtEpochMillis IS NULL ORDER BY creationOrder, id")
     abstract suspend fun getActiveInCreationOrder(): List<HabitEntity>
+
+    @Query("SELECT * FROM habits ORDER BY creationOrder, id")
+    abstract suspend fun allInCreationOrder(): List<HabitEntity>
 
     @Query("SELECT * FROM habits WHERE archivedAtEpochMillis IS NULL ORDER BY startEpochDay, id")
     abstract fun observeActiveHabits(): Flow<List<HabitEntity>>

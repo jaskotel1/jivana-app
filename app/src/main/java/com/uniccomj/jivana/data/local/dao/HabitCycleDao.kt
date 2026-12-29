@@ -113,6 +113,9 @@ interface HabitCycleDao {
     @Query("SELECT * FROM cycle_finalizations WHERE cycleId = :cycleId")
     suspend fun finalization(cycleId: String): CycleFinalizationEntity?
 
+    @Query("SELECT * FROM cycle_finalizations")
+    suspend fun allFinalizations(): List<CycleFinalizationEntity>
+
     @Query(
         """
         SELECT c.id AS cycleId, h.name AS habitName, c.startEpochDay, f.lastActiveEpochDay
