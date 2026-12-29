@@ -1,7 +1,7 @@
 # JIV-104 — Katalog i konfigurator nawyku
 
-**Kierunek wizualny PL zaakceptowany przez właściciela 29.12.2026.** [Zapis akceptacji w Linear](https://linear.app/jivana/issue/JIV-104#comment-55b01f89-6fbc-49a9-ab3a-149afbc0bd03). [Makiety PL i EN](design-references/catalog-mockups/README.md).
-Wersja EN i doprecyzowania w sekcji 9 są przekazane do przeglądu, nie są jeszcze osobną akceptacją. Baza audytu: `develop` na `0c6b66bef3611ec468188cb0e66a3d4efe6df2d0`. Dokument stanowi przekazanie do JIV-119 i JIV-105; nie implementuje zmian w aplikacji.
+**Projekt PL/EN i decyzje z sekcji 9 zaakceptowane przez właściciela 29.12.2026.** [Akceptacja kierunku PL](https://linear.app/jivana/issue/JIV-104#comment-55b01f89-6fbc-49a9-ab3a-149afbc0bd03) · [Końcowa akceptacja EN i decyzji](https://linear.app/jivana/issue/JIV-104#comment-8df32ece-4185-4397-8712-b2c1203e9bc8) · [Makiety PL i EN](design-references/catalog-mockups/README.md).
+Akceptacja dotyczy projektu, nie renderu działającej aplikacji ani scalenia PR. Baza audytu: `develop` na `0c6b66bef3611ec468188cb0e66a3d4efe6df2d0`. Dokument stanowi przekazanie do JIV-119 i JIV-105; nie implementuje zmian w aplikacji.
 
 Obowiązujące kontrakty: [MVP](JIVANA_MVP_EXPANSION_SPEC.md), [podróż i nawigacja](mvp-journey-navigation.md), [Home](HOME_SPEC.md), [Playful Cozy](jivana-design-system.md), [strategia testowania](../development/testing-strategy.md). Zachować działającą ścieżkę JIV-54, w tym istniejące repozytorium i walidacje.
 
@@ -54,14 +54,14 @@ Nie dodawać pola „wykonaj/unikaj”, rodzaju nawyku innego niż istniejąca c
 | Zapisywanie / odtwarzanie | Informacja w CTA, niedostępne powtórzenie akcji; brak fałszywego sukcesu. SavedStateHandle oraz istniejący requestToken zachowują dane, wybór i wynik; bez nowego mechanizmu persystencji. |
 | Błąd odczytu/zapisu | Widoczny komunikat „Nie udało się zapisać nawyku. Wprowadzone dane zostały zachowane. Spróbuj ponownie.” / “Could not save your habit. Your entries are preserved. Please try again.” Retry jawnie inicjowany przez użytkownika, nie dodawać rekordu przy błędzie. Nie mylić z brakiem wyników wyszukiwania. |
 | Brak wolnego miejsca przed wejściem | Home pokazuje rzeczywistą pojemność, stan zapełnienia i przyczynę blokady. Zachowuje dostęp do istniejących nawyków i zarządzania nimi. Profil startuje od jednego miejsca, a trwałe przyznania wynikają z JIV-88, nie z UI katalogu. |
-| Konflikt miejsca przy zapisie | Atomowa weryfikacja pojemności w domenie; jeżeli ostatnie miejsce zostało zajęte, pokaż powód, zachowaj pełny szkic i nie twórz kolejnego rekordu. Odśwież aktualną pojemność/Home; jawne ponowne sprawdzenie lub ponowienie zapisu według istniejącej domeny, nigdy automatyczny zapis. Przycisk „Sprawdź dostępność” w makiecie oznacza odświeżenie, a nie zmianę pojemności (sekcja 9). |
+| Konflikt miejsca przy zapisie | Atomowa weryfikacja pojemności w domenie; jeżeli ostatnie miejsce zostało zajęte, pokaż powód, zachowaj pełny szkic i nie twórz kolejnego rekordu. Odśwież aktualną pojemność/Home; jawne „Sprawdź dostępność” nie zapisuje nawyku. Po odzyskaniu wolnego miejsca przywróć „Zapisz nawyk”, nigdy automatyczny zapis. Przycisk „Sprawdź dostępność” w makiecie oznacza odświeżenie, a nie zmianę pojemności (sekcja 9). |
 | Opuszczenie flow | Potwierdzenie odrzucenia rozpoczętego szkicu. „Kontynuuj edycję” zachowuje szkic, „Odrzuć zmiany” zamyka flow. Nie wywoływać odrzucenia przy samym powrocie do katalogu; osobna akcja przy zmianie wyboru zgodnie z sekcją 9. |
 
 Każdy niezarchiwizowany nawyk zajmuje miejsce również przed startem, podczas pauzy i po zakończeniu cyklu. Archiwizacja zwalnia zajętość, trwałe przyznanie pozostaje. Zachować starsze profile ponad limit bez automatycznych zmian.
 
 ## 5. PL/EN — lokalizacja i etykiety
 
-W makietach użyto istniejących odpowiedników zasobów, uzupełniając jedynie brakujące copy. Używać `strings.xml`, `plurals` dla liczników propozycji, wyników i razy; formatowanie dat według locale aplikacji. Bez tekstu zaszytego w ikonach. Proponowane nowe lub doprecyzowane etykiety do akceptacji EN:
+W makietach użyto istniejących odpowiedników zasobów, uzupełniając jedynie brakujące copy. Używać `strings.xml`, `plurals` dla liczników propozycji, wyników i razy; formatowanie dat według locale aplikacji. Bez tekstu zaszytego w ikonach. Zaakceptowane nowe lub doprecyzowane etykiety PL/EN:
 
 | PL | EN |
 | --- | --- |
@@ -83,7 +83,7 @@ W makietach użyto istniejących odpowiedników zasobów, uzupełniając jedynie
 | Zarchiwizuj nawyk, aby zwolnić miejsce. Dane formularza zostały zachowane. | Archive a habit to free a slot. Your entries are preserved. |
 | Sprawdź dostępność | Check availability |
 
-Nie wyświetlać technicznych nazw DAILY, WEEKLY_TARGET, ID, tokenów ani flag. Użyć gramatycznie poprawnych form „1 raz”, „2–4 razy”, „5–7 razy” oraz “1 time”, “2–7 times”. Wersja EN pozostaje do przeglądu właściciela; istniejące tłumaczenia 16 szablonów zachować.
+Nie wyświetlać technicznych nazw DAILY, WEEKLY_TARGET, ID, tokenów ani flag. Użyć gramatycznie poprawnych form „1 raz”, „2–4 razy”, „5–7 razy” oraz “1 time”, “2–7 times”. Wersja EN jest zaakceptowana; istniejące tłumaczenia 16 szablonów zachować.
 
 ## 6. Dostępność i responsywność
 
@@ -110,14 +110,14 @@ Brak zmian w schemacie Room, regułach pojemności, 60 aktywnych dniach, tygodni
 | Zapis | Oficjalny use case, podwójny tap, obrót/restart, błąd storage, retry, atomowy wyścig na ostatnie miejsce; zachowane dane i brak duplikatu. |
 | UI i regresja | PL/EN 411 dp / 100% i 320 dp / 200%; kontrast, semantyka, długie etykiety, fokus, klawiatura; DEV API 35 + ukierunkowana regresja wg AGENTS.md; pełna regresja przed merge major feature; TalkBack szczegółowo w MVP. |
 
-W JIV-104: przegląd plików i odnośników, inspekcja 11 makiet PL oraz odpowiedników EN (statyczne koncepcje). Brak zmian wykonywalnych, dlatego testy JVM, Gradle/Android, emulator i TalkBack **NOT RUN** w dokumentacyjnym PR. Wyniki wykonawcze należą do JIV-105, a eksport ikon i pomiar do JIV-119. Nie scalać ani nie zaczynać downstream, dopóki brak wymaganej akceptacji.
+W JIV-104: przegląd plików i odnośników, inspekcja 11 makiet PL oraz odpowiedników EN (statyczne koncepcje). Brak zmian wykonywalnych, dlatego testy JVM, Gradle/Android, emulator i TalkBack **NOT RUN** w dokumentacyjnym PR. Wyniki wykonawcze należą do JIV-105, a eksport ikon i pomiar do JIV-119. Nie scalać bez osobnej zgody właściciela. Po scaleniu projektu realizować JIV-119 przed JIV-105.
 
-## 9. Doprecyzowania do akceptacji przed zamknięciem JIV-104
+## 9. Zatwierdzone decyzje (29.12.2026)
 
-1. **Nowe startery** (wcześniej uzgodnione w JIV-54, brakujące w aplikacji): w kategorii Zdrowie, domyślnie DAILY, edytowalne jak pozostałe. Proponowane copy: „Bez podjadania” / “Avoid snacking” — „Zaplanuj posiłki i ogranicz nieplanowane przekąski.” / “Plan your meals and reduce unplanned snacking.”; „Regularny sen” / “Regular sleep” — „Kładź się spać o ustalonej porze.” / “Go to bed at a regular time.”. Żadna specjalna mechanika wykonaj/unikaj.
-2. **Zmiana wyboru** w katalogu: obecnie ponowne wybranie tego samego szablonu odzyskuje szkic, inny wybór inicjuje nowy. Proponowane zabezpieczenie: jeśli użytkownik rzeczywiście zmienił dotychczasowe pola, potwierdzenie zamiany szkicu przy wyborze innego szablonu/custom; anulowanie zachowuje wcześniejszy wybór. Bez faktycznej edycji bez dodatkowego dialogu. Nie mylić tego dialogu z powrotem do katalogu ani zmieniać innych zasad trwałości.
-3. **Konflikt przy zapisie**: proponowany jawny „Sprawdź dostępność” odświeża odczyt pojemności bez próby tworzenia; po odzyskaniu miejsca powraca jawne „Zapisz nawyk”. Jeśli aktualna architektura nie oferuje bezpiecznego odczytu w tym kontekście, zachować istniejące jawne ponowienie zapisu przez atomowy use case i uzgodnić równoważny komunikat przed implementacją. Bez nowej reguły przyznawania miejsc i bez automatycznego archiwizowania.
-4. **Przegląd EN**: zatwierdzić plansze EN i dwujęzyczne copy tej specyfikacji. PL kierunek jest zatwierdzony; dokładny render Compose i pomiary dostępności pozostają częścią implementacji.
+1. **Nowe startery** (wcześniej uzgodnione w JIV-54, brakujące w aplikacji): w kategorii Zdrowie, domyślnie DAILY, edytowalne jak pozostałe. Zatwierdzone copy: „Bez podjadania” / “Avoid snacking” — „Zaplanuj posiłki i ogranicz nieplanowane przekąski.” / “Plan your meals and reduce unplanned snacking.”; „Regularny sen” / “Regular sleep” — „Kładź się spać o ustalonej porze.” / “Go to bed at a regular time.”. Żadna specjalna mechanika wykonaj/unikaj.
+2. **Zmiana wyboru** w katalogu: obecnie ponowne wybranie tego samego szablonu odzyskuje szkic, inny wybór inicjuje nowy. Zatwierdzone zabezpieczenie: jeśli użytkownik rzeczywiście zmienił dotychczasowe pola, potwierdzenie zamiany szkicu przy wyborze innego szablonu/custom; anulowanie zachowuje wcześniejszy wybór. Bez faktycznej edycji bez dodatkowego dialogu. Nie mylić tego dialogu z powrotem do katalogu ani zmieniać innych zasad trwałości.
+3. **Konflikt przy zapisie**: jawny „Sprawdź dostępność” odświeża odczyt pojemności bez próby tworzenia; po odzyskaniu miejsca powraca jawne „Zapisz nawyk”. Jeśli aktualna architektura nie oferuje bezpiecznego odczytu w tym kontekście, dostarczyć zgodny z JIV-88 odczyt stanu albo zgłosić blocker do uzgodnienia; nie zastępować sprawdzenia dostępności próbą zapisu bez akceptacji właściciela. Bez nowej reguły przyznawania miejsc i bez automatycznego archiwizowania.
+4. **Przegląd EN**: plansze EN i dwujęzyczne copy tej specyfikacji zatwierdzone wraz z wcześniejszym kierunkiem PL. Dokładny render Compose i pomiary dostępności pozostają częścią implementacji.
 
 ## Zależności
 
