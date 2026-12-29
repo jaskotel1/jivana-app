@@ -63,7 +63,7 @@ i dokumentacji. Nie zmieniono domeny, Room v14, ledgera ani reguł korekty.
 | --- | --- |
 | Zakres zmian, `git diff --check`, zgodność kluczy i formatów zasobów PL/EN | PASS |
 | Kontrast kolorów plakietek na obu końcach gradientów, obliczenie na płaskich kolorach | PASS: zielone 5,59–6,50:1, pomarańczowe 5,61–6,37:1 |
-| ktlint, detekt, lint DEV, testy JVM, build DEV | Pierwsze CI (52543855355): FAIL detekt — trzy reguły organizacji kodu; pozostałe etapy nieukończone. Po rozdzieleniu komponentów i nazwaniu stałej oczekuje na ponowne CI. Lokalnie NOT RUN (brak checkoutu z SDK) |
+| ktlint, detekt, lint DEV, testy JVM, build DEV | Pierwsze CI (52543855355): FAIL detekt — trzy reguły organizacji kodu; pozostałe etapy nieukończone. Drugie CI (52544857280): detekt PASS; ktlint FAIL (trzy linie powyżej limitu). Po poprawie formatowania oczekuje na ponowne CI. Lokalnie NOT RUN (brak checkoutu z SDK) |
 | Nowe asercje układu etykiet w `NavigationEvidenceTest` oraz `ProgressMonthLayoutTest` | NOT RUN: brak dostępnego SDK, ADB i emulatora |
 | API 35: 411 dp / 100% oraz 320 dp / 200%, PL/EN, zrzuty, kontrast renderu, rzeczywiste cele dotykowe | NOT RUN: brak emulatora |
 | Pełna regresja instrumentacji DEV | NOT RUN — po odbiorze wizualnym |

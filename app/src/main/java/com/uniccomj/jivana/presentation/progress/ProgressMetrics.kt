@@ -81,6 +81,8 @@ internal fun ProgressMetricPicture(@DrawableRes icon: Int, modifier: Modifier = 
     }
 }
 
+private val MetricChipShape = RoundedCornerShape(percent = 50)
+
 internal enum class ProgressChipTone { SUCCESS, WARNING, NEUTRAL }
 
 @Composable
@@ -101,7 +103,7 @@ internal fun ProgressValueChip(
             Triple(HomeVisualTokens.LavenderTop, HomeVisualTokens.LavenderBottom, colors.primary)
     }
     Box(
-        modifier.clip(RoundedCornerShape(percent = 50)).background(Brush.verticalGradient(listOf(top, bottom)))
+        modifier.clip(MetricChipShape).background(Brush.verticalGradient(listOf(top, bottom)))
             .padding(horizontal = 10.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -125,9 +127,10 @@ internal fun EmptyCalendarPicture() {
             val cellWidth = size.width * CalendarCellWidth
             val radius = cellWidth * CalendarCellRoundness
             repeat(CalendarRows) { row ->
+                // Follow the slight slant of the visible paper.
+                val rowLeft = CalendarGridLeft - row * CalendarRowShift
                 repeat(CalendarColumns) { column ->
-                    // Follow the slight slant of the visible paper.
-                    val left = CalendarGridLeft + column * CalendarColumnStep - row * CalendarRowShift
+                    val left = rowLeft + column * CalendarColumnStep
                     drawRoundRect(
                         color = cellColor,
                         topLeft = Offset(

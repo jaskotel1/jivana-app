@@ -255,7 +255,9 @@ private fun WeekList(
                         Box(Modifier.weight(1f)) {
                             CardHeading(rangeLabel(period.id.startDate, period.endDate))
                         }
-                        Box(Modifier.weight(WeekOutcomeColumnWeight)) { WeekStatus(history, period) }
+                        Box(Modifier.weight(WeekOutcomeColumnWeight)) {
+                            WeekStatus(history, period)
+                        }
                     }
                 }
             }
