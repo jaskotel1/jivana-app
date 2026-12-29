@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="progress_ratio">%1$d / %2$d</string>
+    <string name="progress_metric_number">%1$d</string>
+    <string name="progress_active_days_caption">aktywnych dni</string>
+    <string name="progress_profile_days_caption">dni profilu</string>
+    <plurals name="progress_execution_caption">
+        <item quantity="one">wykonanie</item>
+        <item quantity="few">wykonania</item>
+        <item quantity="many">wykonań</item>
+        <item quantity="other">wykonań</item>
+    </plurals>
     <string name="progress_archive">Archiwum i cykle</string>
     <string name="progress_archived_habits">Archiwalne nawyki</string>
     <string name="progress_all_habits">Wszystkie nawyki</string>

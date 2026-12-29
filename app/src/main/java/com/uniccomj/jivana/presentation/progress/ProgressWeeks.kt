@@ -1,5 +1,8 @@
 package com.uniccomj.jivana.presentation.progress
 
+import android.icu.text.DateIntervalFormat
+import android.icu.util.DateInterval
+import android.icu.util.TimeZone
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -38,6 +43,7 @@ import com.uniccomj.jivana.domain.model.ProgressHistory
 import com.uniccomj.jivana.domain.usecase.day
 import com.uniccomj.jivana.domain.usecase.weeks
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 @Composable
 internal fun WeeklyOverview(history: ProgressHistory, onWeek: (LocalDate) -> Unit) {
@@ -73,25 +79,12 @@ internal fun WeekDetails(
         } else {
             R.string.progress_weekly_goal
         }
-        ProgressHeading(stringResource(title), R.drawable.ic_progress_workout)
+        ProgressHeading(stringResource(title), R.drawable.ic_cozy_calendar)
         Text(rangeLabel(period.id.startDate, period.endDate))
-        WeekProgress(history, period)
-        Text(stringResource(R.string.progress_weekly_target, goal))
-        if (period.activeDays > 0) {
-            Text(
-                stringResource(
-                    R.string.progress_weekly_threshold,
-                    period.activeDays,
-                    period.effectiveTarget
-                )
-            )
-        }
-        if (period.skipCount > 0) {
-            Text(pluralStringResource(R.plurals.progress_skips, period.skipCount, period.skipCount))
-            Text(stringResource(R.string.progress_weekly_after_skip, period.requiredAfterSkip))
-        }
+        WeekProgress(history, period, illustrated = true)
+        WeekRequirements(goal, period)
         ProgressDivider()
-        WeekStatus(history, period)
+        WeekStatus(history, period, showCount = false)
     }
     WeekList(
         history,
@@ -101,6 +94,31 @@ internal fun WeekDetails(
         onOpen(ProgressOpen(ProgressScreen.WEEK, history.entry.selection, it))
     }
     WeekDates(history, period, onOpen)
+}
+
+@Composable
+private fun WeekRequirements(goal: Int, period: HabitPeriod) {
+    val goalLabel = stringResource(R.string.progress_weekly_target, goal)
+    if (period.activeDays == 0) {
+        Text(goalLabel, style = MaterialTheme.typography.bodyMedium)
+    } else {
+        ProgressPair(
+            first = { Text(goalLabel, style = MaterialTheme.typography.bodyMedium) },
+            second = {
+                Text(
+                    stringResource(
+                        R.string.progress_weekly_threshold,
+                        period.activeDays,
+                        period.effectiveTarget
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        )
+    }
+    if (period.skipCount > 0) {
+        Text(stringResource(R.string.progress_weekly_after_skip, period.requiredAfterSkip))
+    }
 }
 
 @Composable
@@ -139,18 +157,30 @@ private fun WeekDates(
 }
 
 @Composable
-private fun WeekProgress(history: ProgressHistory, period: HabitPeriod) {
+private fun WeekProgress(
+    history: ProgressHistory,
+    period: HabitPeriod,
+    illustrated: Boolean = false
+) {
     if (period.effectiveTarget == 0) {
-        WeekStatus(history, period)
+        if (!illustrated) WeekStatus(history, period)
         return
     }
-    ProgressNumber(
-        stringResource(
-            R.string.progress_weekly_counter,
-            period.completedDays,
-            period.effectiveTarget
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (illustrated) {
+            ProgressIllustration(
+                history.cycle.schedule.progressIllustration,
+                Modifier.size(if (progressCompact()) 52.dp else 72.dp)
+            )
+        }
+        ProgressRatio(
+            stringResource(R.string.progress_ratio, period.completedDays, period.effectiveTarget),
+            pluralStringResource(R.plurals.progress_execution_caption, period.completedDays)
         )
-    )
+    }
     WeekSegments(period)
     if (period.skipCount > 0) {
         Text(pluralStringResource(R.plurals.progress_skips, period.skipCount, period.skipCount))
@@ -218,15 +248,7 @@ private fun WeekList(
         if (periods.isEmpty()) Text(stringResource(R.string.progress_no_week))
         periods.forEach { period ->
             ProgressDivider()
-            Column(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .clickable(role = Role.Button) {
-                        onWeek(period.id.startDate)
-                    }.padding(vertical = 4.dp)
-            ) {
-                CardHeading(rangeLabel(period.id.startDate, period.endDate))
-                WeekStatus(history, period)
-            }
+            WeekResultRow(history, period) { onWeek(period.id.startDate) }
         }
         if (heading == R.string.progress_weekly_results) {
             Text(
@@ -238,8 +260,32 @@ private fun WeekList(
 }
 
 @Composable
-private fun WeekStatus(history: ProgressHistory, period: HabitPeriod) {
+private fun WeekResultRow(history: ProgressHistory, period: HabitPeriod, onClick: () -> Unit) {
+    val title = weekRowRange(period)
+    val row = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        .clickable(role = Role.Button, onClick = onClick).padding(vertical = 4.dp)
+    if (progressCompact()) {
+        Column(row, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            CardHeading(title)
+            WeekStatus(history, period)
+        }
+    } else {
+        Row(row, verticalAlignment = Alignment.CenterVertically) {
+            CardHeading(title, Modifier.weight(WeekRangeWeight).padding(end = 8.dp))
+            WeekStatus(history, period, Modifier.weight(WeekOutcomeWeight))
+        }
+    }
+}
+
+@Composable
+private fun WeekStatus(
+    history: ProgressHistory,
+    period: HabitPeriod,
+    modifier: Modifier = Modifier,
+    showCount: Boolean = true
+) {
     Row(
+        modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -250,9 +296,10 @@ private fun WeekStatus(history: ProgressHistory, period: HabitPeriod) {
                     period,
                     history.today,
                     history.entry.status == ProgressCycleStatus.PAUSED
-                )
+                ),
+                style = MaterialTheme.typography.titleSmall
             )
-            if (period.activeDays > 0) {
+            if (showCount && period.activeDays > 0) {
                 Text(
                     stringResource(
                         R.string.progress_weekly_counter,
@@ -266,4 +313,16 @@ private fun WeekStatus(history: ProgressHistory, period: HabitPeriod) {
     }
 }
 
+@Composable
+private fun weekRowRange(period: HabitPeriod): String {
+    val formatter = DateIntervalFormat.getInstance("yMMMd", LocalConfiguration.current.locales[0])
+    formatter.timeZone = TimeZone.getTimeZone("UTC")
+    val start = period.id.startDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    val end = period.endDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+    return formatter.format(DateInterval(start, end), StringBuffer(), java.text.FieldPosition(0))
+        .toString()
+}
+
 private const val WeeklyPreviewCount = 3
+private const val WeekRangeWeight = .42f
+private const val WeekOutcomeWeight = .58f

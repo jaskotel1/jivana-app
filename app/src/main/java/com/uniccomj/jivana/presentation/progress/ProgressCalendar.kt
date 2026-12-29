@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
@@ -106,30 +107,51 @@ internal fun ProgressCalendar(history: ProgressHistory, onDay: (LocalDate) -> Un
 }
 
 @Composable
-private fun MonthControls(
+internal fun MonthControls(
     month: YearMonth,
     first: YearMonth,
     last: YearMonth,
     onMonth: (YearMonth) -> Unit
 ) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        MonthArrow("‹", R.string.progress_calendar_previous, month > first) {
-            onMonth(month.minusMonths(1))
-        }
-        Text(
-            monthLabel(month),
-            Modifier.weight(1f).testTag("progress_month"),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center
-        )
-        MonthArrow("›", R.string.progress_calendar_next, month < last) {
-            onMonth(month.plusMonths(1))
+    val title = monthLabel(month)
+    val style = MaterialTheme.typography.titleLarge
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val titleWidth =
+        with(density) { measurer.measure(title, style, softWrap = false).size.width.toDp() }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val separateTitle = titleWidth + 104.dp > maxWidth
+        Column {
+            if (separateTitle) MonthTitle(title, Modifier.fillMaxWidth())
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                MonthArrow("‹", R.string.progress_calendar_previous, month > first) {
+                    onMonth(month.minusMonths(1))
+                }
+                if (separateTitle) {
+                    Box(Modifier.weight(1f))
+                } else {
+                    MonthTitle(title, Modifier.weight(1f))
+                }
+                MonthArrow("›", R.string.progress_calendar_next, month < last) {
+                    onMonth(month.plusMonths(1))
+                }
+            }
         }
     }
+}
+
+@Composable
+private fun MonthTitle(title: String, modifier: Modifier) {
+    Text(
+        title,
+        modifier.testTag("progress_month"),
+        style = MaterialTheme.typography.titleLarge,
+        textAlign = TextAlign.Center
+    )
 }
 
 @Composable

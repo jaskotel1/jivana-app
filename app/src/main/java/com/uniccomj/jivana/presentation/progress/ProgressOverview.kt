@@ -23,7 +23,6 @@ import com.uniccomj.jivana.core.ui.components.HomeCozyCta
 import com.uniccomj.jivana.domain.model.HabitCapacity
 import com.uniccomj.jivana.domain.model.HabitCycleLengthDays
 import com.uniccomj.jivana.domain.model.HabitProgress
-import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.ProgressCycle
 import com.uniccomj.jivana.domain.model.ProgressCycleStatus
 import com.uniccomj.jivana.domain.model.ProgressHistory
@@ -109,11 +108,7 @@ internal fun ProgressSelectionContext(
         habit.habit.id,
         choices.map { ProgressChoice(it.habit.id, it.habit.name) },
         { onSelect(ProgressSelection(habitId = it)) },
-        if (entry.cycle.schedule is HabitSchedule.WeeklyTarget) {
-            R.drawable.ic_progress_workout
-        } else {
-            R.drawable.ic_progress_walk
-        }
+        entry.cycle.schedule.progressIllustration
     )
     CycleSelector(entry, habit.cycles, onSelect)
 }
@@ -148,7 +143,7 @@ private fun EmptyProgress(data: HabitProgress, onHome: () -> Unit, onArchive: ()
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                ProgressPicture(R.drawable.onboarding_cycle_calendar, Modifier.size(156.dp))
+                EmptyProgressCalendar()
                 val hasHistory = data.habits.any {
                     it.cycles.isNotEmpty() ||
                         it.habit.archivedAt != null
@@ -234,8 +229,9 @@ private fun CycleProgressCard(history: ProgressHistory) {
             stringResource(R.string.progress_cycle_progress),
             R.drawable.ic_nav_progress_filled
         )
-        ProgressNumber(
-            stringResource(R.string.progress_active_days, history.activeDays, HabitCycleLengthDays)
+        ProgressRatio(
+            stringResource(R.string.progress_ratio, history.activeDays, HabitCycleLengthDays),
+            stringResource(R.string.progress_active_days_caption)
         )
         ProgressMeter(history.activeDays.toFloat() / HabitCycleLengthDays)
         val lifecycle = when (history.entry.status) {
@@ -255,24 +251,27 @@ private fun CycleProgressCard(history: ProgressHistory) {
         lifecycle?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         ProgressDivider()
         val count = history.completedDates.size
-        ProgressPair(
+        ProgressMetricColumns(
             first = {
-                androidx.compose.foundation.layout.Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                ProgressMetric(
+                    stringResource(R.string.progress_metric_number, count),
+                    pluralStringResource(R.plurals.progress_execution_caption, count)
                 ) {
-                    Box(Modifier.clearAndSetSemantics {}) { ProgressBadge(ProgressMark.CHECK) }
-                    Text(
-                        pluralStringResource(R.plurals.progress_executions, count, count),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    Box(
+                        Modifier.size(36.dp).clearAndSetSemantics {},
+                        contentAlignment = Alignment.Center
+                    ) {
+                        ProgressBadge(ProgressMark.CHECK)
+                    }
                 }
             },
             second = {
-                ProgressHeading(
-                    stringResource(R.string.progress_cycle_point_count, history.balance),
-                    R.drawable.ic_progress_star
-                )
+                ProgressMetric(
+                    stringResource(R.string.progress_metric_number, history.balance),
+                    stringResource(R.string.progress_points)
+                ) {
+                    ProgressIllustration(R.drawable.ic_progress_star, Modifier.size(36.dp))
+                }
             }
         )
     }
@@ -348,7 +347,8 @@ private fun SuccessRateCard(history: ProgressHistory, stats: ProgressStatistics)
                     },
                     stats.full,
                     stats.assessed
-                )
+                ),
+                style = MaterialTheme.typography.titleMedium
             )
             Text(
                 stringResource(R.string.progress_neutral_excluded),
@@ -361,8 +361,15 @@ private fun SuccessRateCard(history: ProgressHistory, stats: ProgressStatistics)
 @Composable
 private fun StreakMetric(value: String, description: Int, icon: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ProgressHeading(value, icon)
-        Text(stringResource(description), style = MaterialTheme.typography.bodySmall)
+        if (icon == R.drawable.ic_habit_check) {
+            ProgressMetric(value, stringResource(description)) {
+                Box(Modifier.clearAndSetSemantics {}) { ProgressBadge(ProgressMark.CHECK) }
+            }
+        } else {
+            ProgressMetric(value, stringResource(description)) {
+                ProgressIllustration(icon, Modifier.size(36.dp))
+            }
+        }
     }
 }
 
@@ -387,8 +394,9 @@ private fun CapacityCard(capacity: HabitCapacity) {
             Text(stringResource(R.string.progress_all_slots))
         } else {
             val total = capacity.qualifyingDays + threshold.remainingDays
-            CardHeading(
-                stringResource(R.string.progress_profile_days, capacity.qualifyingDays, total)
+            ProgressRatio(
+                stringResource(R.string.progress_ratio, capacity.qualifyingDays, total),
+                stringResource(R.string.progress_profile_days_caption)
             )
             ProgressMeter(capacity.qualifyingDays.toFloat() / total)
             Text(stringResource(R.string.progress_profile_remainder, threshold.remainingDays))

@@ -1,7 +1,10 @@
 package com.uniccomj.jivana.presentation.progress
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,9 +14,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.CardHeading
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
+import com.uniccomj.jivana.core.ui.components.StatusChip
+import com.uniccomj.jivana.core.ui.components.StatusTone
 import com.uniccomj.jivana.domain.model.HabitCycleLengthDays
 import com.uniccomj.jivana.domain.model.HabitProgress
 import com.uniccomj.jivana.domain.model.ProgressCycle
@@ -73,14 +79,12 @@ internal fun ProgressArchive(
         val archived = matches.filter { it.habit.archivedAt != null }
         if (archived.isEmpty()) ProgressAnnouncement(stringResource(R.string.progress_no_archive))
         archived.forEach { group ->
-            ProgressLink(group.habit.name, R.drawable.ic_progress_folder) {
+            ProgressLink(group.habit.name, group.habit.schedule.progressIllustration) {
                 onOpen(ProgressOpen(ProgressScreen.GROUP, ProgressSelection(group.habit.id)))
             }
         }
     }
-    ProgressCard {
-        ProgressHeading(stringResource(R.string.progress_read_only), R.drawable.ic_progress_lock)
-    }
+    ProgressInfoCard(stringResource(R.string.progress_read_only), R.drawable.ic_progress_lock)
 }
 
 @Composable
@@ -90,7 +94,7 @@ private fun ArchiveGroup(
     onSummary: (String) -> Unit
 ) {
     ProgressCard {
-        ProgressHeading(group.habit.name, R.drawable.ic_progress_folder)
+        ProgressHeading(group.habit.name, group.habit.schedule.progressIllustration)
         if (group.cycles.isEmpty()) {
             ProgressAnnouncement(
                 stringResource(R.string.progress_no_archive)
@@ -110,39 +114,61 @@ private fun ArchiveCycleRow(
     onOpen: (ProgressOpen) -> Unit,
     onSummary: (String) -> Unit
 ) {
-    Column {
-        CardHeading(group.habit.name)
-        TextLine(cycle.title())
-        if (group.habit.archivedAt != null) TextLine(stringResource(R.string.progress_archived))
-        cycle.endDate?.let { TextLine(rangeLabel(cycle.cycle.startDate, it)) }
-        val count = cycle.completionCount
-        if (count != null) {
-            TextLine(
-                stringResource(
-                    R.string.progress_active_days,
-                    HabitCycleLengthDays,
-                    HabitCycleLengthDays
-                )
-            )
-            TextLine(pluralStringResource(R.plurals.progress_executions, count, count))
-            SecondaryButton(
-                stringResource(R.string.cycle_view_summary),
-                { onSummary(cycle.cycle.id) },
-                Modifier.fillMaxWidth().testTag("cycle_history_${cycle.cycle.id}")
-            )
-        } else {
-            TextLine(
-                stringResource(
-                    R.string.progress_active_days,
-                    cycle.cycle.calendar.activeDates.size,
-                    HabitCycleLengthDays
-                )
-            )
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ProgressIllustration(cycle.cycle.schedule.progressIllustration, Modifier.size(52.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                CardHeading(group.habit.name)
+                TextLine(cycle.title())
+                if (group.habit.archivedAt != null && cycle.finalDate != null) {
+                    TextLine(stringResource(R.string.progress_archived))
+                }
+                cycle.endDate?.let { TextLine(rangeLabel(cycle.cycle.startDate, it)) }
+                ArchiveCycleResult(cycle)
+            }
         }
+        ArchiveCycleActions(cycle, onOpen, onSummary)
+    }
+}
+
+@Composable
+private fun ArchiveCycleResult(cycle: ProgressCycle) {
+    val count = cycle.completionCount
+    val days = if (count == null) cycle.cycle.calendar.activeDates.size else HabitCycleLengthDays
+    StatusChip(
+        stringResource(R.string.progress_active_days, days, HabitCycleLengthDays),
+        tone = if (count == null) StatusTone.Neutral else StatusTone.Success
+    )
+    count?.let { TextLine(pluralStringResource(R.plurals.progress_executions, it, it)) }
+}
+
+@Composable
+private fun ArchiveCycleActions(
+    cycle: ProgressCycle,
+    onOpen: (ProgressOpen) -> Unit,
+    onSummary: (String) -> Unit
+) {
+    val browse: @Composable () -> Unit = {
         SecondaryButton(
             stringResource(R.string.progress_browse_cycle),
             { onOpen(ProgressOpen(ProgressScreen.CYCLE, cycle.selection)) },
-            Modifier.fillMaxWidth()
+            Modifier.fillMaxWidth(),
+            textOnly = true
+        )
+    }
+    if (cycle.finalDate == null) {
+        browse()
+    } else {
+        ProgressPair(
+            first = {
+                SecondaryButton(
+                    stringResource(R.string.cycle_view_summary),
+                    { onSummary(cycle.cycle.id) },
+                    Modifier.fillMaxWidth().testTag("cycle_history_${cycle.cycle.id}"),
+                    textOnly = true
+                )
+            },
+            second = browse
         )
     }
 }
