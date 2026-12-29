@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -35,11 +34,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,23 +44,16 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.CardHeading
 import com.uniccomj.jivana.core.ui.components.CozyCard
 import com.uniccomj.jivana.core.ui.theme.HomeVisualTokens
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
-import com.uniccomj.jivana.domain.model.HabitPeriod
-import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
-import com.uniccomj.jivana.domain.model.ProgressCycle
-import com.uniccomj.jivana.domain.model.ProgressCycleStatus
-import com.uniccomj.jivana.domain.model.ProgressDayStatus
-import java.text.NumberFormat
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 private val pill = RoundedCornerShape(percent = 50)
 private val tile = RoundedCornerShape(16.dp)
@@ -123,6 +112,88 @@ internal fun ProgressPicture(@DrawableRes icon: Int, modifier: Modifier = Modifi
 @Composable
 internal fun ProgressNumber(label: String) {
     Text(label, style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+}
+
+@Composable
+internal fun ProgressEmphasizedValue(label: String, prefix: String, stacked: Boolean = false) {
+    val suffix = label.removePrefix(prefix)
+    if (suffix == label) {
+        Text(label, style = MaterialTheme.typography.titleLarge)
+    } else if (stacked) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(prefix, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(suffix.trimStart(), style = MaterialTheme.typography.bodyMedium)
+        }
+    } else {
+        val unitSize = MaterialTheme.typography.bodyLarge.fontSize
+        val formatted = buildAnnotatedString {
+            append(prefix)
+            withStyle(SpanStyle(fontSize = unitSize, fontWeight = FontWeight.Normal)) {
+                append(suffix)
+            }
+        }
+        Text(
+            formatted,
+            style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+internal fun ProgressMetric(label: String, prefix: String, decoration: @Composable () -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) { decoration() }
+        ProgressEmphasizedValue(label, prefix, stacked = true)
+    }
+}
+
+@Composable
+internal fun ProgressMetricPicture(@DrawableRes icon: Int, modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(38.dp).clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center
+    ) {
+        ProgressPicture(icon, Modifier.size(28.dp))
+    }
+}
+
+internal enum class ProgressChipTone { SUCCESS, WARNING, NEUTRAL }
+
+@Composable
+internal fun ProgressValueChip(
+    label: String,
+    tone: ProgressChipTone,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val (top, bottom, ink) = when (tone) {
+        ProgressChipTone.SUCCESS ->
+            Triple(ProgressColors.greenLight, ProgressColors.greenDeep, ProgressColors.greenInk)
+
+        ProgressChipTone.WARNING ->
+            Triple(ProgressColors.amberLight, ProgressColors.amberDeep, ProgressColors.amberInk)
+
+        ProgressChipTone.NEUTRAL ->
+            Triple(HomeVisualTokens.LavenderTop, HomeVisualTokens.LavenderBottom, colors.primary)
+    }
+    Box(
+        modifier.clip(pill).background(Brush.verticalGradient(listOf(top, bottom)))
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = ink
+        )
+    }
 }
 
 @Composable

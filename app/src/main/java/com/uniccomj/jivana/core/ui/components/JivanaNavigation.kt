@@ -26,12 +26,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
@@ -42,22 +45,43 @@ fun BottomNavigationBar(
     onSelect: (MainTab) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val compact = LocalConfiguration.current.screenWidthDp < CompactNavigationWidth ||
+        LocalDensity.current.fontScale >= CompactNavigationFontScale
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = MaterialTheme.typography.labelMedium
     Surface(modifier, color = MaterialTheme.colorScheme.surfaceContainerLowest) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars)
-                .selectableGroup().padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                .selectableGroup().padding(
+                    horizontal = if (compact) 4.dp else 12.dp,
+                    vertical = 6.dp
+                ),
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)
         ) {
             MainTab.entries.forEach { tab ->
                 val active = tab == selected
+                val label = stringResource(tab.label())
+                val weight = if (compact) {
+                    val measuredWidth = with(density) {
+                        measurer.measure(
+                            label,
+                            style = labelStyle,
+                            softWrap = false
+                        ).size.width.toDp()
+                    }
+                    maxOf(48.dp, measuredWidth + 8.dp).value
+                } else {
+                    1f
+                }
                 Box(
-                    Modifier.weight(1f).defaultMinSize(minHeight = 58.dp)
+                    Modifier.weight(weight).defaultMinSize(minHeight = 58.dp)
                         .selectable(selected = active, role = Role.Tab, onClick = {
                             onSelect(tab)
                         }),
                     contentAlignment = Alignment.Center
                 ) {
-                    NavigationTabCapsule(tab, active)
+                    NavigationTabCapsule(tab, active, compact, label)
                 }
             }
         }
@@ -65,9 +89,14 @@ fun BottomNavigationBar(
 }
 
 @Composable
-private fun NavigationTabCapsule(tab: MainTab, active: Boolean) {
+private fun NavigationTabCapsule(tab: MainTab, active: Boolean, compact: Boolean, label: String) {
+    val capsule = if (compact) {
+        Modifier.fillMaxWidth()
+    } else {
+        Modifier.widthIn(max = 88.dp).fillMaxWidth()
+    }
     Surface(
-        Modifier.widthIn(max = 88.dp).fillMaxWidth(),
+        capsule,
         shape = RoundedCornerShape(22.dp),
         color = if (active) {
             MaterialTheme.colorScheme.primaryContainer
@@ -77,7 +106,7 @@ private fun NavigationTabCapsule(tab: MainTab, active: Boolean) {
     ) {
         Column(
             Modifier.defaultMinSize(minHeight = 58.dp)
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .padding(horizontal = if (compact) 0.dp else 4.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(
                 3.dp,
@@ -95,13 +124,7 @@ private fun NavigationTabCapsule(tab: MainTab, active: Boolean) {
                 }
             )
             Text(
-                stringResource(
-                    when (tab) {
-                        MainTab.Home -> R.string.home_title
-                        MainTab.Progress -> R.string.ds_progress
-                        MainTab.Jive -> R.string.ds_jive
-                    }
-                ),
+                label,
                 Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.labelMedium,
@@ -109,6 +132,12 @@ private fun NavigationTabCapsule(tab: MainTab, active: Boolean) {
             )
         }
     }
+}
+
+private fun MainTab.label(): Int = when (this) {
+    MainTab.Home -> R.string.home_title
+    MainTab.Progress -> R.string.ds_progress
+    MainTab.Jive -> R.string.ds_jive
 }
 
 private fun MainTab.icon(active: Boolean): Int = when (this) {
@@ -177,5 +206,8 @@ fun AppTopBar(
         }
     }
 }
+
+private const val CompactNavigationWidth = 360
+private const val CompactNavigationFontScale = 1.4f
 
 private val NavigationInactive = Color(0xFF51445A)

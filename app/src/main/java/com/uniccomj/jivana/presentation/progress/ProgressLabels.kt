@@ -1,59 +1,37 @@
 package com.uniccomj.jivana.presentation.progress
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
-import com.uniccomj.jivana.core.ui.components.CardHeading
-import com.uniccomj.jivana.core.ui.components.CozyCard
 import com.uniccomj.jivana.core.ui.theme.HomeVisualTokens
-import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.domain.model.HabitPeriod
 import com.uniccomj.jivana.domain.model.HabitPeriodOutcome
 import com.uniccomj.jivana.domain.model.ProgressCycle
@@ -79,8 +57,13 @@ internal fun ProgressPair(first: @Composable () -> Unit, second: @Composable () 
             second()
         }
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             ProgressPairItem(first)
+            VerticalDivider(Modifier.fillMaxHeight(), color = ProgressColors.line)
             ProgressPairItem(second)
         }
     }
@@ -147,7 +130,11 @@ internal fun ProgressBadge(mark: ProgressMark, modifier: Modifier = Modifier) {
             .padding(horizontal = 7.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(mark.glyph, color = ink, fontWeight = FontWeight.Bold)
+        if (mark == ProgressMark.CHECK) {
+            Icon(painterResource(R.drawable.ic_habit_check), null, Modifier.size(20.dp), tint = ink)
+        } else {
+            Text(mark.glyph, color = ink, fontWeight = FontWeight.Bold)
+        }
     }
 }
 

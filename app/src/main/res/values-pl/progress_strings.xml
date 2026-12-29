@@ -15,6 +15,8 @@
     <string name="progress_archived">Archiwalny</string>
     <string name="progress_paused_since">Pauza od %1$s</string>
     <string name="progress_starts">Start %1$s</string>
+    <string name="progress_ratio">%1$d / %2$d</string>
+    <string name="progress_number">%1$d</string>
     <string name="progress_cycle_progress">Postęp cyklu</string>
     <string name="progress_active_days">%1$d / %2$d aktywnych dni</string>
     <string name="progress_cycle_explanation">Aktywne dni przesuwają cykl do przodu. Wykonania są liczone z zapisanych dat.</string>

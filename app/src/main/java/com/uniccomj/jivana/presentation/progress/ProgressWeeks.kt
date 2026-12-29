@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -75,7 +76,7 @@ internal fun WeekDetails(
         }
         ProgressHeading(stringResource(title), R.drawable.ic_progress_workout)
         Text(rangeLabel(period.id.startDate, period.endDate))
-        WeekProgress(history, period)
+        WeekProgress(history, period, illustrated = true)
         Text(stringResource(R.string.progress_weekly_target, goal))
         if (period.activeDays > 0) {
             Text(
@@ -139,18 +140,36 @@ private fun WeekDates(
 }
 
 @Composable
-private fun WeekProgress(history: ProgressHistory, period: HabitPeriod) {
+private fun WeekProgress(
+    history: ProgressHistory,
+    period: HabitPeriod,
+    illustrated: Boolean = false
+) {
     if (period.effectiveTarget == 0) {
         WeekStatus(history, period)
         return
     }
-    ProgressNumber(
-        stringResource(
-            R.string.progress_weekly_counter,
-            period.completedDays,
-            period.effectiveTarget
-        )
+    val value = stringResource(
+        R.string.progress_weekly_counter,
+        period.completedDays,
+        period.effectiveTarget
     )
+    val ratio = stringResource(
+        R.string.progress_ratio,
+        period.completedDays,
+        period.effectiveTarget
+    )
+    if (illustrated && !progressCompact()) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ProgressPicture(R.drawable.ic_progress_workout, Modifier.size(76.dp))
+            ProgressEmphasizedValue(value, ratio)
+        }
+    } else {
+        ProgressEmphasizedValue(value, ratio)
+    }
     WeekSegments(period)
     if (period.skipCount > 0) {
         Text(pluralStringResource(R.plurals.progress_skips, period.skipCount, period.skipCount))
@@ -224,8 +243,21 @@ private fun WeekList(
                         onWeek(period.id.startDate)
                     }.padding(vertical = 4.dp)
             ) {
-                CardHeading(rangeLabel(period.id.startDate, period.endDate))
-                WeekStatus(history, period)
+                if (progressCompact()) {
+                    CardHeading(rangeLabel(period.id.startDate, period.endDate))
+                    WeekStatus(history, period)
+                } else {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            CardHeading(rangeLabel(period.id.startDate, period.endDate))
+                        }
+                        Box(Modifier.weight(1.45f)) { WeekStatus(history, period) }
+                    }
+                }
             }
         }
         if (heading == R.string.progress_weekly_results) {
@@ -250,7 +282,8 @@ private fun WeekStatus(history: ProgressHistory, period: HabitPeriod) {
                     period,
                     history.today,
                     history.entry.status == ProgressCycleStatus.PAUSED
-                )
+                ),
+                style = MaterialTheme.typography.titleSmall
             )
             if (period.activeDays > 0) {
                 Text(

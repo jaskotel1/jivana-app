@@ -8,17 +8,20 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
 import com.uniccomj.jivana.MainActivity
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.enterHome
 import java.io.File
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -34,6 +37,7 @@ class NavigationEvidenceTest {
     fun captureReachableSectionsMenuAndSettings() {
         compose.mainClock.autoAdvance = false
         settle()
+        assertTabLabelsFit()
         capture("home")
         click(R.string.home_about_condition)
         compose.onNodeWithTag("jive_condition_card").assertIsDisplayed()
@@ -43,9 +47,11 @@ class NavigationEvidenceTest {
         compose.onNode(tab(R.string.home_title)).assertIsSelected()
         select(R.string.ds_progress)
         compose.onNodeWithTag("progress_content").assertIsDisplayed()
+        assertTabLabelsFit()
         capture("progress")
         select(R.string.ds_jive)
         compose.onNodeWithTag("jive_condition_card").assertIsDisplayed()
+        assertTabLabelsFit()
         capture("jive")
         click(R.string.ds_menu)
         compose.onNodeWithText(text(R.string.settings_title)).assertIsDisplayed()
@@ -55,6 +61,25 @@ class NavigationEvidenceTest {
         capture("settings")
         click(R.string.ds_back)
         compose.onNode(tab(R.string.ds_jive)).assertIsSelected()
+    }
+
+    private fun assertTabLabelsFit() {
+        val tabRole = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)
+        listOf(R.string.home_title, R.string.ds_progress, R.string.ds_jive).forEach { id ->
+            val label = text(id)
+            compose.onNode(
+                hasText(label) and hasAnyAncestor(tabRole),
+                useUnmergedTree = true
+            ).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { getLayout ->
+                val results = mutableListOf<TextLayoutResult>()
+                assertTrue(getLayout(results))
+                val layout = results.single()
+                assertTrue(
+                    "$label is wrapped or clipped",
+                    layout.lineCount == 1 && !layout.hasVisualOverflow
+                )
+            }
+        }
     }
 
     private fun capture(name: String) {

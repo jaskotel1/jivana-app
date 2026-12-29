@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,6 +27,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.CardHeading
@@ -98,12 +100,15 @@ internal fun DayDetails(
             } else {
                 R.string.progress_points
             }
-            ProgressHeading(stringResource(label), R.drawable.ic_progress_star)
-            CardHeading(
-                stringResource(
-                    R.string.progress_points_value,
-                    signedPoints(history.creditedPoints.getValue(periodKey))
-                )
+            val delta = history.creditedPoints.getValue(periodKey)
+            ProgressPointLayout(
+                heading = { ProgressHeading(stringResource(label), R.drawable.ic_progress_star) },
+                amount = {
+                    ProgressValueChip(
+                        stringResource(R.string.progress_points_value, signedPoints(delta)),
+                        pointsTone(delta, reset = false)
+                    )
+                }
             )
         }
     }
@@ -290,26 +295,34 @@ private fun PointsRow(history: ProgressHistory, row: ProgressPointsRow, zone: Zo
     val background = if (reset) {
         Modifier.clip(shape).background(
             Brush.verticalGradient(listOf(HomeVisualTokens.CreamTop, HomeVisualTokens.CreamBottom))
-        ).padding(8.dp)
+        )
     } else {
         Modifier
     }
     Column(
-        Modifier.fillMaxWidth().then(background),
+        Modifier.fillMaxWidth().then(background).padding(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        ProgressPair(
-            first = {
+        ProgressPointLayout(
+            heading = {
                 ProgressHeading(
                     stringResource(label),
                     if (reset) R.drawable.ic_progress_reset else R.drawable.ic_progress_star
                 )
             },
-            second = {
-                Column {
-                    CardHeading(signedPoints(event.delta))
+            amount = {
+                Column(
+                    horizontalAlignment = Alignment.End,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    ProgressValueChip(signedPoints(event.delta), pointsTone(event.delta, reset))
                     Text(
-                        stringResource(R.string.progress_points_after, localizedPoints(row.balance))
+                        stringResource(
+                            R.string.progress_points_after,
+                            localizedPoints(row.balance)
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.End
                     )
                 }
             }
@@ -323,6 +336,34 @@ private fun PointsRow(history: ProgressHistory, row: ProgressPointsRow, zone: Zo
         )
         PointsSource(history, event)
     }
+}
+
+/** Full values remain visible: wide layouts align the balance at the trailing edge. */
+@Composable
+private fun ProgressPointLayout(heading: @Composable () -> Unit, amount: @Composable () -> Unit) {
+    if (progressCompact()) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            heading()
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) { amount() }
+        }
+    } else {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(Modifier.weight(1f)) { heading() }
+            Box(Modifier.widthIn(max = 132.dp), contentAlignment = Alignment.CenterEnd) {
+                amount()
+            }
+        }
+    }
+}
+
+private fun pointsTone(delta: Long, reset: Boolean) = when {
+    reset || delta < 0 -> ProgressChipTone.WARNING
+    delta > 0 -> ProgressChipTone.SUCCESS
+    else -> ProgressChipTone.NEUTRAL
 }
 
 @Composable

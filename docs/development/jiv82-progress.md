@@ -34,3 +34,42 @@ Rewizja funkcji `05f43db`. Konfiguracja urządzeniowa to `devDebug`, API 35, emu
 Wczesne uruchomienia wykryły formatowanie i złożoność źródeł, import JUnit 4 w teście JVM oraz awarię analizatora lint przy odwiedzaniu nowych deklaracji. Po dostosowaniu importów do Jupiter i rozłożeniu deklaracji na pliki kontrole przeszły bez zmieniania konfiguracji lint. Początkowa próba retapu używała wywołania akcji semantycznej na już wybranej zakładce. Ponowna próba użyła fizycznego dotknięcia zakładki. Oddzielny start z intencją launchera otworzył Główną. Stan istniejącego zadania został odtworzony po wejściu z listy ostatnich aplikacji.
 
 **NOT RUN** pełna regresja instrumentacji DEV pozostaje checkpointem przed scaleniem. Szczegółowy TalkBack pozostaje w audycie MVP zgodnie ze strategią. Pełne przebiegi PROD i macierz API 26/36/37 pozostają kontrolami integracyjnymi i wydaniowymi. Zmiana korzysta z istniejącej powłoki i nie zmienia konfiguracji wariantów. Zakres projektu obejmuje jedną powłokę nawigacji z działaniami kontekstowymi. Na API 35 wykonano zrzuty z gestami i dodatkowy zrzut z nawigacją trzyprzyciskową.
+
+## Dopracowanie wizualne — akceptacja zakresu 29.12.2026
+
+Właściciel zaakceptował sześć zmian prezentacji po odbiorze pierwszych zrzutów.
+Punktem odniesienia są cztery oryginalne plansze JIV-106 i rewizja
+`15acf3f16633d33ab73c29ab5ee013b9aac76930`.
+
+- Wskaźniki cyklu: większa wartość N/60 niż jednostka; symetryczne kolumny
+  wykonań i punktów, z pionowym rozdzieleniem w standardowym układzie.
+- Ledger i szczegóły dnia: wartości wyrównane do prawej, zielone dodatnie
+  delty, pomarańczowe resety i wartości ujemne, neutralne zero. Znacznik
+  ukończenia korzysta z istniejącego wektora zamiast znaku fontu.
+- Archiwum i tygodnie: istniejące ilustracje zależne od harmonogramu,
+  wyróżnione wyniki cykli, hierarchia licznika tygodnia i wierszy rozliczeń.
+  Oba wejścia do historii i podsumowania pozostają dostępne.
+- Statystyki: mocniejsza hierarchia wartości serii i karty globalnej.
+- Pusty stan: większy zatwierdzony kalendarz onboardingu z osobną dekoracyjną
+  siatką dni rysowaną przez Compose. Plik WebP pozostaje niezmieniony.
+- Kompakt: zakładki otrzymują szerokość odpowiadającą mierzonej etykiecie,
+  bez zmiany jej tekstu, stylu i skali; tytuł miesiąca ma pełną szerokość
+  w osobnym wierszu. Standardowy pasek nawigacji pozostaje bez zmian.
+
+Zakres zmian wyłącznie w prezentacji, zasobach tekstowych, testach UI
+i dokumentacji. Nie zmieniono domeny, Room v14, ledgera ani reguł korekty.
+
+| Weryfikacja nowej rewizji | Stan |
+| --- | --- |
+| Zakres zmian, `git diff --check`, zgodność kluczy i formatów zasobów PL/EN | PASS |
+| Kontrast kolorów plakietek na obu końcach gradientów, obliczenie na płaskich kolorach | PASS: zielone 5,59–6,50:1, pomarańczowe 5,61–6,37:1 |
+| ktlint, detekt, lint DEV, testy JVM, build DEV | Oczekuje na Android CI dla rewizji poprawek; lokalnie NOT RUN (brak checkoutu z SDK) |
+| Nowe asercje układu etykiet w `NavigationEvidenceTest` oraz `ProgressMonthLayoutTest` | NOT RUN: brak dostępnego SDK, ADB i emulatora |
+| API 35: 411 dp / 100% oraz 320 dp / 200%, PL/EN, zrzuty, kontrast renderu, rzeczywiste cele dotykowe | NOT RUN: brak emulatora |
+| Pełna regresja instrumentacji DEV | NOT RUN — po odbiorze wizualnym |
+| Szczegółowy TalkBack | NOT RUN — końcowy audyt MVP |
+
+Lokalne testy pierwszej rewizji pozostają historycznym wynikiem, nie dowodem
+dla tej zmiany. Przed odbiorem odświeżyć galerię przy wskazanych konfiguracjach,
+porównać wszystkie zmienione widoki oraz Home/Progress/Jive ze stanem przed
+poprawkami. Nie zastępować rzeczywistych zrzutów renderami statycznymi.

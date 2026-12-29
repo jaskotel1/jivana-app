@@ -106,30 +106,52 @@ internal fun ProgressCalendar(history: ProgressHistory, onDay: (LocalDate) -> Un
 }
 
 @Composable
-private fun MonthControls(
+internal fun MonthControls(
     month: YearMonth,
     first: YearMonth,
     last: YearMonth,
     onMonth: (YearMonth) -> Unit
 ) {
-    Row(
-        Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        MonthArrow("‹", R.string.progress_calendar_previous, month > first) {
-            onMonth(month.minusMonths(1))
+    if (progressCompact()) {
+        Column(
+            Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            MonthTitle(month, Modifier.fillMaxWidth())
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                MonthArrow("‹", R.string.progress_calendar_previous, month > first) {
+                    onMonth(month.minusMonths(1))
+                }
+                MonthArrow("›", R.string.progress_calendar_next, month < last) {
+                    onMonth(month.plusMonths(1))
+                }
+            }
         }
-        Text(
-            monthLabel(month),
-            Modifier.weight(1f).testTag("progress_month"),
-            style = MaterialTheme.typography.titleLarge,
-            textAlign = TextAlign.Center
-        )
-        MonthArrow("›", R.string.progress_calendar_next, month < last) {
-            onMonth(month.plusMonths(1))
+    } else {
+        Row(
+            Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            MonthArrow("‹", R.string.progress_calendar_previous, month > first) {
+                onMonth(month.minusMonths(1))
+            }
+            MonthTitle(month, Modifier.weight(1f))
+            MonthArrow("›", R.string.progress_calendar_next, month < last) {
+                onMonth(month.plusMonths(1))
+            }
         }
     }
+}
+
+@Composable
+private fun MonthTitle(month: YearMonth, modifier: Modifier) {
+    Text(
+        monthLabel(month),
+        modifier.testTag("progress_month"),
+        style = MaterialTheme.typography.titleLarge,
+        textAlign = TextAlign.Center
+    )
 }
 
 @Composable

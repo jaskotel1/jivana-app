@@ -1,5 +1,12 @@
 # JIV-82 — Odbiór wizualny Postępu
 
+> **Stan przed dopracowaniem wizualnym (rewizja `15acf3f`).** Po akceptacji zakresu
+> sześciu poprawek 29.12.2026 ta galeria pozostaje materiałem porównawczym.
+> Nowe zrzuty rzeczywiste PL/EN (411 dp / 100%, 320 dp / 200%), w tym
+> Home/Progress/Jive i porównania przed/po, wymagają ponownego uruchomienia
+> na emulatorze API 35. Nie zastępujemy ich makietami.
+
+
 Zrzuty z aplikacji `devDebug` uruchomionej na izolowanym emulatorze `Jivana_JIV82_API35` z Androidem API 35. Dane testowe odtwarzają pełne i warunkowe sukcesy, tygodniową pauzę, częściowy tydzień, skorygowany okres, reset i zakończony cykl. [Cztery zatwierdzone plansze Playful Cozy](../../design-references/progress-mockups/README.md).
 
 ## Standard · 1080 × 2400 px, 420 dpi, tekst 100%

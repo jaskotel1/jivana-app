@@ -1,17 +1,25 @@
 package com.uniccomj.jivana.presentation.progress
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -148,7 +156,7 @@ private fun EmptyProgress(data: HabitProgress, onHome: () -> Unit, onArchive: ()
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                ProgressPicture(R.drawable.onboarding_cycle_calendar, Modifier.size(156.dp))
+                EmptyCalendarPicture()
                 val hasHistory = data.habits.any {
                     it.cycles.isNotEmpty() ||
                         it.habit.archivedAt != null
@@ -186,6 +194,45 @@ private fun EmptyProgress(data: HabitProgress, onHome: () -> Unit, onArchive: ()
         }
     }
 }
+
+/** The approved artwork stays unchanged; only its paper receives a decorative grid. */
+@Composable
+private fun EmptyCalendarPicture() {
+    val cellColor = MaterialTheme.colorScheme.primaryContainer
+    Box(Modifier.widthIn(max = 252.dp).fillMaxWidth().aspectRatio(CalendarArtworkAspect)) {
+        ProgressPicture(R.drawable.onboarding_cycle_calendar, Modifier.fillMaxSize())
+        Canvas(Modifier.fillMaxSize()) {
+            val cellWidth = size.width * CalendarCellWidth
+            val radius = cellWidth * CalendarCellRoundness
+            repeat(CalendarRows) { row ->
+                repeat(CalendarColumns) { column ->
+                    // Follow the slight slant of the visible paper.
+                    val left = CalendarGridLeft + column * CalendarColumnStep - row * CalendarRowShift
+                    drawRoundRect(
+                        color = cellColor,
+                        topLeft = Offset(
+                            size.width * left,
+                            size.height * (CalendarGridTop + row * CalendarRowStep)
+                        ),
+                        size = Size(cellWidth, cellWidth),
+                        cornerRadius = CornerRadius(radius)
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val CalendarArtworkAspect = 1080f / 576f
+private const val CalendarRows = 3
+private const val CalendarColumns = 4
+private const val CalendarGridLeft = 0.352f
+private const val CalendarGridTop = 0.435f
+private const val CalendarColumnStep = 0.064f
+private const val CalendarRowStep = 0.105f
+private const val CalendarRowShift = 0.009f
+private const val CalendarCellWidth = 0.045f
+private const val CalendarCellRoundness = 0.18f
 
 @Composable
 private fun CycleOverview(
@@ -234,8 +281,9 @@ private fun CycleProgressCard(history: ProgressHistory) {
             stringResource(R.string.progress_cycle_progress),
             R.drawable.ic_nav_progress_filled
         )
-        ProgressNumber(
-            stringResource(R.string.progress_active_days, history.activeDays, HabitCycleLengthDays)
+        ProgressEmphasizedValue(
+            stringResource(R.string.progress_active_days, history.activeDays, HabitCycleLengthDays),
+            stringResource(R.string.progress_ratio, history.activeDays, HabitCycleLengthDays)
         )
         ProgressMeter(history.activeDays.toFloat() / HabitCycleLengthDays)
         val lifecycle = when (history.entry.status) {
@@ -257,22 +305,20 @@ private fun CycleProgressCard(history: ProgressHistory) {
         val count = history.completedDates.size
         ProgressPair(
             first = {
-                androidx.compose.foundation.layout.Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                ProgressMetric(
+                    pluralStringResource(R.plurals.progress_executions, count, count),
+                    stringResource(R.string.progress_number, count)
                 ) {
-                    Box(Modifier.clearAndSetSemantics {}) { ProgressBadge(ProgressMark.CHECK) }
-                    Text(
-                        pluralStringResource(R.plurals.progress_executions, count, count),
-                        style = MaterialTheme.typography.titleMedium
-                    )
+                    ProgressBadge(ProgressMark.CHECK, Modifier.clearAndSetSemantics {})
                 }
             },
             second = {
-                ProgressHeading(
+                ProgressMetric(
                     stringResource(R.string.progress_cycle_point_count, history.balance),
-                    R.drawable.ic_progress_star
-                )
+                    stringResource(R.string.progress_number, history.balance)
+                ) {
+                    ProgressMetricPicture(R.drawable.ic_progress_star)
+                }
             }
         )
     }
@@ -360,9 +406,15 @@ private fun SuccessRateCard(history: ProgressHistory, stats: ProgressStatistics)
 
 @Composable
 private fun StreakMetric(value: String, description: Int, icon: Int) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ProgressHeading(value, icon)
-        Text(stringResource(description), style = MaterialTheme.typography.bodySmall)
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ProgressMetricPicture(icon)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(value, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(description), style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
@@ -393,6 +445,10 @@ private fun CapacityCard(capacity: HabitCapacity) {
             ProgressMeter(capacity.qualifyingDays.toFloat() / total)
             Text(stringResource(R.string.progress_profile_remainder, threshold.remainingDays))
         }
-        Text(stringResource(R.string.progress_profile), style = MaterialTheme.typography.labelLarge)
+        ProgressValueChip(
+            stringResource(R.string.progress_profile),
+            ProgressChipTone.NEUTRAL,
+            Modifier.fillMaxWidth()
+        )
     }
 }
