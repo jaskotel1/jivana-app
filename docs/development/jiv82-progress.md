@@ -56,3 +56,33 @@ Ryzyko dotyczy wspólnej nawigacji Home, Progress i Jive, przepełnienia tekstu 
 Pierwsze uruchomienie analizy wykryło formatowanie i długość funkcji historii punktów. Przeniesienie kodu podczas tego uruchomienia przerwało pierwszy przebieg lint. Ponowne przebiegi na ustalonym układzie plików zakończyły się powodzeniem przy tej samej konfiguracji kontroli. Wspólna rewizja zachowuje historię równoległych commitów i ich dodatkowe testy, a układ ekranów odpowiada zrzutom po poprawkach.
 
 Szczegółowy TalkBack pozostaje do końcowego audytu MVP. Pełną regresję DEV zaplanowano po akceptacji wizualnej. [Porównania i aktualne zrzuty](../product/screenshots/jiv-82-api35/review/README.md).
+
+## Akceptacja wizualna właściciela
+
+Właściciel zaakceptował wygląd sekcji Postęp po wdrożeniu sześciu poprawek w rewizji `b329666`. Odbiór dotyczy interfejsu przedstawionego w [galerii przed i po](../product/screenshots/jiv-82-api35/review/README.md). Decyzja o scaleniu pozostaje po stronie właściciela.
+
+## Końcowy przegląd kodu
+
+Przegląd rewizji `b329666` względem [PROGRESS_SPEC.md](../product/PROGRESS_SPEC.md), decyzji P1–P7 oraz [kryteriów JIV-82](https://linear.app/jivana/issue/JIV-82/show-habit-calendar-and-statistics).
+
+| Obszar | Sprawdzenie |
+| --- | --- |
+| Daty, wyniki i izolacja cykli | `RoomHabitProgressRepository` pobiera faktyczne daty, okresy, saldo i zdarzenia oddzielnie dla wybranego `cycleId` w jednym odczycie transakcyjnym. `ReadProgressHistory` klasyfikuje zapis dnia niezależnie od wyniku tygodnia i odtwarza brakujący neutralny tydzień wyłącznie z kalendarza pauz. Widok tygodnia używa zapisanego progu dla liczby aktywnych dni. |
+| Skuteczność, serie i profil | `CalculateProgressStatisticsUseCase` uwzględnia zamknięte zobowiązania przed Skip. Sukces warunkowy zachowuje serię regularności bez wydłużenia. Niepowodzenie ją przerywa, a brak mianownika pozostaje odrębny od 0%. Miejsca na nawyki pochodzą ze snapshotu całego profilu. |
+| Korekty, punkty i finalizacja | Korekta korzysta z istniejącego przypadku użycia i walidacji. Historia czyta zdarzenia według sekwencji ledgera, w tym zapisany RESET. Zakończony cykl korzysta z utrwalonego wyniku i historycznego podsumowania S9. |
+| Stan i integracja | Identyfikatory nawyku i cyklu trafiają do `SavedStateHandle`, miesiąc i data do zapamiętanego stanu widoku, a archiwum trzyma własny filtr. Powłoka pozostaje wspólna dla Home, Postępu i Jive. Diff względem `develop` nie zmienia schematu Room ani ekranów i zasobów onboardingu. |
+
+## Pełna regresja DEV po akceptacji
+
+Testowane APK odpowiadają rewizji `b329666`. Emulator `Jivana_JIV82_API35` uruchomił wariant `devDebug` na API 35 przy 411 dp / 100% tekstu. Preflight w panelu DEV Test Lab potwierdził **Normal DEV data** oraz **Device time**. Przebieg AndroidJUnitRunner wykonano bez filtra klas i metod. Testy `LabStoreTest` używają własnej, izolowanej bazy i zegara.
+
+| Kontrola | Wynik |
+| --- | --- |
+| Pełna instrumentacja DEV | **PASS**, 225/225, 243,1 s. Obejmuje 14 testów migracji Room, 8 testów izolowanego LAB oraz testy cykli, korekt i punktów. |
+| Home, Jive i wspólna nawigacja | **PASS**. W pełnym przebiegu przeszło 16 testów z pakietu Home, 11 z pakietu ekranu Jive i 11 z pakietu nawigacji. Pokrycie obejmuje przełączanie zakładek, powroty ze szczegółów i ustawień, odtworzenie kontekstu oraz etykiety Postępu. |
+| Onboarding | **PASS**, 5 testów repozytorium i scenariusze nawigacji z ponownym otwarciem wprowadzenia. Na zainstalowanym APK przejście od Jive przez ustawienia, wszystkie cztery plansze i powrót do Jive oraz Home także przeszło. |
+| GitHub CI dla kodu | **PASS**. Analiza statyczna, 494 testy jednostkowe DEV i budowanie APK przeszły na tej samej rewizji. [Przebieg Android CI](https://github.com/jaskotel1/jivana-app/actions/runs/52547605324). |
+
+Pierwsze sprawdzenie przejścia oczekiwało pustego ekranu Postęp, a po instrumentacji poprawnie pojawiło się archiwum z danymi testowymi. Powtórzenie przy tej samej bazie zakończyło się powodzeniem.
+
+**NOT RUN** szczegółowy TalkBack pozostaje do audytu MVP. Pełny przebieg PROD i dodatkowe wersje Androida pozostają w macierzy wydaniowej, ponieważ w tym kroku zmieniła się wyłącznie dokumentacja. Wniosek z przeglądu i regresji DEV: można przekazać PR #85 do końcowego przeglądu. Scalenie wymaga decyzji właściciela.
