@@ -3,6 +3,7 @@
     <string name="progress_ratio">%1$d / %2$d</string>
     <string name="progress_metric_number">%1$d</string>
     <string name="progress_active_days_caption">active days</string>
+    <string name="progress_execution_compact_caption">Done</string>
     <string name="progress_profile_days_caption">profile days</string>
     <plurals name="progress_execution_caption">
         <item quantity="one">completion</item>

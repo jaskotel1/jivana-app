@@ -252,7 +252,7 @@ private fun CycleProgressCard(history: ProgressHistory) {
         ProgressDivider()
         val count = history.completedDates.size
         val completionCaption = if (progressCompact()) {
-            stringResource(R.string.progress_day_completed)
+            stringResource(R.string.progress_execution_compact_caption)
         } else {
             pluralStringResource(R.plurals.progress_execution_caption, count)
         }
