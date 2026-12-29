@@ -34,3 +34,24 @@ Rewizja funkcji `05f43db`. Konfiguracja urządzeniowa to `devDebug`, API 35, emu
 Wczesne uruchomienia wykryły formatowanie i złożoność źródeł, import JUnit 4 w teście JVM oraz awarię analizatora lint przy odwiedzaniu nowych deklaracji. Po dostosowaniu importów do Jupiter i rozłożeniu deklaracji na pliki kontrole przeszły bez zmieniania konfiguracji lint. Początkowa próba retapu używała wywołania akcji semantycznej na już wybranej zakładce. Ponowna próba użyła fizycznego dotknięcia zakładki. Oddzielny start z intencją launchera otworzył Główną. Stan istniejącego zadania został odtworzony po wejściu z listy ostatnich aplikacji.
 
 **NOT RUN** pełna regresja instrumentacji DEV pozostaje checkpointem przed scaleniem. Szczegółowy TalkBack pozostaje w audycie MVP zgodnie ze strategią. Pełne przebiegi PROD i macierz API 26/36/37 pozostają kontrolami integracyjnymi i wydaniowymi. Zmiana korzysta z istniejącej powłoki i nie zmienia konfiguracji wariantów. Zakres projektu obejmuje jedną powłokę nawigacji z działaniami kontekstowymi. Na API 35 wykonano zrzuty z gestami i dodatkowy zrzut z nawigacją trzyprzyciskową.
+
+## Poprawki po odbiorze wizualnym Draft PR #85
+
+Kod do odbioru `3587f20`. Pasek zakładek wykorzystuje rzeczywistą szerokość etykiet w skali systemowej. Podpis miesiąca przechodzi do osobnego wiersza, gdy szerokość z przyciskami jest niewystarczająca. Standardowy układ zachowuje dotychczasowe odstępy. Karty Postępu wyróżniają liczniki, wartości punktowe i statusy, a pusty stan łączy istniejącą ikonę kalendarza z istniejącą ikoną rośliny. Archiwum dobiera istniejące ilustracje według harmonogramu cyklu. Warstwa prezentacji korzysta z istniejącego schematu Room oraz kanonicznych danych ledgera i rozliczeń.
+
+Ryzyko dotyczy wspólnej nawigacji Home, Progress i Jive, przepełnienia tekstu w PL/EN oraz dostępności informacji i akcji po przeorganizowaniu wierszy. Pokrycie obejmuje pomiar linii tekstu w Compose i rzeczywiste rendery DEV API 35 na emulatorze `Jivana_JIV82_API35`.
+
+| Kontrola | Wynik |
+| --- | --- |
+| Kontrole jakości i build | **PASS** dla `:app:ktlintCheck`, `:app:detekt`, `:app:lintDevDebug`, `:app:assembleDevDebug`, `:app:assembleDevDebugAndroidTest`. |
+| JVM | **PASS**, 494/494 w `:app:testDevDebugUnitTest`. |
+| Instrumentacja celowana | **PASS**, 23/23 na `bf9061c`, API 35, DEV, zwykłe dane i zegar urządzenia. Uruchomiono `ProgressLayoutTest`, `MainNavigationTest`, `NavigationEvidenceTest`, `NavigationRecreationTest`, `JiveScreenTest` i `CycleSummaryScreenTest`. Na `2f148d5` ponownie przeszedł test układu 1/1. Ostateczne angielskie brzmienie „Done” w `3587f20` sprawdzono na rzeczywistym renderze. |
+| Łamanie etykiet | **PASS**. Test układu sprawdził pojedynczą linię dla każdej etykiety zakładki i granice słów w nagłówku miesiąca w PL/EN przy 411 dp / 100% oraz 320 dp / 200%. |
+| Wspólna nawigacja | **PASS**. Przy 411 dp / 100% porównanie pikseli wnętrza paska zakładek przed i po dało identyczny wynik na Home, Progress i Jive w PL i EN. Przy 320 dp / 200% zrzuty pokazują pełne etykiety na wszystkich trzech ekranach. |
+| Akcje archiwum | **PASS**. Na finalnym APK zweryfikowano oba przejścia z archiwum i powrót z podsumowania S9 oraz z historii cyklu. |
+| Kontrast kwot | **PASS**. Próbki z rzeczywistego renderu PL przy 411 dp dały 5,59:1 dla dodatniej kwoty i 5,61:1 dla kwoty resetu. |
+| Dowody wizualne | Zestaw 42 nowych zrzutów bazowych i 58 aktualnych zrzutów uzupełnia poprzednią galerię. Porównania pokrywają osiem widoków Postępu oraz wspólną nawigację w PL i EN przy obu rozmiarach. |
+
+Pierwsze uruchomienie analizy wykryło formatowanie i długość funkcji historii punktów. Przeniesienie kodu podczas tego uruchomienia przerwało pierwszy przebieg lint. Ponowne przebiegi na ustalonym układzie plików zakończyły się powodzeniem przy tej samej konfiguracji kontroli.
+
+Szczegółowy TalkBack pozostaje do końcowego audytu MVP. Pełną regresję DEV zaplanowano po akceptacji wizualnej. [Porównania i aktualne zrzuty](../product/screenshots/jiv-82-api35/review/README.md).

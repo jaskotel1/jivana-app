@@ -1,5 +1,9 @@
 # JIV-82 — Odbiór wizualny Postępu
 
+**Bieżąca runda odbioru** obejmuje sześć poprawek układu. [Zrzuty i porównania przed i po](review/README.md).
+
+## Pierwszy odbiór
+
 Zrzuty z aplikacji `devDebug` uruchomionej na izolowanym emulatorze `Jivana_JIV82_API35` z Androidem API 35. Dane testowe odtwarzają pełne i warunkowe sukcesy, tygodniową pauzę, częściowy tydzień, skorygowany okres, reset i zakończony cykl. [Cztery zatwierdzone plansze Playful Cozy](../../design-references/progress-mockups/README.md).
 
 ## Standard · 1080 × 2400 px, 420 dpi, tekst 100%
@@ -25,7 +29,7 @@ Zrzuty z aplikacji `devDebug` uruchomionej na izolowanym emulatorze `Jivana_JIV8
 | Szczegóły dnia | [PL](pl-pl-320dp-200-07-day.png) | [EN](en-us-320dp-200-07-day.png) |
 | Komunikat o skutkach zapisu i akcja korekty | [PL](pl-pl-320dp-200-07-day-action.png) | [EN](en-us-320dp-200-07-day-action.png) |
 
-Pełne daty, znaczniki i akcje mieszczą się w jednej kolumnie przewijania. Wspólny pasek zakładek zawija niektóre polskie etykiety przy tej skali.
+Pełne daty, znaczniki i akcje mieszczą się w jednej kolumnie przewijania. Na zrzutach z pierwszego odbioru wspólny pasek zakładek zawija niektóre polskie etykiety przy tej skali.
 
 ## Korekta po resecie
 
