@@ -255,7 +255,7 @@ private fun WeekList(
                         Box(Modifier.weight(1f)) {
                             CardHeading(rangeLabel(period.id.startDate, period.endDate))
                         }
-                        Box(Modifier.weight(1.45f)) { WeekStatus(history, period) }
+                        Box(Modifier.weight(WeekOutcomeColumnWeight)) { WeekStatus(history, period) }
                     }
                 }
             }
@@ -299,4 +299,5 @@ private fun WeekStatus(history: ProgressHistory, period: HabitPeriod) {
     }
 }
 
+private const val WeekOutcomeColumnWeight = 1.45f
 private const val WeeklyPreviewCount = 3
