@@ -251,11 +251,16 @@ private fun CycleProgressCard(history: ProgressHistory) {
         lifecycle?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
         ProgressDivider()
         val count = history.completedDates.size
+        val completionCaption = if (progressCompact()) {
+            stringResource(R.string.progress_day_completed)
+        } else {
+            pluralStringResource(R.plurals.progress_execution_caption, count)
+        }
         ProgressMetricColumns(
             first = {
                 ProgressMetric(
                     stringResource(R.string.progress_metric_number, count),
-                    pluralStringResource(R.plurals.progress_execution_caption, count)
+                    completionCaption
                 ) {
                     Box(
                         Modifier.size(36.dp).clearAndSetSemantics {},
