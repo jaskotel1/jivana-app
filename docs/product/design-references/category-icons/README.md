@@ -1,10 +1,10 @@
 # JIV-119 — Ikony kategorii nawyków
 
-**Rekomendowany zestaw do akceptacji właściciela.** Zachowuje symbole, kolejność i kolory kafelków z zaakceptowanego katalogu PL/EN. Cztery wektory katalogowe mają wspólną siatkę 32 × 32, kontur 1,8 dp w skali docelowej i zaokrąglone zakończenia detali. Pastelowe wypełnienia i refleksy nadają głębię liściowi, hantlowi i kiełkowi. Kalendarz zachowuje jasną kartkę, lawendowy nagłówek i czytelne kropki.
+**Zestaw zaakceptowany przez właściciela 30.12.2026.** [Zapis decyzji w Linear](https://linear.app/jivana/issue/JIV-119#comment-9911116f-47ea-484b-8d9e-3cd6938b8158). Zachowuje symbole, kolejność i kolory kafelków z zaakceptowanego katalogu PL/EN. Cztery wektory katalogowe mają wspólną siatkę 32 × 32, kontur 1,8 dp w skali docelowej i zaokrąglone zakończenia detali. Pastelowe wypełnienia i refleksy nadają głębię liściowi, hantlowi i kiełkowi. Kalendarz zachowuje jasną kartkę, lawendowy nagłówek i czytelne kropki.
 
 [JIV-119](https://linear.app/jivana/issue/JIV-119) · [CATALOG_SPEC](../../CATALOG_SPEC.md#2-katalog) · [Makiety JIV-104](../catalog-mockups/README.md) · [Playful Cozy](../../jivana-design-system.md)
 
-## Galeria do akceptacji
+## Galeria zaakceptowanych ikon
 
 ![Cztery rekomendowane ikony w powiększeniu](category-icons-enlarged.png)
 
@@ -26,7 +26,7 @@ Format wszystkich eksportów to Android Vector Drawable XML, 32 × 32 dp, viewpo
 | `growth` | Rozwój / Personal growth | [ic_progress_sprout.xml](../../../../app/src/main/res/drawable/ic_progress_sprout.xml) | [ic_catalog_category_growth.xml](../../../../app/src/main/res/drawable/ic_catalog_category_growth.xml) | `tertiaryContainer` · `#F8E0D3` |
 | `everyday` | Codzienne życie / Everyday life | [ic_cozy_calendar.xml](../../../../app/src/main/res/drawable/ic_cozy_calendar.xml) | [ic_catalog_category_everyday.xml](../../../../app/src/main/res/drawable/ic_catalog_category_everyday.xml) | `primaryContainer` · `#E9DBF8` |
 
-### Użycie w Compose po akceptacji
+### Użycie w Compose w JIV-105
 
 Dobierz `@DrawableRes` według trwałego klucza z manifestu. Wyśrodkuj `Image` w kafelku 44 dp o promieniu 14 dp i kolorze z motywu. Wielokolorowy wektor korzysta ze swoich oryginalnych wypełnień, bez tintowania.
 
@@ -56,4 +56,4 @@ Kontrast to stosunek luminancji względnej sRGB dla nieprzezroczystych próbek. 
 - **PASS, czytelność makiet** — cztery symbole rozróżnialne w skali docelowej oraz w próbie 24 dp w skali szarości. Kiełek od liścia odróżnia kopczyk. Pełne etykiety i liczniki mieszczą się na statycznych planszach PL/EN przy 411 dp / 100% i zawijają się w nagłówkach 320 dp / 200% odpowiednio do długości.
 - **NOT RUN, render Compose i testy urządzeniowe katalogu** — wektory czekają na integrację. W JIV-105 sprawdzić rzeczywiste tła i stany wciśnięcia, PL/EN przy 411 dp / 100% oraz 320 dp / 200%, odczyt nazwy i stanu rozwinięcia i cel dotyku. Szczegółowy audyt TalkBack pozostaje w zakresie końcowego audytu MVP. [Strategia testowania](../../../development/testing-strategy.md)
 
-Przed integracją w JIV-105 zapisać decyzję właściciela w [JIV-119](https://linear.app/jivana/issue/JIV-119).
+Akceptację właściciela zapisano w [JIV-119](https://linear.app/jivana/issue/JIV-119#comment-9911116f-47ea-484b-8d9e-3cd6938b8158). Integracja pozostaje w zakresie JIV-105 po scaleniu PR #87. Weryfikacja rzeczywistego renderu i dostępności nie została wykonana na tym etapie.
