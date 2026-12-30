@@ -37,4 +37,9 @@ Pozostałe ryzyko regresji dotyczy połączenia bardzo krótkiego okna, klawiatu
 
 ## GitHub Pull Request Status
 
-Publikacja raportu w toku.
+**PR CREATED**
+
+- Repozytorium `jaskotel1/jivana-app`.
+- Gałąź `feature/JIV-105-habit-catalog` → `develop`.
+- Draft PR #88. [Pull request](https://github.com/jaskotel1/jivana-app/pull/88)
+- Commit z implementacją i dowodami lokalnymi `4b6f148`. [GitHub CI aktualnego PR](https://github.com/jaskotel1/jivana-app/pull/88/checks)
