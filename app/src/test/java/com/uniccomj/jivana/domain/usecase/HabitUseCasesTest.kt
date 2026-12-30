@@ -127,6 +127,22 @@ class HabitUseCasesTest {
     }
 
     @Test
+    fun `a newly requested start before the current date is rejected without writes`() = runTest {
+        try {
+            create.createWithSchedule(
+                "Water",
+                "",
+                HabitSchedule.Daily,
+                startDate = create.today().minusDays(1)
+            )
+            error("Expected validation")
+        } catch (error: HabitValidationException) {
+            assertEquals(HabitValidationError.START_DATE_IN_PAST, error.error)
+        }
+        assertTrue(repository.habits.isEmpty())
+    }
+
+    @Test
     fun `default start follows the current local date when a draft is saved`() = runTest {
         clock.current = Instant.parse("2026-11-05T23:30:00Z")
         assertEquals(LocalDate.of(2026, 11, 5), create.today())

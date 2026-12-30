@@ -1,24 +1,30 @@
 package com.uniccomj.jivana.presentation.habitcreate
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.theme.JivanaTheme
 import com.uniccomj.jivana.domain.model.Habit
+import com.uniccomj.jivana.domain.model.HabitCapacity
 import com.uniccomj.jivana.domain.model.HabitSchedule
 import com.uniccomj.jivana.domain.model.HabitScheduleProgress
+import com.uniccomj.jivana.domain.model.HabitSlotGrantId
+import com.uniccomj.jivana.domain.repository.HabitCapacityRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.repository.HabitRepository
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
@@ -108,16 +114,48 @@ class CreateHabitScreenTest {
         click("habit_category_health")
         click("habit_template_drink_water")
         click("habit_save")
-        val error = compose.onNodeWithTag("habit_save_error")
-        error.performScrollTo().assertTextContains(text(R.string.habit_active_limit))
+        compose.onNodeWithTag("habit_save_error").assertExists()
+        compose.onNodeWithText(text(R.string.habit_capacity_title)).assertIsDisplayed()
 
+        click("habit_check_availability")
+        assertEquals(1, repository.attempts)
+        assertEquals(1, repository.availabilityReads)
         click("habit_cancel")
         click("habit_catalog_custom")
         compose.onNodeWithTag("habit_name").performTextInput("Custom habit")
         click("habit_save")
-        error.performScrollTo().assertTextContains(text(R.string.habit_active_limit))
+        compose.onNodeWithTag("habit_save_error").assertExists()
+        compose.onNodeWithText(text(R.string.habit_capacity_title)).assertIsDisplayed()
         assertEquals(2, repository.attempts)
         assertEquals(0, repository.created.size)
+    }
+
+    @Test
+    fun liveSearchClearsAndRestoresContextWhileDraftReplacementRequiresConfirmation() {
+        showCatalog()
+        val search = compose.onNodeWithTag("habit_catalog_search")
+        val workout = text(R.string.habit_template_workout)
+        search.performTextInput("  ${workout.uppercase()}  ")
+        compose.onNodeWithTag("habit_catalog_result_count").assertIsDisplayed()
+        click("habit_template_workout")
+        compose.onNodeWithTag("habit_name").performTextReplacement("My workout")
+        click("habit_cancel")
+        search.assertTextContains(workout.uppercase(), substring = true)
+        click("habit_catalog_custom")
+        compose.onNodeWithTag("habit_replace_confirm").assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.habit_continue_editing)).performClick()
+        click("habit_template_workout")
+        compose.onNodeWithTag("habit_name").assertTextContains("My workout")
+        click("habit_cancel")
+        click("habit_catalog_clear")
+        compose.onNodeWithTag("habit_catalog_result_count").assertDoesNotExist()
+        search.performTextInput("no-applicable-title")
+        compose.onNodeWithText(text(R.string.habit_catalog_empty)).assertExists()
+        click("habit_catalog_custom")
+        click("habit_replace_confirm")
+        val name = compose.onNodeWithTag("habit_name").fetchSemanticsNode().config
+        assertEquals("", name[SemanticsProperties.EditableText].text)
+        assertEquals(0, repository.attempts)
     }
 
     private fun showForm() {
@@ -129,20 +167,38 @@ class CreateHabitScreenTest {
         val vm =
             CreateHabitViewModel(
                 CreateHabitUseCase(repository, Clock.systemDefaultZone()),
-                SavedStateHandle()
+                SavedStateHandle(),
+                repository
             )
         compose.setContent { JivanaTheme { CreateHabitRoute(vm) { returned++ } } }
     }
 
-    private fun click(tag: String) = compose.onNodeWithTag(tag).performScrollTo().performClick()
+    private fun click(tag: String) {
+        val node = compose.onNodeWithTag(tag)
+        if (!node.isDisplayed()) node.performScrollTo()
+        node.performClick()
+    }
 
     private fun text(id: Int) = ApplicationProvider.getApplicationContext<Context>().getString(id)
 
-    private class FormRepository : HabitRepository {
+    private class FormRepository :
+        HabitRepository,
+        HabitCapacityRepository {
         val created = mutableMapOf<String, Habit>()
         var failure: Exception? = null
         var gate: CompletableDeferred<Unit>? = null
         var attempts = 0
+        var availabilityReads = 0
+
+        override suspend fun refresh(): HabitCapacity {
+            availabilityReads++
+            return HabitCapacity(1, 0, 0, null, null, emptyList(), null)
+        }
+
+        override fun observe(): Flow<HabitCapacity> = error("Not exercised here")
+
+        override suspend fun acknowledgePresented(grants: Set<HabitSlotGrantId>) =
+            error("Not exercised here")
 
         override suspend fun create(habit: Habit, initialDates: Set<LocalDate>): Habit {
             attempts++

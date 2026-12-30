@@ -2,7 +2,10 @@ package com.uniccomj.jivana.presentation.habitcreate
 
 import androidx.lifecycle.SavedStateHandle
 import com.uniccomj.jivana.domain.model.Habit
+import com.uniccomj.jivana.domain.model.HabitCapacity
+import com.uniccomj.jivana.domain.model.HabitCreationBlock
 import com.uniccomj.jivana.domain.model.HabitSchedule
+import com.uniccomj.jivana.domain.repository.HabitCapacityRepository
 import com.uniccomj.jivana.domain.repository.HabitOperationException
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.HabitValidationError
@@ -11,7 +14,6 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
 import java.io.IOException
-import java.time.DayOfWeek
 import java.time.LocalDate
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -33,6 +35,7 @@ import org.junit.jupiter.api.Test
 class CreateHabitViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val create = mockk<CreateHabitUseCase>()
+    private val capacity = mockk<HabitCapacityRepository>()
 
     @BeforeEach
     fun setUp() {
@@ -50,7 +53,7 @@ class CreateHabitViewModelTest {
         coEvery {
             create.createWithSchedule(any(), any(), any(), any(), null)
         } coAnswers { gate.await() }
-        val vm = CreateHabitViewModel(create, SavedStateHandle()).apply { openForm() }
+        val vm = CreateHabitViewModel(create, SavedStateHandle(), capacity).apply { openForm() }
         vm.updateName("Water")
         vm.save()
         vm.save()
@@ -74,7 +77,7 @@ class CreateHabitViewModelTest {
             coEvery {
                 create.createWithSchedule(any(), any(), any(), capture(tokens), null)
             } throws IOException("Disk full")
-            val vm = CreateHabitViewModel(create, SavedStateHandle()).apply { openForm() }
+            val vm = CreateHabitViewModel(create, SavedStateHandle(), capacity).apply { openForm() }
             vm.updateName("Water")
             vm.updateDescription("Notes")
             vm.selectWeekly(true)
@@ -102,13 +105,16 @@ class CreateHabitViewModelTest {
 
     @Test
     fun `habit limit and token conflicts show distinct errors`() = runTest(dispatcher) {
-        val vm = CreateHabitViewModel(create, SavedStateHandle()).apply { openForm() }
+        val vm = CreateHabitViewModel(create, SavedStateHandle(), capacity).apply { openForm() }
         vm.updateName("Water")
         coEvery { create.createWithSchedule(any(), any(), any(), any(), null) } throws
             HabitOperationException.ActiveHabitLimitReached()
         vm.save()
         advanceUntilIdle()
         assertEquals(HabitSaveFailure.ACTIVE_HABIT, vm.state.value.saveFailure)
+        coEvery { capacity.refresh() } returns availability(free = true)
+        vm.checkAvailability()
+        advanceUntilIdle()
         coEvery { create.createWithSchedule(any(), any(), any(), any(), null) } throws
             HabitOperationException.RequestTokenConflict()
         vm.save()
@@ -121,7 +127,7 @@ class CreateHabitViewModelTest {
     fun `saved handle restores draft frequency target date and request identity`() =
         runTest(dispatcher) {
             val handle = SavedStateHandle()
-            val vm = CreateHabitViewModel(create, handle).apply { openForm() }
+            val vm = CreateHabitViewModel(create, handle, capacity).apply { openForm() }
             vm.updateName("Read")
             vm.updateDescription("Ten pages")
             vm.selectWeekly(true)
@@ -129,7 +135,7 @@ class CreateHabitViewModelTest {
             vm.updateStartDate(LocalDate.of(2026, 11, 12))
             val restoredHandle =
                 SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })
-            val restored = CreateHabitViewModel(create, restoredHandle)
+            val restored = CreateHabitViewModel(create, restoredHandle, capacity)
             assertEquals(vm.state.value, restored.state.value)
             assertEquals(
                 handle.get<String>("habit.request"),
@@ -141,7 +147,7 @@ class CreateHabitViewModelTest {
     fun `validation errors are shown and do not clear input`() = runTest(dispatcher) {
         coEvery { create.createWithSchedule(any(), any(), any(), any(), null) } throws
             HabitValidationException(HabitValidationError.NAME_REQUIRED)
-        val vm = CreateHabitViewModel(create, SavedStateHandle()).apply { openForm() }
+        val vm = CreateHabitViewModel(create, SavedStateHandle(), capacity).apply { openForm() }
         vm.updateName("   ")
         vm.save()
         advanceUntilIdle()
@@ -158,7 +164,7 @@ class CreateHabitViewModelTest {
     @Test
     fun `selecting and reselecting a template preserves edits and never saves by itself`() =
         runTest(dispatcher) {
-            val vm = CreateHabitViewModel(create, SavedStateHandle())
+            val vm = CreateHabitViewModel(create, SavedStateHandle(), capacity)
             val template = HabitCatalog.flatMap { it.templates }.first { it.id == "workout" }
             vm.openForm(template, "Work out", "Exercise")
             assertEquals("Work out", vm.state.value.name)
@@ -183,12 +189,12 @@ class CreateHabitViewModelTest {
     @Test
     fun `discard clears saved draft and remains terminal after restoration`() {
         val handle = SavedStateHandle()
-        val vm = CreateHabitViewModel(create, handle).apply { openForm() }
+        val vm = CreateHabitViewModel(create, handle, capacity).apply { openForm() }
         vm.updateName("Discard me")
         vm.returnToCatalog()
         assertTrue(vm.state.value.hasDraft)
         vm.discard()
-        val restored = CreateHabitViewModel(create, copyHandle(handle))
+        val restored = CreateHabitViewModel(create, copyHandle(handle), capacity)
         restored.openForm()
         restored.save()
         assertTrue(restored.state.value.discarded)
@@ -203,11 +209,11 @@ class CreateHabitViewModelTest {
         runTest(dispatcher) {
             coEvery { create.createWithSchedule(any(), any(), any(), any(), null) } returns habit()
             val handle = SavedStateHandle()
-            val vm = CreateHabitViewModel(create, handle).apply { openForm() }
+            val vm = CreateHabitViewModel(create, handle, capacity).apply { openForm() }
             vm.updateName("Water")
             vm.save()
             advanceUntilIdle()
-            val restored = CreateHabitViewModel(create, copyHandle(handle))
+            val restored = CreateHabitViewModel(create, copyHandle(handle), capacity)
             restored.openForm()
             restored.save()
             advanceUntilIdle()
@@ -223,7 +229,7 @@ class CreateHabitViewModelTest {
             val gate = CompletableDeferred<Habit>()
             coEvery { create.createWithSchedule(any(), any(), any(), any(), null) } coAnswers
                 { gate.await() }
-            val vm = CreateHabitViewModel(create, SavedStateHandle()).apply { openForm() }
+            val vm = CreateHabitViewModel(create, SavedStateHandle(), capacity).apply { openForm() }
             vm.updateName("Water")
             vm.save()
             runCurrent()
@@ -235,6 +241,99 @@ class CreateHabitViewModelTest {
             assertTrue(vm.state.value.saved)
             assertFalse(vm.state.value.discarded)
         }
+
+    @Test
+    fun `capacity conflict persists across restoration and reading availability never writes`() =
+        runTest(dispatcher) {
+            val handle = SavedStateHandle()
+            val draft = CreateHabitViewModel(create, handle, capacity).apply { openForm() }
+            val start = LocalDate.of(2026, 12, 31)
+            draft.updateName("Read")
+            draft.updateDescription("Chapter one")
+            draft.selectWeekly(true)
+            draft.selectWeeklyTarget(1)
+            draft.updateStartDate(start)
+            coEvery { create.createWithSchedule(any(), any(), any(), any(), start) } throws
+                HabitOperationException.ActiveHabitLimitReached()
+            coEvery { create.findSaved(any()) } returns null
+            draft.save()
+            advanceUntilIdle()
+
+            val restored = CreateHabitViewModel(create, copyHandle(handle), capacity)
+            advanceUntilIdle()
+            coEvery { capacity.refresh() } returnsMany
+                listOf(availability(false), availability(true))
+            restored.save()
+            restored.checkAvailability()
+            advanceUntilIdle()
+            assertEquals(HabitSaveFailure.ACTIVE_HABIT, restored.state.value.saveFailure)
+            restored.checkAvailability()
+            advanceUntilIdle()
+            assertEquals(null, restored.state.value.saveFailure)
+            assertEquals("Chapter one", restored.state.value.description)
+            assertEquals(1, restored.state.value.weeklyTarget)
+            assertEquals(start, restored.state.value.startDate)
+            coVerify(exactly = 1) { create.createWithSchedule(any(), any(), any(), any(), start) }
+
+            coEvery {
+                create.createWithSchedule(
+                    "Read",
+                    "Chapter one",
+                    HabitSchedule.WeeklyTarget(1),
+                    any(),
+                    start
+                )
+            } returns habit()
+            restored.save()
+            advanceUntilIdle()
+            assertTrue(restored.state.value.saved)
+        }
+
+    @Test
+    fun `replacement only requires confirmation when the original fields differ`() {
+        val handle = SavedStateHandle()
+        val vm = CreateHabitViewModel(create, handle, capacity)
+        val water = HabitCatalog.first().templates.first()
+        vm.openForm(water, "Water", "A glass")
+        assertFalse(vm.requiresReplacement(null))
+        vm.updateDescription("More water")
+        assertFalse(vm.requiresReplacement(water))
+        assertTrue(vm.requiresReplacement(null))
+        val restored = CreateHabitViewModel(create, copyHandle(handle), capacity)
+        assertTrue(restored.requiresReplacement(null))
+        restored.updateDescription("A glass")
+        assertFalse(restored.requiresReplacement(null))
+    }
+
+    @Test
+    fun `restoration resolves the interrupted request without writing`() = runTest(dispatcher) {
+        val gate = CompletableDeferred<Habit>()
+        val handle = SavedStateHandle()
+        coEvery {
+            create.createWithSchedule(any(), any(), any(), any(), null)
+        } coAnswers { gate.await() }
+        val vm = CreateHabitViewModel(create, handle, capacity).apply { openForm() }
+        vm.updateName("Water")
+        vm.save()
+        runCurrent()
+        coEvery { create.findSaved(handle.get<String>("habit.request")!!) } returns habit()
+        val restored = CreateHabitViewModel(create, copyHandle(handle), capacity)
+        advanceUntilIdle()
+        assertEquals("id", restored.state.value.savedHabitId)
+        restored.save()
+        coVerify(exactly = 1) { create.createWithSchedule(any(), any(), any(), any(), null) }
+        gate.complete(habit())
+    }
+
+    private fun availability(free: Boolean) = HabitCapacity(
+        grantedSlots = 1,
+        occupiedSlots = if (free) 0 else 1,
+        qualifyingDays = 0,
+        nextThreshold = null,
+        nextGrantSlots = null,
+        pendingGrants = emptyList(),
+        creationBlock = if (free) null else HabitCreationBlock.FULL
+    )
 
     private fun copyHandle(handle: SavedStateHandle) =
         SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) })

@@ -86,7 +86,7 @@ internal fun AppNavHost(
             createHabitFactory
         )
         cycleSummary(navController, homeViewModel, createHabitFactory)
-        habitCreation(navController, createHabitFactory)
+        habitCreation(navController, createHabitFactory, homeViewModel)
         composable(AppDestination.Settings.route) { settingsEntry ->
             SettingsDestination(
                 entry = settingsEntry,
@@ -334,7 +334,8 @@ private fun HomeDestination(
 
 private fun NavGraphBuilder.habitCreation(
     navController: NavHostController,
-    factory: ViewModelProvider.Factory?
+    factory: ViewModelProvider.Factory?,
+    homeViewModel: HomeViewModel?
 ) {
     composable(AppDestination.CreateHabit.route) { createEntry ->
         val createHabitViewModel: CreateHabitViewModel = viewModel(
@@ -344,10 +345,12 @@ private fun NavGraphBuilder.habitCreation(
         FocusedDestination {
             CreateHabitRoute(
                 createHabitViewModel,
-                onCreated = { name ->
+                onCreated = { habitId, name ->
                     val source = navController.previousBackStackEntry
                     if (source?.destination?.route == AppDestination.CycleSummary.route) {
                         source.savedStateHandle[AddedHabitName] = name
+                    } else {
+                        homeViewModel?.showCreatedHabit(habitId)
                     }
                 },
                 onBack = navController::returnToSource

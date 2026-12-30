@@ -1,11 +1,13 @@
 package com.uniccomj.jivana.presentation.habitcreate
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.uniccomj.jivana.R
 
 internal data class HabitCategory(
     val id: String,
     @param:StringRes val title: Int,
+    @param:DrawableRes val icon: Int,
     val templates: List<HabitTemplate>
 )
 
@@ -20,6 +22,7 @@ internal val HabitCatalog = listOf(
     HabitCategory(
         "health",
         R.string.habit_category_health,
+        R.drawable.ic_catalog_category_health,
         listOf(
             HabitTemplate(
                 "drink_water",
@@ -40,12 +43,23 @@ internal val HabitCatalog = listOf(
                 "eat_vegetables",
                 R.string.habit_template_eat_vegetables,
                 R.string.habit_template_eat_vegetables_description
+            ),
+            HabitTemplate(
+                "avoid_snacking",
+                R.string.habit_template_avoid_snacking,
+                R.string.habit_template_avoid_snacking_description
+            ),
+            HabitTemplate(
+                "regular_sleep",
+                R.string.habit_template_regular_sleep,
+                R.string.habit_template_regular_sleep_description
             )
         )
     ),
     HabitCategory(
         "activity",
         R.string.habit_category_activity,
+        R.drawable.ic_catalog_category_activity,
         listOf(
             HabitTemplate(
                 "walk",
@@ -74,6 +88,7 @@ internal val HabitCatalog = listOf(
     HabitCategory(
         "growth",
         R.string.habit_category_growth,
+        R.drawable.ic_catalog_category_growth,
         listOf(
             HabitTemplate(
                 "read",
@@ -102,6 +117,7 @@ internal val HabitCatalog = listOf(
     HabitCategory(
         "everyday",
         R.string.habit_category_everyday,
+        R.drawable.ic_catalog_category_everyday,
         listOf(
             HabitTemplate(
                 "tidy_up",
@@ -126,3 +142,18 @@ internal val HabitCatalog = listOf(
         )
     )
 )
+internal fun searchHabitCatalog(
+    query: String,
+    localizedName: (HabitTemplate) -> String
+): List<HabitCategory> {
+    val term = query.trim()
+    if (term.isEmpty()) return HabitCatalog
+    return HabitCatalog.mapNotNull { category ->
+        val matches = category.templates.filter {
+            localizedName(it).contains(term, ignoreCase = true)
+        }
+        category.copy(templates = matches).takeIf { matches.isNotEmpty() }
+    }
+}
+
+internal const val CustomHabitChoice = "custom"
