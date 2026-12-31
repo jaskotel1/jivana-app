@@ -35,6 +35,7 @@ import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.core.ui.theme.JivanaTheme
 import com.uniccomj.jivana.core.ui.theme.configureJivanaSystemBars
 import java.io.File
@@ -117,6 +119,41 @@ class DesignSystemTest {
         compose.onNodeWithTag("open_dialog").performScrollTo().performClick()
         compose.onNodeWithTag("confirm").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(1, confirmed) }
+    }
+
+    @Test
+    fun weeklyGoalLabelsHaveSpaceAndEveryTargetRemainsReachable() {
+        showFixture()
+        val labels = listOf(
+            Triple("pl", "Cel tygodniowy", "3 razy"),
+            Triple("en", "Weekly goal", "3 times")
+        )
+        for ((language, heading, value) in labels) {
+            for (fontScale in listOf(1f, 2f)) {
+                compose.runOnIdle {
+                    locale = language
+                    scale = fontScale
+                    section = 2
+                }
+                val title = compose.onNodeWithText(heading).performScrollTo()
+                    .getUnclippedBoundsInRoot()
+                val count = compose.onNodeWithText(value).getUnclippedBoundsInRoot()
+                val separated = if (count.top >= title.bottom) {
+                    count.top - title.bottom >= JivanaSpacing.ExtraSmall
+                } else {
+                    count.left - title.right >= JivanaSpacing.Small
+                }
+                assertTrue("$language at ${fontScale}x: $title and $count", separated)
+                for (target in 1..7) {
+                    val chip = compose.onNodeWithTag("habit_target_$target").performScrollTo()
+                    val bounds = chip.getUnclippedBoundsInRoot()
+                    assertTrue(bounds.right - bounds.left >= JivanaSpacing.TouchTarget)
+                    assertTrue(bounds.bottom - bounds.top >= JivanaSpacing.TouchTarget)
+                    chip.performClick().assertIsSelected()
+                }
+                compose.runOnIdle { target = 3 }
+            }
+        }
     }
 
     @Test

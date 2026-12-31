@@ -25,6 +25,7 @@ import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 fun CozyCard(
     modifier: Modifier = Modifier,
     homePolish: Boolean = false,
+    border: BorderStroke? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Surface(
@@ -33,7 +34,7 @@ fun CozyCard(
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
         tonalElevation = 0.dp,
         shadowElevation = if (homePolish) 2.dp else 0.dp,
-        border = if (homePolish) BorderStroke(1.dp, HomeVisualTokens.CardBorder) else null
+        border = border ?: if (homePolish) BorderStroke(1.dp, HomeVisualTokens.CardBorder) else null
     ) {
         Column(
             Modifier.padding(JivanaSpacing.Large),

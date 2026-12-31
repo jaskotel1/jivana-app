@@ -5,9 +5,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -45,6 +47,27 @@ fun PrimaryButton(
 ) = FilledAction(label, onClick, modifier, enabled, busy, destructive = false, icon = icon)
 
 @Composable
+internal fun RaisedPrimaryButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    busy: Boolean = false,
+    @DrawableRes icon: Int? = null
+) {
+    HomeCozyControl(
+        tone = HomeCozyTone.Primary,
+        enabled = enabled && !busy,
+        onClick = onClick,
+        modifier = modifier.withBusyAnnouncement(busy)
+    ) {
+        Box(Modifier.padding(ActionPadding)) {
+            FilledActionLabel(label, icon)
+        }
+    }
+}
+
+@Composable
 fun DestructiveButton(
     label: String,
     onClick: () -> Unit,
@@ -67,9 +90,7 @@ private fun FilledAction(
     val interactions = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.actionFocus(interactions, filled = true).semantics {
-            if (busy) liveRegion = LiveRegionMode.Polite
-        },
+        modifier = modifier.actionFocus(interactions, filled = true).withBusyAnnouncement(busy),
         enabled = enabled && !busy,
         shape = MaterialTheme.shapes.medium,
         contentPadding = ActionPadding,
@@ -81,14 +102,23 @@ private fun FilledAction(
             disabledContentColor = colors.onSurfaceVariant
         )
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)
-        ) {
-            if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge)
-        }
+        FilledActionLabel(label, icon)
     }
+}
+
+@Composable
+private fun FilledActionLabel(label: String, @DrawableRes icon: Int?) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)
+    ) {
+        if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+private fun Modifier.withBusyAnnouncement(busy: Boolean) = semantics {
+    if (busy) liveRegion = LiveRegionMode.Polite
 }
 
 @Composable

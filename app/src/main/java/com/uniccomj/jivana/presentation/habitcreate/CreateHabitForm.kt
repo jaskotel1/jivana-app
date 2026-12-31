@@ -1,5 +1,6 @@
 package com.uniccomj.jivana.presentation.habitcreate
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,8 +36,9 @@ import com.uniccomj.jivana.core.ui.components.CardHeading
 import com.uniccomj.jivana.core.ui.components.CozyCard
 import com.uniccomj.jivana.core.ui.components.FrequencySelector
 import com.uniccomj.jivana.core.ui.components.JivanaTextField
-import com.uniccomj.jivana.core.ui.components.PrimaryButton
+import com.uniccomj.jivana.core.ui.components.RaisedPrimaryButton
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
+import com.uniccomj.jivana.core.ui.theme.HomeVisualTokens
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.domain.usecase.CreateHabitUseCase
 import com.uniccomj.jivana.domain.usecase.HabitValidationError
@@ -74,7 +76,7 @@ internal fun CreateHabitForm(
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)) {
             CardHeading(stringResource(R.string.habit_form_details))
-            CozyCard {
+            CozyCard(border = BorderStroke(1.dp, HomeVisualTokens.LavenderBorder)) {
                 HabitTextFields(
                     state,
                     viewModel::updateName,
@@ -220,7 +222,7 @@ private fun HabitFormAction(state: CreateHabitUiState, viewModel: CreateHabitVie
                 .semantics { liveRegion = LiveRegionMode.Polite }
         )
     } else {
-        PrimaryButton(
+        RaisedPrimaryButton(
             label = stringResource(
                 if (state.saving) R.string.habit_saving else R.string.habit_save
             ),

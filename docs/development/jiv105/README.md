@@ -13,7 +13,7 @@
 | Zapis i pojemność | Dotychczasowy `requestToken`, `SavedStateHandle` i atomowa kontrola Room. Konflikt zachowuje dane i oferuje odczyt dostępności. Po zwolnieniu miejsca użytkownik sam zapisuje. Błąd dysku zachowuje szkic i umożliwia ponowienie. |
 | Architektura i dane | Stan UI w istniejącym ViewModelu, lokalne zasoby Androida, istniejący use case zapisu i repozytorium pojemności. Bez migracji Room. Zachowane zachowanie `LEGACY_WEEKDAYS` sprawdzone w testach Room i migracji. |
 
-## Weryfikacja
+## Weryfikacja pierwotnej implementacji
 
 Baza `develop` to `3bd239b` z PR #86 i #87. Testy lokalne wykonano na kodzie tej gałęzi w konfiguracji `devDebug`. Device preflight potwierdził **Normal DEV data** oraz **Device time** na API 35. Emulator `Jivana_JIV_105` miał odizolowane dane. [Zrzut preflightu](catalog-gallery/jiv105-captures/en-411-preflight.png)
 
@@ -34,6 +34,26 @@ Baza `develop` to `3bd239b` z PR #86 i #87. Testy lokalne wykonano na kodzie tej
 Próbki z rzeczywistych renderów dały 8,12∶1 dla białego tekstu CTA, 13,85∶1 dla tekstu na tle ekranu, 7,19∶1 dla tekstu pomocniczego na karcie, 5,02∶1 dla obrysu na karcie i 7,88∶1 dla tekstu komunikatu o pojemności.
 
 Pozostałe ryzyko regresji dotyczy połączenia bardzo krótkiego okna, klawiatury i odtwarzania zadania, a także późniejszych wejść z innych ekranów. Pełny przebieg DEV po odbiorze i audyt TalkBack pozostają etapami przed wydaniem.
+
+## Korekty wizualne po przeglądzie właściciela
+
+- Oba główne przyciski używają gradientu, cienia i warstwy wciśnięcia z JIV-139. Zachowano kształt i ikony katalogu oraz formularza. Zapis w toku ma dotychczasową etykietę, ogłoszenie i blokadę kolejnego dotknięcia.
+- Karty „Twój nawyk” i „Częstotliwość” dostały lawendową linię 1 dp. Powierzchnie, kształty i odstępy pochodzą z istniejącego komponentu karty.
+- Nagłówek celu tygodniowego rezerwuje 8 dp między tekstami w jednym wierszu. Przy zawinięciu wartość przechodzi do następnego wiersza z przerwą 4 dp. Reguła jest wspólna dla PL i EN.
+
+[Porównania przed i po](catalog-gallery/README.md#przed-i-po) · [Wzorzec Home JIV-139](../jiv139-home-visual-polish.md)
+
+| Wynik | Kontrola korekt | Dowód |
+| --- | --- | --- |
+| PASS | ktlint, detekt, lint DEV, testy JVM i build DEV | `:app:ktlintCheck :app:detekt :app:lintDevDebug :app:testDevDebugUnitTest :app:assembleDevDebug`. 500 testów JVM, 0 błędów, niepowodzeń i pominięć. |
+| PASS | 15 celowanych testów Compose DEV na API 35 | `CreateHabitScreenTest`, `DesignSystemTest`, `HomeCozyControlsTest`, `HomeHabitPanelTest`. Sprawdzono minimalny odstęp w obu językach, wybór wszystkich 7 celów, cele dotyku obu CTA, etykietę i blokadę podczas zapisu oraz dotychczasowych odbiorców komponentów. |
+| PASS | Preflight i cztery przebiegi renderów | Odizolowany `Jivana_JIV_105`, API 35, `devDebug`, **Normal DEV data**, **Device time**, 320 dpi. Porównano PL/EN przy 411 dp / 100% i 320 dp / 200%. Przy 320 dp wartość celu jest pod nagłówkiem w obu językach. |
+| PASS | Kontrast i kontrola Home | Na wysokości białych etykiet zmierzono 5,45–8,08∶1 w stanie spoczynku i 5,53–6,77∶1 w stanie wciśniętym. Na zrzutach przycisk ma co najmniej 48 dp wysokości, a wewnętrzny obszar CTA Home w kontrolnym renderze był identyczny pikselowo. |
+| FAIL → PASS | Pierwsza kompilacja kontroli | Skrócono deklarację układu i dostosowano obliczanie rozmiarów testowych do `DpRect`. Końcowa kompilacja i testy przeszły. |
+| NOT RUN | Pełna regresja DEV API 35 | Oczekuje na końcową akceptację wizualną. |
+| NOT RUN | PROD, dodatkowe API i szczegółowy TalkBack | Korekty lokalnej prezentacji zweryfikowano na docelowym API 35. Szczegółowy audyt pozostaje na końcowy etap MVP. |
+
+Do odbioru zostało porównanie renderów z zatwierdzonymi makietami. Pozostałe ryzyko dotyczy bardzo krótkich okien z klawiaturą i powiadomień czytnika ekranu przy skrajnej skali tekstu.
 
 ## GitHub Pull Request Status
 

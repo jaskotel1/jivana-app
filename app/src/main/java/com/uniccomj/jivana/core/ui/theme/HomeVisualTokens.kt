@@ -2,7 +2,7 @@ package com.uniccomj.jivana.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** JIV-139 decorative roles, intentionally scoped to the Home controls. */
+/** JIV-139 decorative roles for Playful Cozy controls. */
 internal object HomeVisualTokens {
     val PurpleTop = Color(0xFF8D51BE)
     val PurpleBottom = Color(0xFF65318F)

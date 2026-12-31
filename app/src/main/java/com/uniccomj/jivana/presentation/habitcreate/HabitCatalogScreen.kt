@@ -40,7 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.CardHeading
-import com.uniccomj.jivana.core.ui.components.PrimaryButton
+import com.uniccomj.jivana.core.ui.components.RaisedPrimaryButton
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.core.ui.components.actionFocus
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
@@ -68,7 +68,7 @@ internal fun HabitCatalogScreen(
         backEnabled = true,
         backModifier = Modifier.testTag("habit_catalog_cancel"),
         action = {
-            PrimaryButton(
+            RaisedPrimaryButton(
                 label = stringResource(R.string.habit_catalog_custom),
                 onClick = { choose(null) },
                 modifier = Modifier.fillMaxWidth().testTag("habit_catalog_custom"),

@@ -1,12 +1,16 @@
 package com.uniccomj.jivana.presentation.habitcreate
 
 import android.content.Context
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -18,6 +22,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 import com.uniccomj.jivana.core.ui.theme.JivanaTheme
 import com.uniccomj.jivana.domain.model.Habit
 import com.uniccomj.jivana.domain.model.HabitCapacity
@@ -35,6 +40,7 @@ import java.time.ZonedDateTime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -80,7 +86,13 @@ class CreateHabitScreenTest {
         val gate = CompletableDeferred<Unit>()
         repository.gate = gate
         click("habit_save")
-        compose.onNodeWithTag("habit_save").assertIsNotEnabled().performClick()
+        compose.onNodeWithTag("habit_save")
+            .assertIsNotEnabled()
+            .assertTextContains(text(R.string.habit_saving))
+            .assert(
+                SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+            )
+            .performClick()
         compose.onNodeWithTag("habit_cancel").assertIsNotEnabled()
         assertEquals(0, repository.created.size)
         compose.runOnIdle { gate.complete(Unit) }
@@ -156,6 +168,20 @@ class CreateHabitScreenTest {
         val name = compose.onNodeWithTag("habit_name").fetchSemanticsNode().config
         assertEquals("", name[SemanticsProperties.EditableText].text)
         assertEquals(0, repository.attempts)
+    }
+
+    @Test
+    fun primaryCatalogAndFormActionsHaveFullTouchTargets() {
+        showCatalog()
+        assertTouchTarget("habit_catalog_custom")
+        click("habit_catalog_custom")
+        assertTouchTarget("habit_save")
+    }
+
+    private fun assertTouchTarget(tag: String) {
+        val bounds = compose.onNodeWithTag(tag).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue(bounds.right - bounds.left >= JivanaSpacing.TouchTarget)
+        assertTrue(bounds.bottom - bounds.top >= JivanaSpacing.TouchTarget)
     }
 
     private fun showForm() {

@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.core.ui.theme.HomeVisualTokens
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 
 @Composable
@@ -97,7 +98,7 @@ fun FrequencySelector(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)) {
         CardHeading(stringResource(R.string.habit_frequency))
-        CozyCard {
+        CozyCard(border = BorderStroke(1.dp, HomeVisualTokens.LavenderBorder)) {
             Column(
                 Modifier.selectableGroup(),
                 verticalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)
@@ -164,7 +165,8 @@ private fun WeeklyGoal(weeklyTarget: Int, enabled: Boolean, onTargetChange: (Int
     val colors = MaterialTheme.colorScheme
     FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = WeeklyGoalHeaderArrangement,
+        verticalArrangement = Arrangement.spacedBy(JivanaSpacing.ExtraSmall)
     ) {
         CardHeading(stringResource(R.string.habit_weekly_goal))
         Text(
@@ -283,6 +285,12 @@ fun HabitCalendarDay(
         }
     }
 }
+
+// FlowRow uses spacing to decide whether both labels fit before SpaceBetween positions them.
+private val WeeklyGoalHeaderArrangement =
+    object : Arrangement.Horizontal by Arrangement.SpaceBetween {
+        override val spacing = JivanaSpacing.Small
+    }
 
 private val WeeklyTargetOptions = 1..7
 

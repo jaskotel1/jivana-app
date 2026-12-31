@@ -2,6 +2,25 @@
 
 Zrzuty pochodzą z Jivany `devDebug` na odizolowanym emulatorze API 35. Gęstość wynosiła 320 dpi. Obrazy 822 × 1780 px odpowiadają 411 dp przy 100% tekstu. Obrazy 640 × 1386 px odpowiadają 320 dp przy 200% tekstu. Zegar pochodził z urządzenia. [Preflight DEV](jiv105-captures/en-411-preflight.png)
 
+## Przed i po
+
+Zrzuty po trzech poprawkach pochodzą z `devDebug` na tym samym emulatorze API 35. Zrzuty „Przed” pochodzą z pierwotnej implementacji `4b6f148`, której kod wykonawczy był podstawą przeglądu w Draft PR #88.
+
+| Konfiguracja | Przycisk własnego nawyku | Formularz codzienny i przycisk zapisu | Nagłówek celu tygodniowego |
+| --- | --- | --- | --- |
+| PL · 411 dp / 100% | [Przed](jiv105-captures/pl-411-01-catalog.png) · [Po](po-przegladzie/pl-411-catalog.png) | [Przed](jiv105-captures/pl-411-06-daily.png) · [Po](po-przegladzie/pl-411-daily.png) | [Przed](jiv105-captures/pl-411-08-weekly.png) · [Po](po-przegladzie/pl-411-weekly.png) |
+| EN · 411 dp / 100% | [Przed](jiv105-captures/en-411-01-catalog.png) · [Po](po-przegladzie/en-411-catalog.png) | [Przed](jiv105-captures/en-411-06-daily.png) · [Po](po-przegladzie/en-411-daily.png) | [Przed](jiv105-captures/en-411-08-weekly.png) · [Po](po-przegladzie/en-411-weekly.png) |
+| PL · 320 dp / 200% | [Przed](jiv105-captures/pl-320-01-catalog.png) · [Po](po-przegladzie/pl-320-catalog.png) | [Przed](jiv105-captures/pl-320-06-daily.png) · [Po](po-przegladzie/pl-320-daily.png) | [Przed](jiv105-captures/pl-320-08-weekly.png) · [Po](po-przegladzie/pl-320-weekly.png) |
+| EN · 320 dp / 200% | [Przed](jiv105-captures/en-320-01-catalog.png) · [Po](po-przegladzie/en-320-catalog.png) | [Przed](jiv105-captures/en-320-06-daily.png) · [Po](po-przegladzie/en-320-daily.png) | [Przed](jiv105-captures/en-320-08-weekly.png) · [Po](po-przegladzie/en-320-weekly.png) |
+
+Po przewinięciu formularza widać wszystkie cele 1–7 przy 320 dp i 200% tekstu. [PL](po-przegladzie/pl-320-weekly-targets.png) · [EN](po-przegladzie/en-320-weekly-targets.png)
+
+Wciśnięcie pokazuje warstwę Material 3 i chowa cień. [Przycisk własnego nawyku](po-przegladzie/en-411-catalog-pressed.png) · [Przycisk zapisu](po-przegladzie/en-411-save-pressed.png)
+
+Gradient i cień wykorzystują komponent Home z JIV-139. Karty „Twój nawyk” i „Częstotliwość” mają lawendowe obramowanie. Po zawinięciu wartość celu tygodniowego ma własny wiersz. [Komponenty Home](../../jiv139-home-visual-polish.md) · [Preflight tej sesji](po-przegladzie/en-411-preflight.png)
+
+## Pierwotne rendery
+
 | Stan | PL · 411 dp | EN · 411 dp | PL · 320 dp | EN · 320 dp | Makiety JIV-104 |
 | --- | --- | --- | --- | --- | --- |
 | Katalog | [PNG](jiv105-captures/pl-411-01-catalog.png) | [PNG](jiv105-captures/en-411-01-catalog.png) | [PNG](jiv105-captures/pl-320-01-catalog.png) | [PNG](jiv105-captures/en-320-01-catalog.png) | [PL](../../../product/design-references/catalog-mockups/JIV-104-01.png) · [EN](../../../product/design-references/catalog-mockups/JIV-104-EN-01.png) |
