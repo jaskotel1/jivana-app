@@ -76,7 +76,7 @@
     <string name="habit_weekly_target">A set number of times per week</string>
     <string name="habit_weekly_goal">Weekly goal</string>
     <string name="habit_weekly_goal_number">%1$d</string>
-    <string name="habit_weekly_goal_hint">You can do this habit on any day of the week.</string>
+    <string name="habit_weekly_goal_hint">You can do this habit on any day of the week (Mon–Sun).</string>
     <string name="habit_start_date">Start date</string>
     <string name="habit_start_date_today">Today</string>
     <string name="habit_start_date_use_today">Use today</string>
@@ -134,4 +134,55 @@
     <string name="navigation_discard_message">Returning to the catalog keeps your draft. Leaving now will discard it without creating a habit.</string>
     <string name="navigation_discard">Discard</string>
     <string name="navigation_stay">Stay</string>
+    <string name="habit_creation_back">Back</string>
+    <string name="habit_catalog_search">Search habits</string>
+    <string name="habit_catalog_clear">Clear search</string>
+    <string name="habit_catalog_categories">Categories</string>
+    <string name="habit_catalog_results">Search results</string>
+    <string name="habit_catalog_empty">No habits found</string>
+    <string name="habit_catalog_empty_hint">Try another search or create your own habit.</string>
+    <string name="habit_category_expanded">Expanded</string>
+    <string name="habit_category_collapsed">Collapsed</string>
+    <string name="habit_form_details">Your habit</string>
+    <string name="habit_description_placeholder">Add a description</string>
+    <string name="habit_discard_title">Discard changes?</string>
+    <string name="habit_discard_message">Your entries will not be saved if you leave habit creation.</string>
+    <string name="habit_discard_confirm">Discard changes</string>
+    <string name="habit_continue_editing">Continue editing</string>
+    <string name="habit_replace_title">Replace this draft?</string>
+    <string name="habit_replace_message">Choosing a different habit will discard the changes in this draft.</string>
+    <string name="habit_replace_confirm">Replace draft</string>
+    <string name="habit_capacity_title">All habit slots are in use</string>
+    <string name="habit_capacity_draft_preserved">Archive a habit to free a slot. Your entries are preserved.</string>
+    <string name="habit_capacity_check">Check availability</string>
+    <string name="habit_capacity_checking">Checking availability…</string>
+    <string name="habit_capacity_check_error">Could not check availability. Please try again.</string>
+    <string name="habit_start_date_today_full">Today, %1$s</string>
+    <string name="habit_start_date_past">Choose today or a future date.</string>
+    <string name="habit_start_date_closed">This date is already closed. Choose a later date.</string>
+    <string name="habit_date_day">Day</string>
+    <string name="habit_date_month">Month</string>
+    <string name="habit_date_year">Year</string>
+    <string name="habit_date_invalid">Enter a valid day, month, and year.</string>
+    <string name="habit_date_picker_ok">OK</string>
+    <string name="habit_template_avoid_snacking">Avoid snacking</string>
+    <string name="habit_template_avoid_snacking_description">Plan your meals and reduce unplanned snacking.</string>
+    <string name="habit_template_regular_sleep">Regular sleep</string>
+    <string name="habit_template_regular_sleep_description">Go to bed at a regular time.</string>
+    <plurals name="habit_catalog_suggestions">
+        <item quantity="one">%1$d suggestion</item>
+        <item quantity="other">%1$d suggestions</item>
+    </plurals>
+    <plurals name="habit_catalog_result_count">
+        <item quantity="one">%1$d result</item>
+        <item quantity="other">%1$d results</item>
+    </plurals>
+    <plurals name="habit_catalog_times_per_week">
+        <item quantity="one">%1$d time per week</item>
+        <item quantity="other">%1$d times per week</item>
+    </plurals>
+    <plurals name="habit_weekly_goal_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
 </resources>

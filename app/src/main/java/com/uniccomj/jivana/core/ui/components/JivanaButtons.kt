@@ -1,12 +1,19 @@
 package com.uniccomj.jivana.core.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -14,6 +21,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -21,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -33,8 +42,30 @@ fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    busy: Boolean = false
-) = FilledAction(label, onClick, modifier, enabled, busy, destructive = false)
+    busy: Boolean = false,
+    @DrawableRes icon: Int? = null
+) = FilledAction(label, onClick, modifier, enabled, busy, destructive = false, icon = icon)
+
+@Composable
+internal fun RaisedPrimaryButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    busy: Boolean = false,
+    @DrawableRes icon: Int? = null
+) {
+    HomeCozyControl(
+        tone = HomeCozyTone.Primary,
+        enabled = enabled && !busy,
+        onClick = onClick,
+        modifier = modifier.withBusyAnnouncement(busy)
+    ) {
+        Box(Modifier.padding(ActionPadding)) {
+            FilledActionLabel(label, icon)
+        }
+    }
+}
 
 @Composable
 fun DestructiveButton(
@@ -52,15 +83,14 @@ private fun FilledAction(
     modifier: Modifier,
     enabled: Boolean,
     busy: Boolean,
-    destructive: Boolean
+    destructive: Boolean,
+    @DrawableRes icon: Int? = null
 ) {
     val colors = MaterialTheme.colorScheme
     val interactions = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
-        modifier = modifier.actionFocus(interactions, filled = true).semantics {
-            if (busy) liveRegion = LiveRegionMode.Polite
-        },
+        modifier = modifier.actionFocus(interactions, filled = true).withBusyAnnouncement(busy),
         enabled = enabled && !busy,
         shape = MaterialTheme.shapes.medium,
         contentPadding = ActionPadding,
@@ -71,7 +101,24 @@ private fun FilledAction(
             disabledContainerColor = colors.surfaceContainerHigh,
             disabledContentColor = colors.onSurfaceVariant
         )
-    ) { Text(label, style = MaterialTheme.typography.labelLarge) }
+    ) {
+        FilledActionLabel(label, icon)
+    }
+}
+
+@Composable
+private fun FilledActionLabel(label: String, @DrawableRes icon: Int?) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)
+    ) {
+        if (icon != null) Icon(painterResource(icon), null, Modifier.size(20.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+private fun Modifier.withBusyAnnouncement(busy: Boolean) = semantics {
+    if (busy) liveRegion = LiveRegionMode.Polite
 }
 
 @Composable

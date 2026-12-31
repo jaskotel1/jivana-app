@@ -136,6 +136,13 @@ internal class HomeViewModel @Inject constructor(
         messages.update(state.value)
     }
 
+    internal fun showCreatedHabit(habitId: String) {
+        selectionVersion++
+        saveSelection(habitId)
+        mutableState.value = state.value.copy(selectedHabitId = habitId, actionError = null)
+        reload()
+    }
+
     fun retry() {
         if (state.value.pending == null) reload()
     }

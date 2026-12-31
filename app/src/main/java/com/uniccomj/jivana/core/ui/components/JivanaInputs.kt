@@ -35,14 +35,17 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.uniccomj.jivana.R
+import com.uniccomj.jivana.core.ui.theme.HomeVisualTokens
 import com.uniccomj.jivana.core.ui.theme.JivanaSpacing
 
 @Composable
@@ -95,60 +98,108 @@ fun FrequencySelector(
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)) {
         CardHeading(stringResource(R.string.habit_frequency))
-        Column(Modifier.selectableGroup()) {
-            listOf(false, true).forEach { option ->
-                val interactions = remember { MutableInteractionSource() }
-                Row(
-                    Modifier.fillMaxWidth().testTag(if (option) "habit_weekly" else "habit_daily")
-                        .actionFocus(interactions)
-                        .selectable(
-                            selected = weekly == option,
-                            enabled = enabled,
-                            role = Role.RadioButton,
-                            interactionSource = interactions,
-                            indication = ripple(),
-                            onClick = { onFrequencyChange(option) }
-                        ).padding(JivanaSpacing.Small),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    RadioButton(selected = weekly == option, onClick = null, enabled = enabled)
-                    Text(
-                        stringResource(
-                            if (option) R.string.habit_weekly_target else R.string.habit_every_day
-                        )
-                    )
-                }
+        CozyCard(border = BorderStroke(1.dp, HomeVisualTokens.LavenderBorder)) {
+            Column(
+                Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)
+            ) {
+                FrequencyOption(false, !weekly, enabled) { onFrequencyChange(false) }
+                FrequencyOption(true, weekly, enabled) { onFrequencyChange(true) }
             }
+            if (weekly) WeeklyGoal(weeklyTarget, enabled, onTargetChange)
         }
         if (weekly) {
-            CardHeading(stringResource(R.string.habit_weekly_goal))
-            Text(stringResource(R.string.habit_weekly_goal_hint))
-            FlowRow(
-                Modifier.selectableGroup(),
-                horizontalArrangement = Arrangement.spacedBy(JivanaSpacing.Small)
-            ) {
-                for (target in WeeklyTargetOptions) {
-                    FilterChip(
-                        selected = weeklyTarget == target,
-                        onClick = { onTargetChange(target) },
-                        label = { Text(stringResource(R.string.habit_weekly_goal_number, target)) },
-                        enabled = enabled,
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            disabledSelectedContainerColor =
-                                MaterialTheme.colorScheme.surfaceContainerHigh,
-                            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                        modifier = Modifier.defaultMinSize(
-                            minWidth = JivanaSpacing.TouchTarget,
-                            minHeight = JivanaSpacing.TouchTarget
-                        ).testTag("habit_target_$target")
-                    )
-                }
-            }
+            Text(
+                stringResource(R.string.habit_weekly_goal_hint),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Composable
+private fun FrequencyOption(
+    weeklyOption: Boolean,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = MaterialTheme.colorScheme
+    val interactions = remember { MutableInteractionSource() }
+    Surface(
+        modifier = Modifier.fillMaxWidth()
+            .testTag(if (weeklyOption) "habit_weekly" else "habit_daily")
+            .actionFocus(interactions)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                interactionSource = interactions,
+                indication = ripple(),
+                onClick = onClick
+            ),
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, if (selected) colors.primary else colors.outline),
+        color = if (selected) colors.primaryContainer else colors.surfaceContainerLowest,
+        contentColor = if (selected) colors.onPrimaryContainer else colors.onSurface
+    ) {
+        Row(
+            Modifier.padding(JivanaSpacing.Small),
+            horizontalArrangement = Arrangement.spacedBy(JivanaSpacing.Small),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(selected = selected, onClick = null, enabled = enabled)
+            Text(
+                stringResource(
+                    if (weeklyOption) R.string.habit_weekly_target else R.string.habit_every_day
+                ),
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
+    }
+}
+
+@Composable
+private fun WeeklyGoal(weeklyTarget: Int, enabled: Boolean, onTargetChange: (Int) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = WeeklyGoalHeaderArrangement,
+        verticalArrangement = Arrangement.spacedBy(JivanaSpacing.ExtraSmall)
+    ) {
+        CardHeading(stringResource(R.string.habit_weekly_goal))
+        Text(
+            pluralStringResource(R.plurals.habit_weekly_goal_times, weeklyTarget, weeklyTarget),
+            color = colors.primary,
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+    FlowRow(
+        Modifier.fillMaxWidth().selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(1.dp)
+    ) {
+        for (target in WeeklyTargetOptions) {
+            val label = pluralStringResource(R.plurals.habit_weekly_goal_times, target, target)
+            val selected = weeklyTarget == target
+            FilterChip(
+                selected = selected,
+                onClick = { onTargetChange(target) },
+                label = { Text(stringResource(R.string.habit_weekly_goal_number, target)) },
+                enabled = enabled,
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = colors.primary,
+                    selectedLabelColor = colors.onPrimary,
+                    disabledContainerColor = colors.surfaceContainerHigh,
+                    disabledSelectedContainerColor = colors.surfaceContainerHigh,
+                    disabledLabelColor = colors.onSurfaceVariant
+                ),
+                border = BorderStroke(1.dp, colors.outline),
+                modifier = Modifier.defaultMinSize(
+                    minWidth = JivanaSpacing.TouchTarget,
+                    minHeight = JivanaSpacing.TouchTarget
+                ).testTag("habit_target_$target").semantics { contentDescription = label }
+            )
         }
     }
 }
@@ -234,6 +285,12 @@ fun HabitCalendarDay(
         }
     }
 }
+
+// FlowRow uses spacing to decide whether both labels fit before SpaceBetween positions them.
+private val WeeklyGoalHeaderArrangement =
+    object : Arrangement.Horizontal by Arrangement.SpaceBetween {
+        override val spacing = JivanaSpacing.Small
+    }
 
 private val WeeklyTargetOptions = 1..7
 

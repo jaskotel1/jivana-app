@@ -79,7 +79,7 @@
     <string name="habit_weekly_target">Określona liczba razy w tygodniu</string>
     <string name="habit_weekly_goal">Cel tygodniowy</string>
     <string name="habit_weekly_goal_number">%1$d</string>
-    <string name="habit_weekly_goal_hint">Możesz wykonać ten nawyk w dowolne dni tygodnia.</string>
+    <string name="habit_weekly_goal_hint">Możesz wykonać ten nawyk w dowolne dni tygodnia (pon.–niedz.).</string>
     <string name="habit_start_date">Data rozpoczęcia</string>
     <string name="habit_start_date_today">Dzisiaj</string>
     <string name="habit_start_date_use_today">Ustaw dzisiaj</string>
@@ -137,4 +137,63 @@
     <string name="navigation_discard_message">Powrót do katalogu zachowuje szkic. Wyjście teraz usunie go bez utworzenia nawyku.</string>
     <string name="navigation_discard">Odrzuć</string>
     <string name="navigation_stay">Zostań</string>
+    <string name="habit_creation_back">Wstecz</string>
+    <string name="habit_catalog_search">Szukaj nawyku</string>
+    <string name="habit_catalog_clear">Wyczyść wyszukiwanie</string>
+    <string name="habit_catalog_categories">Kategorie</string>
+    <string name="habit_catalog_results">Wyniki wyszukiwania</string>
+    <string name="habit_catalog_empty">Nie znaleziono nawyków</string>
+    <string name="habit_catalog_empty_hint">Spróbuj wpisać inną nazwę lub stwórz własny nawyk.</string>
+    <string name="habit_category_expanded">Rozwinięta</string>
+    <string name="habit_category_collapsed">Zwinięta</string>
+    <string name="habit_form_details">Twój nawyk</string>
+    <string name="habit_description_placeholder">Dodaj opis</string>
+    <string name="habit_discard_title">Odrzucić zmiany?</string>
+    <string name="habit_discard_message">Wprowadzone dane nie zostaną zapisane, jeśli opuścisz dodawanie nawyku.</string>
+    <string name="habit_discard_confirm">Odrzuć zmiany</string>
+    <string name="habit_continue_editing">Kontynuuj edycję</string>
+    <string name="habit_replace_title">Zastąpić szkic?</string>
+    <string name="habit_replace_message">Wybranie innego nawyku spowoduje utratę zmian w tym szkicu.</string>
+    <string name="habit_replace_confirm">Zastąp szkic</string>
+    <string name="habit_capacity_title">Wszystkie miejsca są zajęte</string>
+    <string name="habit_capacity_draft_preserved">Zarchiwizuj nawyk, aby zwolnić miejsce. Dane formularza zostały zachowane.</string>
+    <string name="habit_capacity_check">Sprawdź dostępność</string>
+    <string name="habit_capacity_checking">Sprawdzanie dostępności…</string>
+    <string name="habit_capacity_check_error">Nie udało się sprawdzić dostępności. Spróbuj ponownie.</string>
+    <string name="habit_start_date_today_full">Dzisiaj, %1$s</string>
+    <string name="habit_start_date_past">Wybierz dzisiejszą lub przyszłą datę.</string>
+    <string name="habit_start_date_closed">Ten dzień jest już rozliczony. Wybierz późniejszą datę.</string>
+    <string name="habit_date_day">Dzień</string>
+    <string name="habit_date_month">Miesiąc</string>
+    <string name="habit_date_year">Rok</string>
+    <string name="habit_date_invalid">Wpisz poprawny dzień, miesiąc i rok.</string>
+    <string name="habit_date_picker_ok">OK</string>
+    <string name="habit_template_avoid_snacking">Bez podjadania</string>
+    <string name="habit_template_avoid_snacking_description">Zaplanuj posiłki i ogranicz nieplanowane przekąski.</string>
+    <string name="habit_template_regular_sleep">Regularny sen</string>
+    <string name="habit_template_regular_sleep_description">Kładź się spać o ustalonej porze.</string>
+    <plurals name="habit_catalog_suggestions">
+        <item quantity="one">%1$d propozycja</item>
+        <item quantity="few">%1$d propozycje</item>
+        <item quantity="many">%1$d propozycji</item>
+        <item quantity="other">%1$d propozycji</item>
+    </plurals>
+    <plurals name="habit_catalog_result_count">
+        <item quantity="one">%1$d wynik</item>
+        <item quantity="few">%1$d wyniki</item>
+        <item quantity="many">%1$d wyników</item>
+        <item quantity="other">%1$d wyniku</item>
+    </plurals>
+    <plurals name="habit_catalog_times_per_week">
+        <item quantity="one">%1$d raz w tygodniu</item>
+        <item quantity="few">%1$d razy w tygodniu</item>
+        <item quantity="many">%1$d razy w tygodniu</item>
+        <item quantity="other">%1$d razy w tygodniu</item>
+    </plurals>
+    <plurals name="habit_weekly_goal_times">
+        <item quantity="one">%1$d raz</item>
+        <item quantity="few">%1$d razy</item>
+        <item quantity="many">%1$d razy</item>
+        <item quantity="other">%1$d razy</item>
+    </plurals>
 </resources>

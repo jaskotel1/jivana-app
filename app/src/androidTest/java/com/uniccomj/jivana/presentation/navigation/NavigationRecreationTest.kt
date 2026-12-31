@@ -78,7 +78,7 @@ class NavigationRecreationTest {
         compose.onNodeWithTag("habit_name").assertTextContains("Temporary draft")
         back()
         back()
-        clickText(R.string.navigation_stay)
+        clickText(R.string.habit_continue_editing)
         clickTag("habit_catalog_custom")
         compose.onNodeWithTag("habit_name").assertTextContains("Temporary draft")
         back()

@@ -9,7 +9,13 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.util.UUID
 
-enum class HabitValidationError { NAME_REQUIRED, NAME_TOO_LONG, DAYS_REQUIRED }
+enum class HabitValidationError {
+    NAME_REQUIRED,
+    NAME_TOO_LONG,
+    DAYS_REQUIRED,
+    START_DATE_IN_PAST,
+    CLOSED_START_DATE
+}
 
 class HabitValidationException(val error: HabitValidationError) :
     IllegalArgumentException(error.name)
@@ -70,8 +76,10 @@ class CreateHabitUseCase(private val repository: HabitRepository, private val cl
         require(requestToken.isNotBlank())
         val today = today()
         val firstDay = startDate ?: today
+        val id = habitId(requestToken)
+        validateStartDate(id, firstDay, today)
         val habit = Habit(
-            id = habitId(requestToken),
+            id = id,
             name = normalizedName,
             description = description.trim().takeIf(String::isNotEmpty),
             schedule = schedule,
@@ -83,6 +91,13 @@ class CreateHabitUseCase(private val repository: HabitRepository, private val cl
             emptySet()
         }
         return repository.createForDate(habit, initialDates, today, startDate)
+    }
+
+    private suspend fun validateStartDate(id: String, start: LocalDate, today: LocalDate) {
+        // A confirmed request remains recoverable even when its explicit date has passed.
+        if (start < today && repository.getById(id) == null) {
+            throw HabitValidationException(HabitValidationError.START_DATE_IN_PAST)
+        }
     }
 
     companion object {

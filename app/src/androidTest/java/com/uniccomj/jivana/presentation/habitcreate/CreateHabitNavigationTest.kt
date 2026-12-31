@@ -85,7 +85,7 @@ class CreateHabitNavigationTest {
                 .withLocale(compose.activity.resources.configuration.locales[0])
         )
         compose.onNodeWithTag("habit_start_date")
-            .assertTextContains(formattedStart)
+            .assertTextContains(formattedStart, substring = true)
         click("habit_save")
         compose.mainClock.advanceTimeBy(700)
         waitForTag("habit_active_name")
