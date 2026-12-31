@@ -53,7 +53,29 @@ Pozostałe ryzyko regresji dotyczy połączenia bardzo krótkiego okna, klawiatu
 | NOT RUN | Pełna regresja DEV API 35 | Oczekuje na końcową akceptację wizualną. |
 | NOT RUN | PROD, dodatkowe API i szczegółowy TalkBack | Korekty lokalnej prezentacji zweryfikowano na docelowym API 35. Szczegółowy audyt pozostaje na końcowy etap MVP. |
 
-Do odbioru zostało porównanie renderów z zatwierdzonymi makietami. Pozostałe ryzyko dotyczy bardzo krótkich okien z klawiaturą i powiadomień czytnika ekranu przy skrajnej skali tekstu.
+Właściciel zaakceptował końcowy wygląd JIV-105 wraz z trzema poprawkami z commita `9acfcb8`. Decyzję odnotowano także w PR #88 i Linearze. [Akceptacja w Linearze](https://linear.app/jivana/issue/JIV-105#comment-6194dd0c-8249-42dd-84a6-167846202805) Pozostałe ryzyko dotyczy bardzo krótkich okien z klawiaturą i powiadomień czytnika ekranu przy skrajnej skali tekstu.
+
+## Końcowy przegląd kodu
+
+Przegląd porównał kod aplikacji z `CATALOG_SPEC.md` oraz kryteriami JIV-105.
+
+- Katalog zachowuje stabilne klucze kategorii i szablonów, zatwierdzone ikony oraz filtrowanie nazw w aktywnym języku. Współdzielone karty i przyciski zachowują domyślną stylistykę, a wariant z gradientem jest używany w katalogu i konfiguratorze.
+- Wspólny przepływ zachowuje kontekst źródłowy, rozróżnia powrót do katalogu od odrzucenia szkicu i przywraca formularz po odtworzeniu zadania. Zapis z Home wybiera nowy nawyk. Zachowano powrót do podsumowania po wejściu z S9.
+- Stan szkicu i token utrzymuje `SavedStateHandle`. Blokada zapisu działa w trakcie zapisu, po odtworzeniu wyniku używany jest ten sam token, a repozytorium sprawdza pojemność w transakcji. Sprawdzenie dostępności odświeża stan bez zapisywania szkicu. Schemat Room i reguły przyznawania miejsc pozostają zgodne z bazą.
+
+Test dostępności uwzględnia CTA przypięte poza listą, a test odtworzenia wybiera zaakceptowaną akcję „Kontynuuj edycję”. Obie ścieżki nadal wykonują akcje i sprawdzają ich wyniki. Asercje rozmiaru dotykowego porównują rzeczywiste piksele z progiem 48 dp przeliczonym na gęstość urządzenia. Kod aplikacji pozostaje identyczny z wersją zaakceptowaną wizualnie.
+
+## Pełna regresja po akceptacji
+
+| Wynik | Kontrola | Dowód |
+| --- | --- | --- |
+| PASS | Preflight DEV API 35 | Aplikacja pokazała **Normal DEV data** i **Device time** przed pełnymi przebiegami. Użyto tej samej odizolowanej sesji; między przebiegami zmieniono rozdzielczość i gęstość. [Zrzut preflightu](preflight-final-api35.png) |
+| PASS | Pełna regresja urządzeniowa | **229/229**, `devDebug`, API 35, EN, 411 dp / 100%, 1080 × 2400 px, 420 dpi. AndroidJUnitRunner uruchomiono bez filtra na odizolowanym emulatorze, z czystym APK testów repozytorium. |
+| PASS | Budowanie, JVM i formatowanie | Zbudowano APK DEV i APK testów, wykonano `:app:testDevDebugUnitTest` (500 przypadków) oraz ponowiono `:app:ktlintCheck` po zmianach testowych. Kod aplikacji jest identyczny z `9acfcb8`. [GitHub CI aktualnego PR](https://github.com/jaskotel1/jivana-app/pull/88/checks) |
+| FAIL → PASS | Diagnostyka pierwszego pełnego uruchomienia | 226/229 przy 822 × 1780 px i 320 dpi. Dwa testy oczekiwały przewijanego CTA lub wcześniejszej etykiety anulowania. Test położenia roślin na półce przeszedł na standardowym profilu 420 dpi. W pierwszej próbie powtórki wykryto błąd zaokrąglenia w asercji rozmiaru celu dotykowego; pomiar w pikselach utrzymuje próg 48 dp. Po celowanych powtórkach uruchomiono od początku pełny zestaw, który przeszedł. |
+| NOT RUN | Szczegółowy TalkBack, PROD i pozostałe API | TalkBack pozostaje do audytu MVP. Końcowy punkt weryfikacji tego PR obejmuje DEV na API 35. |
+
+Przegląd kodu i regresja w profilu referencyjnym pozwalają rekomendować scalenie po końcowej zgodzie właściciela. Ryzyko resztkowe obejmuje zależną od gęstości asercję dekoracji pokoju przy 320 dpi i szczegółowy audyt czytnika ekranu.
 
 ## GitHub Pull Request Status
 

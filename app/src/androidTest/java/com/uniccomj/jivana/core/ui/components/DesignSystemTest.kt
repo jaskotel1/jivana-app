@@ -53,6 +53,7 @@ import com.uniccomj.jivana.core.ui.theme.JivanaTheme
 import com.uniccomj.jivana.core.ui.theme.configureJivanaSystemBars
 import java.io.File
 import java.util.Locale
+import kotlin.math.roundToInt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -146,9 +147,13 @@ class DesignSystemTest {
                 assertTrue("$language at ${fontScale}x: $title and $count", separated)
                 for (target in 1..7) {
                     val chip = compose.onNodeWithTag("habit_target_$target").performScrollTo()
-                    val bounds = chip.getUnclippedBoundsInRoot()
-                    assertTrue(bounds.right - bounds.left >= JivanaSpacing.TouchTarget)
-                    assertTrue(bounds.bottom - bounds.top >= JivanaSpacing.TouchTarget)
+                    val size = chip.fetchSemanticsNode().size
+                    val density = compose.activity.resources.displayMetrics.density
+                    val minimumPx = (JivanaSpacing.TouchTarget.value * density).roundToInt()
+                    assertTrue(
+                        "$target: $size",
+                        size.width >= minimumPx && size.height >= minimumPx
+                    )
                     chip.performClick().assertIsSelected()
                 }
                 compose.runOnIdle { target = 3 }

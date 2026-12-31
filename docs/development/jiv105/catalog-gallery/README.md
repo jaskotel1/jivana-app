@@ -46,4 +46,4 @@ Dodatkowe zrzuty pokazują [CTA po przewinięciu z otwartą klawiaturą w PL](ji
 
 [Zaakceptowane plansze wejściowe](../../../product/design-references/catalog-mockups/README.md) · [Manifest ikon](../../../product/design-references/category-icons/README.md) · [Raport testów](../README.md)
 
-Odbiór wyglądu renderów pozostaje po stronie właściciela.
+Właściciel zaakceptował końcowy wygląd, w tym trzy poprawki z commita `9acfcb8`. [Zapis akceptacji w Linearze](https://linear.app/jivana/issue/JIV-105#comment-6194dd0c-8249-42dd-84a6-167846202805)

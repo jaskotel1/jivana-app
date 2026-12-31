@@ -10,7 +10,6 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -37,6 +36,7 @@ import java.io.IOException
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZonedDateTime
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import org.junit.Assert.assertEquals
@@ -179,9 +179,11 @@ class CreateHabitScreenTest {
     }
 
     private fun assertTouchTarget(tag: String) {
-        val bounds = compose.onNodeWithTag(tag).assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue(bounds.right - bounds.left >= JivanaSpacing.TouchTarget)
-        assertTrue(bounds.bottom - bounds.top >= JivanaSpacing.TouchTarget)
+        val size = compose.onNodeWithTag(tag).assertIsDisplayed().fetchSemanticsNode().size
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val minimumPx = (JivanaSpacing.TouchTarget.value * context.resources.displayMetrics.density)
+            .roundToInt()
+        assertTrue("$tag: $size", size.width >= minimumPx && size.height >= minimumPx)
     }
 
     private fun showForm() {

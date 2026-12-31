@@ -79,10 +79,16 @@ class CompatibilityJourneyTest {
     private fun reveal(tag: String) {
         repeat(3) {
             val bounds = compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
-            val scroller = compose.onNode(
+            val scrollers = compose.onAllNodes(
                 hasScrollAction() and hasAnyDescendant(hasTestTag(tag)) and
                     SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
             )
+            if (scrollers.fetchSemanticsNodes().isEmpty()) {
+                // In a tall viewport the action stays outside the scrolling content.
+                compose.onNodeWithTag(tag).assertIsDisplayed()
+                return
+            }
+            val scroller = scrollers[0]
             val viewport = scroller.getUnclippedBoundsInRoot()
             val delta = when {
                 bounds.top < viewport.top -> bounds.top - viewport.top
