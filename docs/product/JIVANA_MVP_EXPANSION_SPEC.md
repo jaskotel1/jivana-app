@@ -1,6 +1,6 @@
 # Jivana — kontrakt rozwoju po audycie wpływu
 
-Właściciel zaakceptował obsługę wielu nawyków w MVP, migrację z trwałymi miejscami, kolejność prac, osobny rejestr Coins, bezpłatne wakacje oraz zasady kupowanych pokojów. Ten dokument aktualizuje bieżący zakres. Wcześniejsze akceptacje i dowody zachowują swoje wersje. Szczegółowe progi odznak, ceny, nagrody i balans ekonomii wymagają odrębnych akceptacji. [Roadmapa](proposed-mvp-roadmap.md) · [Backlog](linear-backlog-mapping.md).
+Właściciel zaakceptował obsługę wielu nawyków w MVP, migrację z trwałymi miejscami, kolejność prac, osobny rejestr Coins, bezpłatne wakacje oraz zasady kupowanych pokojów. Ten dokument aktualizuje bieżący zakres. Wcześniejsze akceptacje i dowody zachowują swoje wersje. Ceny, nagrody i balans ekonomii wymagają odrębnych akceptacji. Szczegóły odznak opisuje JIV-120. [Roadmapa](proposed-mvp-roadmap.md) · [Backlog](linear-backlog-mapping.md).
 
 ## Globalny licznik dat
 
@@ -29,19 +29,18 @@ Te same zaakceptowane reguły dotyczą serii danego nawyku w Progress, odznakach
 
 Sam Skip nie przyznaje punktów ani rzeczywistych wykonań. Przy sukcesie warunkowym do rzeczywistych wykonań zaliczają się wyłącznie zapisane wykonania. Scenariusz odbioru od zera: pełny sukces → 1, neutralny Skip → 1, sukces warunkowy → 1, Pause → 1, po wznowieniu pełny sukces → 2, niepowodzenie → 0. Seria porażek sterująca kondycją Jive’a nadal ma własne reguły JIV-78/79.
 
-## Osiągnięcia — projekt do akceptacji JIV-120
+## Osiągnięcia — 23 odznaki MVP (JIV-120)
 
-| Rodzina | Wstępny projekt i źródło |
+Właściciel zatwierdził cztery rodziny i ich progi. [Katalog, przyznawanie, audyt i decyzje do rozstrzygnięcia](ACHIEVEMENTS_SPEC.md).
+
+| Rodzina | Zatwierdzony zakres |
 | --- | --- |
-| Pierwsze wykonanie i unikalne dni | Pierwsze prawdziwe wykonanie, następnie przykładowo 7, 14 i 30 unikalnych dat z co najmniej jednym wykonaniem. Daty mogą być nieciągłe. Równoległe nawyki tej samej daty liczą się raz. Pause i Skip nie tworzą wykonania. |
-| Serie regularności | Przyznawane za osiągnięcie progu [serii danego nawyku](#seria-regularności). Progi odznak wymagają akceptacji w JIV-120. |
-| Ukończone cykle | Pierwszy i kolejne cykle z finalnym rozliczeniem po 60. dniu. Przedwczesna archiwizacja zachowuje historię. Można wyróżniać osobno długoterminową wytrwałość i realizację różnych kategorii, wykorzystując trwały identyfikator kategorii i uzgodnioną liczbę pełnych sukcesów. |
+| Aktywność | Pierwsze zapisane wykonanie i 7/14/30/60/90/180/365 różnych lokalnych dat z ważnym wykonaniem. Jedna data liczy się raz, również przy wielu nawykach. |
+| Regularność | Serie w jednym cyklu. 7/30 pełnych rozliczonych dni w DAILY/legacy albo 3/8 pełnych rozliczonych tygodni w WEEKLY_TARGET. |
+| Wytrwałość | Pierwsza kwalifikująca się finalizacja danego nawyku, pierwszy rzeczywisty zapis w kolejnym cyklu oraz 2/3/6 finalizacji tego samego nawyku. Każdy cykl w progach ma 60 aktywnych dni i co najmniej jedno rzeczywiste wykonanie. |
+| Kolejne nawyki | Pierwsze wykonanie drugiego nawyku przy równoległej aktywności pierwszego, wspólny pomyślny tydzień 2/3/4/5 nawyków oraz seria trzech takich tygodni tej samej pary. Definicje dowodu z kalendarza i mieszanego rozliczenia wymagają doprecyzowania w JIV-120. |
 
-**Wczesna informacja zwrotna.** Pierwszy prawdziwy zapis może od razu pokazać odznakę oczekującą. Kandydat 7/14/30 może korzystać z daty jeszcze otwartej, z potwierdzeniem po jej zamknięciu. Propozycja dla JIV-120 to krótkie okno stabilizacji, np. 48 godzin po zatwierdzonym zapisie. Przed przyznaniem sprawdzić, czy data jest zamknięta i kwalifikujące się wykonanie nadal istnieje. Cofnięcie przed potwierdzeniem przelicza kandydata. Ponowny zapis może odtworzyć postęp, a trwałe przyznanie i okazanie nagrody mają po jednym kluczu idempotencji.
-
-**Pochodzenie danych.** Oznaczyć źródło bieżącego zapisu, korekty wstecznej, importu i końcowego rozliczenia. Bieżące poprawne zapisy są źródłem szybkiej informacji zwrotnej. Starsza historia może zasilić odznakę po walidacji zamkniętego źródła, zgodnie z osobno zaakceptowaną regułą retroaktywności. Późniejsze zgodne korekty aktualizują statystyki. Przyznana odznaka zachowuje zapis z datą, wersją reguły i dowodem z chwili przyznania, także po F3/F4. Odznaki za wczesny postęp nie wypłacają Coins i nie stanowią dowodu do rankingu społecznościowego, co ogranicza skutki wielokrotnej korekty.
-
-Kolekcja rozróżnia postęp, oczekiwanie i trwałe przyznanie. Odznaki premiują wysiłek i wytrwałość, bez warunku wcześniejszego ukrycia Jive’a. Późniejszy pokój może eksponować potwierdzone trofea i odznaki. Progi i okno stabilizacji pozostają robocze. [JIV-120](https://linear.app/jivana/issue/JIV-120) · [JIV-121](https://linear.app/jivana/issue/JIV-121) · [JIV-122](https://linear.app/jivana/issue/JIV-122).
+Wczesna informacja zwrotna może od razu pokazać kandydata po zatwierdzonym zapisie. Przed trwałym przyznaniem obowiązuje 48 h stabilizacji i ponowna walidacja zamkniętego dowodu. Zweryfikowana finalizacja read-only ma osobną, natychmiastową ścieżkę. Historia zastana jest oceniana cicho. Cofnięcie przed utrwaleniem przelicza kandydata. Późniejsze korekty, F3/F4 i nowy cykl zachowują utrwaloną odznakę. Kolekcja z Jive rozróżnia postęp, oczekiwanie i trwałe przyznanie. Różnorodność kategorii, sezonowe wyzwania i specjalne trofea Jive’a należą do zakresu po MVP. [JIV-120](https://linear.app/jivana/issue/JIV-120) · [JIV-121](https://linear.app/jivana/issue/JIV-121) · [JIV-122](https://linear.app/jivana/issue/JIV-122) · [JIV-141](https://linear.app/jivana/issue/JIV-141).
 
 ## Ekonomia, pokoje i wakacje
 

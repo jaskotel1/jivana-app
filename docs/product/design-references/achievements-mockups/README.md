@@ -1,35 +1,44 @@
-# JIV-120 · Galeria osiągnięć / Achievement gallery
+# JIV-120 · Gablota 23 odznak / 23-badge display case
 
-**Makiety koncepcyjne do akceptacji / Concept mockups for review.** [Reguły, treści i decyzje produktowe / Rules, copy and decisions](../../ACHIEVEMENTS_SPEC.md).
+**Do końcowej akceptacji / For final review.** Makiety używają rysunków z plansz właściciela, palety Playful Cozy i lokalizowanego tekstu poza grafiką. PNG pokazują pełną treść przewijanych ekranów. Otwórz planszę, aby ją przybliżyć. [Specyfikacja i audyt / Specification and audit](../../ACHIEVEMENTS_SPEC.md).
 
-Każda para plansz pokazuje ten sam zestaw ekranów w pełnym rozmiarze. Otwórz PNG i przybliż szczegóły. Plansze rozwijają pionową treść przewijanych ekranów. Ciemny uchwyt na dole oznacza obszar nawigacji systemowej. Podglądy poniżej pokazują górne części trzech ekranów.
+The mockups place the approved badge illustrations in the Playful Cozy UI, with localized text outside the artwork. Each PNG shows the full scrollable screen content. Open a board to zoom in.
 
-Each pair of boards shows the same set of screens at full size. Open a PNG to zoom in. Scrollable screens are shown with their vertically extended content. The dark handle at the bottom represents system navigation. The previews below show the top of three screens.
+## Makiety PL/EN / PL/EN mockups
 
-| Język / Language | Szerokość i tekst / Width and text | Kolekcja i ścieżka / Collection and journey | Szczegóły i odczyt / Details and loading |
-| --- | --- | --- | --- |
-| Polski | 411 dp · 100% | [Plansza PL](pl-standard-1.png) | [Plansza PL](pl-standard-2.png) |
-| Polski | 320 dp · 100% | [Plansza PL, wąska](pl-narrow-1.png) | [Plansza PL, wąska](pl-narrow-2.png) |
-| Polski | 320 dp · 200% | [Plansza PL, duży tekst](pl-large-1.png) | [Plansza PL, duży tekst](pl-large-2.png) |
-| English | 411 dp · 100% | [EN board](en-standard-1.png) | [EN board](en-standard-2.png) |
-| English | 320 dp · 100% | [EN board, narrow](en-narrow-1.png) | [EN board, narrow](en-narrow-2.png) |
-| English | 320 dp · 200% | [EN board, large text](en-large-1.png) | [EN board, large text](en-large-2.png) |
+| Język / Language | Szerokość i tekst / Width and text | Gablota, wejście, Home i pusty stan / Display case, entry, Home and empty state | Szczegóły, statusy i odczyt / Details, statuses and loading | Cztery rodziny / Four families |
+| --- | --- | --- | --- | --- |
+| Polski | 411 dp · 100% | [Gablota](pl-standard-1.png) | [Szczegóły](pl-standard-2.png) | [Rodziny](pl-standard-3.png) |
+| Polski | 320 dp · 100% | [Gablota](pl-narrow-1.png) | [Szczegóły](pl-narrow-2.png) | [Rodziny](pl-narrow-3.png) |
+| Polski | 320 dp · 200% | [Gablota](pl-large-1.png) | [Szczegóły](pl-large-2.png) | [Rodziny](pl-large-3.png) |
+| English | 411 dp · 100% | [Display case](en-standard-1.png) | [Details](en-standard-2.png) | [Families](en-standard-3.png) |
+| English | 320 dp · 100% | [Display case](en-narrow-1.png) | [Details](en-narrow-2.png) | [Families](en-narrow-3.png) |
+| English | 320 dp · 200% | [Display case](en-large-1.png) | [Details](en-large-2.png) | [Families](en-large-3.png) |
 
-## Zawartość plansz / Board contents
-
-| Plansze / Boards | Pokrycie / Coverage |
+| Co widać / Coverage | Przykłady / Examples |
 | --- | --- |
-| Kolekcja i ścieżka / Collection and journey | Wejście z Jive, kolekcja z oczekiwaniem, dostępnymi progami i zdobytym wpisem, pusta kolekcja, szybki komunikat po wykonaniu na Home i wyróżnienie nowo zdobytej odznaki. / Jive entry, collection with a pending badge, available milestones and an earned badge, empty collection, quick feedback after a Home completion, and a newly earned badge highlight. |
-| Szczegóły i odczyt / Details and loading | Szczegół zdobytej i oczekującej odznaki, tygodniowa seria w toku, cykl do rozliczenia, ładowanie i błąd z ponowieniem. / Earned and pending badge details, a weekly streak in progress, a cycle awaiting completion, loading and retryable error. |
+| Gablota i nawigacja / Display case and navigation | Jive → Osiągnięcia. Ukryty Jive w wariancie 200%. Domyślna kolejność sekcji: oczekujące → zdobyte → do zdobycia. Dwukolumnowa gablota przy 100%, jedna kolumna przy 320 dp/200%. Wyróżnienie nowej zdobytej odznaki i aktualny stan po zapisie na Home. / Jive → Achievements. Hidden Jive at 200%. Pending → earned → to earn. A two-column display case at 100%, with a single column at 320 dp/200%. A new earned badge highlight and in-place Home feedback after logging. |
+| Szczegóły / Details | Kandydat 30 dni, „Rytm dnia ×3” i trzy przyznania, postęp 30 z 60 dni, warunek wspólnej serii bez rozstrzygania P1–P6, ładowanie i błąd z ponowieniem. / 30-day pending badge, “Daily Rhythm ×3” with three grants, 30 of 60 days, the shared streak requirement without implying an answer to P1–P6, loading and retryable error. |
+| Listy / Browsing | Cztery rozwijane rodziny i liczba brakujących typów. Przykład gabloty zawiera 6 typów zdobytych, 1 oczekujący i 16 typów do zdobycia. Plansze rodzin pokazują wszystkie 16 dostępnych jeszcze typów. Home ilustruje wcześniejszy, pierwszy zapis. / Four expandable families showing remaining types. The display-case example has 6 earned types, 1 pending and 16 to earn. The family boards show all 16 remaining types. Home illustrates an earlier first completion. |
 
-Scenariusze pokazują różne momenty życia kolekcji. Na Home pierwsze wykonanie dotyczy pierwszego dnia i zerowego jeszcze salda. W kolekcji przykład dochodzi do siedmiu różnych dat, a szczegół serii pokazuje dwa rozliczone tygodnie. Plansze 200% pokazują wejście do kolekcji także wtedy, gdy Jive jest ukryty. Użyto kadru obecnej sceny z [materiału JIV-111](../../../development/jiv111-jive-section/README.md) oraz palety [Playful Cozy](../../jivana-design-system.md). Grafiki odznak są koncepcyjne. Produkcję assetów i weryfikację rzeczywistego renderu prowadzą później JIV-121 oraz JIV-122.
+W układach użyto aktualnego kadru Jive z [JIV-111](../../../development/jiv111-jive-section/README.md) i komponentów wzorowanych na [Design System](../../jivana-design-system.md). Wycinki zatwierdzonych rysunków osadzono tylko w statycznych planszach. Klatki nie są renderem Compose. Pomiar rzeczywistego UI i TalkBack należą do JIV-122.
 
-The examples show different points in the collection journey. The Home example shows a first completion on day one, with zero cycle points before settlement. The collection example reaches seven different dates and the weekly details show two settled weeks. The 200% boards show the collection entry while Jive is hiding. The mockups reuse a view of the existing Jive room and the Playful Cozy palette. The badge illustrations are concepts. Production artwork and validation in the app belong to JIV-121 and JIV-122.
+## Plansze właściciela / Owner's reference boards
+
+| Plansza / Board | Status |
+| --- | --- |
+| [01 · Pierwsze siedem odznak](approved/01-pierwsze-siedem-odznak.png) | Zatwierdzona koncepcja odznak / Approved badge concepts |
+| [02 · Aktywność i regularność](approved/02-aktywnosc-i-regularnosc.png) | Zatwierdzona koncepcja odznak / Approved badge concepts |
+| [03 · Wytrwałość](approved/03-wytrwalosc.png) | Zatwierdzona koncepcja odznak / Approved badge concepts |
+| [04 · Kolejne nawyki](approved/04-kolejne-nawyki.png) | Zatwierdzona koncepcja odznak / Approved badge concepts |
+| [05 · Wcześniejsza gablota siedmiu odznak](approved/05-koncepcja-kolekcji-7-odznak.png) | Referencja układu, zaktualizowana powyżej do 23 odznak / Earlier layout reference, expanded to 23 badges above |
+
+[Oryginalny README właściciela / Original owner README](approved/OWNER_DECISION.md). Pięć plansz zachowano bez zmian jako pliki źródłowe do przeglądu.
 
 ## Podgląd PL
 
-[![Wejście, kolekcja i potwierdzenie po wykonaniu na Home](pl-preview.png)](pl-standard-1.png)
+[![Jive, gablota i zapis na Home](pl-preview.png)](pl-standard-1.png)
 
 ## EN preview
 
-[![Entry, collection and feedback after logging on Home](en-preview.png)](en-standard-1.png)
+[![Jive, badge display case and Home feedback](en-preview.png)](en-standard-1.png)
