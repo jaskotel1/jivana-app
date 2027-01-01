@@ -21,6 +21,7 @@ import com.uniccomj.jivana.core.ui.theme.JivanaTheme
 import com.uniccomj.jivana.core.ui.theme.configureJivanaSystemBars
 import com.uniccomj.jivana.di.AppEnvironment
 import com.uniccomj.jivana.domain.model.JiveCondition
+import com.uniccomj.jivana.presentation.achievements.AchievementViewModel
 import com.uniccomj.jivana.presentation.home.HomeViewModel
 import com.uniccomj.jivana.presentation.navigation.AppNavHost
 import com.uniccomj.jivana.presentation.navigation.FocusedDestination
@@ -37,6 +38,7 @@ class MainActivity : ComponentActivity() {
     @Inject
     internal lateinit var environment: AppEnvironment
 
+    private val achievementViewModel: AchievementViewModel by viewModels()
     private val homeViewModel: HomeViewModel by viewModels()
     private val onboardingViewModel: OnboardingViewModel by viewModels()
 
@@ -79,7 +81,8 @@ class MainActivity : ComponentActivity() {
                 if (current is OnboardingUiState.Home) {
                     LaunchedEffect(Unit) {
                         repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                            homeViewModel.refreshWhileResumed()
+                            launch { homeViewModel.refreshWhileResumed() }
+                            launch { achievementViewModel.refreshWhileResumed() }
                         }
                     }
                     AppNavHost(
@@ -87,6 +90,7 @@ class MainActivity : ComponentActivity() {
                         navController = navController,
                         createHabitFactory = defaultViewModelProviderFactory,
                         homeViewModel = homeViewModel,
+                        achievementViewModel = achievementViewModel,
                         developmentFactory = defaultViewModelProviderFactory,
                         onboardingHandoff = current.handoff,
                         onOnboardingHandoff = onboardingViewModel::consumeHandoff

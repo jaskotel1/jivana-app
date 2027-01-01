@@ -44,6 +44,7 @@ import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveEnergy
 import com.uniccomj.jivana.domain.model.JiveMood
 import com.uniccomj.jivana.domain.model.JiveSleepiness
+import com.uniccomj.jivana.presentation.achievements.AchievementEntry
 import com.uniccomj.jivana.presentation.components.JiveHomeCharacter
 import com.uniccomj.jivana.presentation.home.HomeRoomMessage
 import com.uniccomj.jivana.presentation.home.JiveRoomScene
@@ -56,7 +57,8 @@ internal fun JiveScreen(
     state: JiveScreenState,
     onRetry: () -> Unit,
     onBackToHabit: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAchievements: (() -> Unit)? = null
 ) {
     val scroll = rememberScrollState()
     Column(
@@ -65,9 +67,9 @@ internal fun JiveScreen(
     ) {
         val condition = state.condition
         if (condition == null) {
-            JiveUnavailableContent(state.loading, onRetry, onBackToHabit)
+            JiveUnavailableContent(state.loading, onRetry, onBackToHabit, onAchievements)
         } else {
-            JiveConditionContent(condition, state, onRetry, onBackToHabit)
+            JiveConditionContent(condition, state, onRetry, onBackToHabit, onAchievements)
         }
     }
 }
@@ -76,13 +78,15 @@ internal fun JiveScreen(
 private fun JiveUnavailableContent(
     loading: Boolean,
     onRetry: () -> Unit,
-    onBackToHabit: () -> Unit
+    onBackToHabit: () -> Unit,
+    onAchievements: (() -> Unit)?
 ) {
     Column(
         Modifier.widthIn(max = JivanaSpacing.ContentMaxWidth).fillMaxWidth()
             .padding(JivanaSpacing.Large),
         verticalArrangement = Arrangement.spacedBy(JivanaSpacing.ExtraLarge)
     ) {
+        onAchievements?.let { AchievementEntry(it) }
         if (loading) {
             LoadingState(
                 stringResource(R.string.jive_message_condition_loading_1),
@@ -109,7 +113,8 @@ private fun JiveConditionContent(
     condition: JiveCondition,
     state: JiveScreenState,
     onRetry: () -> Unit,
-    onBackToHabit: () -> Unit
+    onBackToHabit: () -> Unit,
+    onAchievements: (() -> Unit)?
 ) {
     val visualState = remember(condition) { JiveVisualStateResolver.resolve(condition) }
     val context = LocalContext.current
@@ -153,6 +158,7 @@ private fun JiveConditionContent(
                 Modifier.fillMaxWidth().testTag("jive_refreshing")
             )
         }
+        onAchievements?.let { AchievementEntry(it) }
         JiveConditionDetails(condition)
         if (state.refreshFailed) {
             ErrorState(

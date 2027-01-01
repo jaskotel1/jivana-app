@@ -155,7 +155,15 @@ internal class HabitPeriodPersistence(
         for (period in projection.filter { it.settledOn != null }) {
             val existing = saved[period.id]
             if (existing == null) {
-                if (dao.insertPeriod(period.toEntity()) != -1L) inserted += period
+                if (dao.insertPeriod(period.toEntity()) != -1L) {
+                    inserted += period
+                    database.recordAchievementSettlement(
+                        achievementPeriodKey(period.id.cycleId, period.id.startDate),
+                        period.endDate,
+                        createdAt,
+                        period.id.startDate == correctionStart
+                    )
+                }
             } else if (period.id.startDate == correctionStart) {
                 dao.correctPeriod(
                     period.copy(
@@ -163,6 +171,14 @@ internal class HabitPeriodPersistence(
                         revision = existing.revision + 1
                     ).toEntity()
                 )
+                if (existing.outcome != period.outcome) {
+                    database.recordAchievementSettlement(
+                        achievementPeriodKey(period.id.cycleId, period.id.startDate),
+                        period.endDate,
+                        createdAt,
+                        corrected = true
+                    )
+                }
                 corrected = true
             }
         }
@@ -186,6 +202,12 @@ internal class HabitPeriodPersistence(
             )
         )
         database.habitCycleDao().close(cycle.id, end.toEpochDay())
+        database.recordAchievementSettlement(
+            achievementFinalizationKey(cycle.id),
+            end,
+            createdAt,
+            corrected = false
+        )
         return true
     }
 

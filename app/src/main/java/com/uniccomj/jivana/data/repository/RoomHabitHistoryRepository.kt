@@ -5,6 +5,7 @@ import com.uniccomj.jivana.data.local.database.JivanaDatabase
 import com.uniccomj.jivana.data.local.entity.CycleScheduleEntity
 import com.uniccomj.jivana.data.local.entity.HabitScheduleEntity
 import com.uniccomj.jivana.data.mapper.toDomain
+import com.uniccomj.jivana.domain.model.AchievementOrigin
 import com.uniccomj.jivana.domain.model.CyclePointsPolicy
 import com.uniccomj.jivana.domain.model.DailyHabitPerformance
 import com.uniccomj.jivana.domain.model.HabitCompletionEvents
@@ -233,12 +234,37 @@ class RoomHabitHistoryRepository @Inject constructor(
             )
             if (rejection != null) throw HabitOperationException.CompletionRejected(rejection)
             if (progress != null) materializeScheduleThrough(progress, date)
-            if (cycle == null) {
+            val changed = if (cycle == null) {
                 dao.writeHabitCompletion(habitId, epochDay, completed)
             } else {
                 writeCycleCompletion(cycle, date, completed, today, instant, materializeSchedule)
             }
+            if (changed) {
+                updateAchievementSource(habitId, cycle?.id, date, completed, verifiedAt, now)
+            }
+            changed
         }
+    }
+
+    private suspend fun updateAchievementSource(
+        habitId: String,
+        cycleId: String?,
+        date: LocalDate,
+        completed: Boolean,
+        verifiedAt: ZonedDateTime?,
+        now: ZonedDateTime
+    ) {
+        val key = achievementExecutionKey(habitId, cycleId, date)
+        if (!completed) {
+            database.achievementDao().removeSource(key)
+            return
+        }
+        val origin = if (verifiedAt != null && date == now.toLocalDate()) {
+            AchievementOrigin.LIVE
+        } else {
+            AchievementOrigin.CORRECTION
+        }
+        database.recordAchievementSource(key, now.toInstant(), origin)
     }
 
     private suspend fun hasPlan(

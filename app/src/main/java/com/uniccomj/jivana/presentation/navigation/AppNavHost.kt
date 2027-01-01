@@ -39,6 +39,7 @@ import com.uniccomj.jivana.core.ui.components.MainTab
 import com.uniccomj.jivana.core.ui.components.SecondaryButton
 import com.uniccomj.jivana.domain.model.JiveCondition
 import com.uniccomj.jivana.domain.model.JiveReaction
+import com.uniccomj.jivana.presentation.achievements.AchievementViewModel
 import com.uniccomj.jivana.presentation.avatar.JiveScreen
 import com.uniccomj.jivana.presentation.avatar.JiveScreenState
 import com.uniccomj.jivana.presentation.habitcreate.CreateHabitRoute
@@ -63,6 +64,7 @@ internal fun AppNavHost(
     homeViewModel: HomeViewModel? = null,
     developmentFactory: ViewModelProvider.Factory? = null,
     onboardingHandoff: OnboardingHandoff? = null,
+    achievementViewModel: AchievementViewModel? = null,
     onOnboardingHandoff: () -> Unit = {}
 ) {
     DisposableEffect(navController, homeViewModel) {
@@ -83,8 +85,14 @@ internal fun AppNavHost(
             navController,
             homeViewModel,
             developmentFactory,
-            createHabitFactory
+            createHabitFactory,
+            achievementViewModel
         )
+        if (achievementViewModel !=
+            null
+        ) {
+            achievementDestinations(navController, achievementViewModel)
+        }
         cycleSummary(navController, homeViewModel, createHabitFactory)
         habitCreation(navController, createHabitFactory, homeViewModel)
         composable(AppDestination.Settings.route) { settingsEntry ->
@@ -121,7 +129,8 @@ private fun NavGraphBuilder.mainSections(
     navController: NavHostController,
     homeViewModel: HomeViewModel?,
     developmentFactory: ViewModelProvider.Factory?,
-    viewModelFactory: ViewModelProvider.Factory?
+    viewModelFactory: ViewModelProvider.Factory?,
+    achievementViewModel: AchievementViewModel?
 ) {
     MainTab.entries.forEach { tab ->
         navigation(tab.destination.route, tab.graphRoute) {
@@ -134,7 +143,8 @@ private fun NavGraphBuilder.mainSections(
                             reactions,
                             navController,
                             homeViewModel,
-                            developmentFactory
+                            developmentFactory,
+                            achievementViewModel
                         )
 
                         MainTab.Progress -> if (homeViewModel != null && viewModelFactory != null) {
@@ -151,7 +161,14 @@ private fun NavGraphBuilder.mainSections(
                         MainTab.Jive -> JiveDestination(
                             condition,
                             navController,
-                            homeViewModel
+                            homeViewModel,
+                            if (achievementViewModel !=
+                                null
+                            ) {
+                                navController::openAchievements
+                            } else {
+                                null
+                            }
                         )
                     }
                 }
@@ -167,7 +184,8 @@ private fun NavGraphBuilder.mainSections(
 private fun JiveDestination(
     fallbackCondition: JiveCondition,
     navController: NavHostController,
-    homeViewModel: HomeViewModel?
+    homeViewModel: HomeViewModel?,
+    openAchievements: (() -> Unit)?
 ) {
     val home = homeViewModel?.state?.collectAsState()?.value
     val snapshot = home?.snapshot
@@ -192,7 +210,8 @@ private fun JiveDestination(
     JiveScreen(
         state = state,
         onRetry = { homeViewModel?.retry() },
-        onBackToHabit = { navController.selectTab(MainTab.Home) }
+        onBackToHabit = { navController.selectTab(MainTab.Home) },
+        onAchievements = openAchievements
     )
 }
 
@@ -286,7 +305,8 @@ private fun HomeDestination(
     reactions: Flow<JiveReaction>,
     navController: NavHostController,
     homeViewModel: HomeViewModel?,
-    developmentFactory: ViewModelProvider.Factory?
+    developmentFactory: ViewModelProvider.Factory?,
+    achievementViewModel: AchievementViewModel?
 ) {
     val openCreateHabit = navController::openHabitCatalog
     val state = homeViewModel?.state?.collectAsState()?.value
@@ -319,7 +339,15 @@ private fun HomeDestination(
                     onRetry = homeViewModel::retry,
                     onGrantsPresented = homeViewModel::acknowledgeGrants,
                     active = active,
-                    onViewSummary = { navController.openCycleSummary(it, fromProgress = false) }
+                    onViewSummary = { navController.openCycleSummary(it, fromProgress = false) },
+                    achievementNotice = {
+                        if (active && achievementViewModel != null) {
+                            HomeAchievementPresentation(
+                                achievementViewModel,
+                                navController::openAchievements
+                            )
+                        }
+                    }
                 )
             }
             DevelopmentHomeAction(navController, Modifier.padding(vertical = 8.dp))
