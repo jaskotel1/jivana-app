@@ -1,6 +1,7 @@
 package com.uniccomj.jivana.data.repository
 
 import androidx.room.withTransaction
+import com.uniccomj.jivana.data.local.dao.AchievementDao
 import com.uniccomj.jivana.data.local.dao.HabitCycleDao
 import com.uniccomj.jivana.data.local.dao.HabitDao
 import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
@@ -36,6 +37,7 @@ class HabitCompletionEventsTest {
         val dao = mockk<HabitHistoryDao>()
         val database = mockk<JivanaDatabase>()
         every { database.habitHistoryDao() } returns dao
+        every { database.achievementDao() } returns mockk<AchievementDao>(relaxUnitFun = true)
         val cycles = mockk<HabitCycleDao>()
         val habits = mockk<HabitDao>()
         every { database.habitCycleDao() } returns cycles

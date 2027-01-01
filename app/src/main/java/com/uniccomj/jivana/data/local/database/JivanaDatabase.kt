@@ -3,6 +3,7 @@ package com.uniccomj.jivana.data.local.database
 import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import com.uniccomj.jivana.data.local.dao.AchievementDao
 import com.uniccomj.jivana.data.local.dao.CyclePointsDao
 import com.uniccomj.jivana.data.local.dao.FailureRecoveryDao
 import com.uniccomj.jivana.data.local.dao.HabitCapacityDao
@@ -12,6 +13,10 @@ import com.uniccomj.jivana.data.local.dao.HabitHistoryDao
 import com.uniccomj.jivana.data.local.dao.HabitPeriodDao
 import com.uniccomj.jivana.data.local.dao.JiveReturnDao
 import com.uniccomj.jivana.data.local.dao.OnboardingDao
+import com.uniccomj.jivana.data.local.entity.AchievementClosureEntity
+import com.uniccomj.jivana.data.local.entity.AchievementHomePresentationEntity
+import com.uniccomj.jivana.data.local.entity.AchievementRecordEntity
+import com.uniccomj.jivana.data.local.entity.AchievementSourceEntity
 import com.uniccomj.jivana.data.local.entity.CycleCompletionEntity
 import com.uniccomj.jivana.data.local.entity.CycleContinuationRequestEntity
 import com.uniccomj.jivana.data.local.entity.CycleEaseRatingEntity
@@ -62,10 +67,19 @@ import com.uniccomj.jivana.data.local.entity.ProfileActiveDateEntity
         ProfileActiveDateEntity::class,
         HabitSlotGrantEntity::class,
         JiveReturnEntity::class,
-        OnboardingEntity::class
+        OnboardingEntity::class,
+        AchievementClosureEntity::class,
+        AchievementHomePresentationEntity::class,
+        AchievementRecordEntity::class,
+        AchievementSourceEntity::class
     ],
-    version = 14,
-    autoMigrations = [AutoMigration(from = 12, to = 13), AutoMigration(from = 13, to = 14)],
+    version = 15,
+    autoMigrations = [
+        AutoMigration(
+            from = 12,
+            to = 13
+        ), AutoMigration(from = 13, to = 14), AutoMigration(from = 14, to = 15)
+    ],
     exportSchema = true
 )
 abstract class JivanaDatabase : RoomDatabase() {
@@ -78,4 +92,5 @@ abstract class JivanaDatabase : RoomDatabase() {
     abstract fun habitCapacityDao(): HabitCapacityDao
     abstract fun jiveReturnDao(): JiveReturnDao
     abstract fun onboardingDao(): OnboardingDao
+    abstract fun achievementDao(): AchievementDao
 }

@@ -9,5 +9,9 @@ sealed class AppDestination(val route: String) {
     )
     data object Jive : AppDestination("jive")
     data object OnboardingReview : AppDestination("onboarding/review")
+    data object Achievements : AppDestination("achievements")
+    data object AchievementDetail : AppDestination("achievements/{badgeId}") {
+        fun route(badgeId: String) = "achievements/$badgeId"
+    }
     data object Settings : AppDestination("settings")
 }

@@ -61,6 +61,7 @@ internal fun SelectedHabitPanel(
     context: HomeHabitContext,
     state: HomeUiState,
     onViewSummary: (String) -> Unit,
+    achievementNotice: @Composable () -> Unit = {},
     onAction: (HomeHabitAction) -> Unit
 ) {
     val cycle = habit.currentCycle
@@ -107,6 +108,7 @@ internal fun SelectedHabitPanel(
                 )
             }
         }
+        achievementNotice()
         if (cycle != null) {
             HomeCycleProgress(cycle)
             HomeCycleActions(habit, context.date, enabled, onAction)

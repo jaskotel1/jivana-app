@@ -55,7 +55,8 @@ internal fun HomeHabitPanel(
     onRetry: () -> Unit,
     onGrantsPresented: (Set<HabitSlotGrantId>) -> Unit = {},
     active: Boolean = true,
-    onViewSummary: (String) -> Unit = {}
+    onViewSummary: (String) -> Unit = {},
+    achievementNotice: @Composable () -> Unit = {}
 ) {
     Column(
         Modifier.widthIn(
@@ -88,7 +89,7 @@ internal fun HomeHabitPanel(
             else -> {
                 if (snapshot.habits.size > 1) HabitSelector(snapshot.habits, habit, onSelect)
                 key(context.habitId, context.cycleId, context.date, context.zone) {
-                    SelectedHabitPanel(habit, context, state, onViewSummary) {
+                    SelectedHabitPanel(habit, context, state, onViewSummary, achievementNotice) {
                         onAction(context, it)
                     }
                 }
