@@ -212,6 +212,31 @@ class EvaluateAchievementsTest {
         assertTrue(final.proof!!.keys.single().startsWith("final:"))
     }
 
+    @Test
+    fun currentProgressResetsOnFailureButRetainsThePreviousQualifiedProof() {
+        val daily = cycle("a", days = 8)
+        val day = monday.plusDays(7)
+        val failedDay = daily.periods.getValue(day).copy(completedDays = 0)
+        val corrected = daily.copy(periods = daily.periods + (day to failedDay))
+        val dailyResult = evaluate(history(corrected)).single {
+            it.progress.key.badge == AchievementBadge.DAILY_07
+        }
+        assertEquals(0, dailyResult.progress.count)
+        assertNotNull(dailyResult.proof)
+
+        val a = cycle("a", days = 4, weekly = true)
+        val b = cycle("b", days = 4, weekly = true)
+        val week = monday.plusWeeks(3)
+        val failedWeek = b.periods.getValue(week).copy(completedDays = 0)
+        val changed = b.copy(periods = b.periods + (week to failedWeek))
+        val through = week.plusDays(6)
+        val pairResult = evaluate(history(a, changed).copy(closedThrough = through)).single {
+            it.progress.key.badge == AchievementBadge.PAIR_03
+        }
+        assertEquals(0, pairResult.progress.count)
+        assertNotNull(pairResult.proof)
+    }
+
     private fun resolve(
         evaluation: AchievementEvaluation,
         previous: Instant?,

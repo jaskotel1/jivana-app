@@ -41,6 +41,7 @@ internal fun evaluateParallelAchievements(
         offerGroups(result, successes, participants.size)
         tracker.onWeek(week, participants)
     }
+    tracker.publishProgress()
 }
 
 private fun AchievementCycle.closedWeeks(through: LocalDate): List<LocalDate> {
@@ -153,13 +154,20 @@ private class WeekParticipant(
 private class PairRuns(private val result: AchievementResults) {
     private val key = AchievementKey(AchievementBadge.PAIR_03)
     private val runs = mutableMapOf<Pair<String, String>, MutableList<List<AchievementFact>>>()
+    private val currentLengths = mutableMapOf<Pair<String, String>, Int>()
     private var previous: LocalDate? = null
 
+    fun publishProgress() = result.progress(key, currentLengths.values.maxOrNull() ?: 0)
+
     fun onWeek(week: LocalDate, participants: List<WeekParticipant>) {
-        if (previous?.plusWeeks(1) != week) runs.clear()
+        if (previous?.plusWeeks(1) != week) {
+            runs.clear()
+            currentLengths.clear()
+        }
         previous = week
         val present = participants.mapTo(hashSetOf()) { it.id }
         runs.keys.retainAll { it.first in present && it.second in present }
+        currentLengths.keys.retainAll { it.first in present && it.second in present }
         for ((index, first) in participants.withIndex()) {
             for (second in participants.drop(index + 1)) {
                 val pair = first.id to second.id
@@ -168,10 +176,11 @@ private class PairRuns(private val result: AchievementResults) {
                 if (waiting || failed) {
                     // Unknown weeks cannot bridge a proven run. Re-evaluation restores it after settlement.
                     runs.remove(pair)
+                    if (failed) currentLengths.remove(pair)
                 } else if (first.success != null && second.success != null) {
                     val run = runs.getOrPut(pair) { mutableListOf() }
                     run.add(listOf(first.success, second.success))
-                    result.progress(key, run.size)
+                    currentLengths[pair] = run.size
                     result.offer(key, run.takeLast(key.badge.threshold).flatten(), run.size)
                 }
             }

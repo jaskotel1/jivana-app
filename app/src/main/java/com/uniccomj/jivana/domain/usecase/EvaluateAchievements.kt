@@ -24,7 +24,16 @@ internal class EvaluateAchievements @Inject constructor() {
         val cycles = history.cycles.sortedWith(compareBy({ it.cycle.startDate }, { it.cycle.id }))
         val executions = executionsByHabit(history, cycles)
         evaluateDates(result, executions.values.flatten())
-        cycles.forEach { evaluateRegularity(result, it, history.closedThrough) }
+        val latest = cycles.associateBy { it.cycle.habitId }
+        for (cycle in cycles) {
+            val current = evaluateRegularity(result, cycle, history.closedThrough)
+            if (latest[cycle.cycle.habitId] == cycle) {
+                val metric = if (cycle.weekly) AchievementMetric.WEEKLY else AchievementMetric.DAILY
+                for (badge in AchievementBadge.entries.filter { it.metric == metric }) {
+                    result.progress(AchievementKey(badge, cycle.cycle.habitId), current)
+                }
+            }
+        }
         evaluateCycles(result, cycles)
         evaluateParallelAchievements(result, history, cycles, executions)
         return result.values()
@@ -65,7 +74,7 @@ internal class EvaluateAchievements @Inject constructor() {
         result: AchievementResults,
         cycle: AchievementCycle,
         through: LocalDate
-    ) {
+    ): Int {
         val metric = if (cycle.weekly) AchievementMetric.WEEKLY else AchievementMetric.DAILY
         val badges = AchievementBadge.entries.filter { it.metric == metric }
         val dates = cycle.activeDates.asSequence().filter { it <= through }.sorted()
@@ -78,6 +87,7 @@ internal class EvaluateAchievements @Inject constructor() {
             dates.filter { cycle.cycle.schedule.isPlannedOn(it.dayOfWeek) }
         }
         val run = mutableListOf<AchievementFact>()
+        var current = 0
         for (start in expected) {
             val period = cycle.periods[start]
             when (period?.outcome) {
@@ -85,16 +95,22 @@ internal class EvaluateAchievements @Inject constructor() {
                     if (period.effectiveTarget > 0) run += cycle.fact(period)
                     for (badge in badges) {
                         val key = AchievementKey(badge, cycle.cycle.habitId)
-                        result.progress(key, run.size)
                         result.offer(key, run.takeLast(badge.threshold))
                     }
+                    current = run.size
                 }
 
-                HabitPeriodOutcome.FAILURE, HabitPeriodOutcome.PENDING, null -> run.clear()
+                HabitPeriodOutcome.FAILURE -> {
+                    run.clear()
+                    current = 0
+                }
+
+                HabitPeriodOutcome.PENDING, null -> run.clear()
 
                 else -> Unit
             }
         }
+        return current
     }
 
     private fun evaluateCycles(result: AchievementResults, cycles: List<AchievementCycle>) {
@@ -150,8 +166,11 @@ internal class AchievementResults(
         if (existing == null || next.keys == preferred(key)) proofs[key] = next
     }
 
-    fun values(): List<AchievementEvaluation> = progress.map { (key, value) ->
-        AchievementEvaluation(AchievementProgress(key, value, names[key.scope]), proofs[key])
+    fun values(): List<AchievementEvaluation> = (progress.keys + proofs.keys).map { key ->
+        AchievementEvaluation(
+            AchievementProgress(key, progress[key] ?: 0, names[key.scope]),
+            proofs[key]
+        )
     }
 }
 

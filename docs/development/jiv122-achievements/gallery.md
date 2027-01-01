@@ -18,6 +18,6 @@ Zrzuty pochodzą z kompilacji DEV. Test Compose podstawia powtarzalne dane do ty
 - 411 dp / 100% · 21 testów celowanych API 35, w tym 15 testów migracji, 3 testy repozytorium i 3 testy Compose.
 - 320 dp / 100% · 2 testy Compose (PL i EN).
 - 320 dp / 200% · 2 testy Compose (PL i EN).
-- 508 testów JVM, ktlint, detekt oraz kompilacja DEV debug.
+- 509 testów JVM, ktlint, detekt oraz kompilacja DEV debug.
 
 Pierwszy przebieg testu wejścia z Jive osiągnął limit oczekiwania Espresso przez działającą animację pokoju. Powtórzenie użyło kontrolowanego zegara Compose i potwierdziło wejście przy widocznym oraz ukrytym Jivie.
