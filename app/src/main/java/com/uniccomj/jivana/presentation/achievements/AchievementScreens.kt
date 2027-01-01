@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,12 +29,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.uniccomj.jivana.R
 import com.uniccomj.jivana.core.ui.components.ErrorState
@@ -51,6 +55,11 @@ import java.time.format.FormatStyle
 
 internal const val AchievementLargeTextScale = 1.6f
 
+private val ExpandedCategoriesSaver = listSaver<Set<String>, String>(
+    save = { it.toList() },
+    restore = { it.toSet() }
+)
+
 @Composable
 internal fun AchievementCollectionScreen(
     state: AchievementUiState,
@@ -64,12 +73,10 @@ internal fun AchievementCollectionScreen(
         val locked = AchievementBadge.entries.filterNot {
             it in earned || it in pending
         }.groupBy { it.family }
-        var expanded by rememberSaveable {
-            mutableStateOf(arrayListOf(AchievementFamily.ACTIVITY.name))
+        var expanded by rememberSaveable(stateSaver = ExpandedCategoriesSaver) {
+            mutableStateOf(setOf(AchievementFamily.ACTIVITY.name))
         }
         val columns = if (LocalDensity.current.fontScale >= AchievementLargeTextScale) 1 else 2
-        val medalSize = if (LocalConfiguration.current.screenWidthDp < 360) 88.dp else 96.dp
-        val earnedRows = AchievementBadge.entries.filter { it in earned }.chunked(columns)
         LazyColumn(
             Modifier.fillMaxSize().focusRestorer().testTag("achievement_collection_scroll"),
             contentPadding = PaddingValues(16.dp),
@@ -77,16 +84,11 @@ internal fun AchievementCollectionScreen(
         ) {
             if (pending.isNotEmpty()) {
                 item("pending") { AchievementHeading(stringResource(R.string.achievement_pending)) }
-                items(
-                    AchievementBadge.entries.filter {
-                        it in pending
-                    },
-                    key = { "pending_${it.id}" }
-                ) { badge ->
+                items(pending.keys.sorted(), key = { "pending_${it.id}" }) { badge ->
                     PendingBadge(badge, pending.getValue(badge), onOpen)
                 }
             }
-            earnedSection(earned, earnedRows, columns, medalSize, onOpen)
+            earnedSection(earned, columns, onOpen)
             if (collection.records.isEmpty()) {
                 item("empty") { EmptyCollection(onHome) }
             }
@@ -98,9 +100,8 @@ internal fun AchievementCollectionScreen(
                         val open = family.name in expanded
                         item("category_${family.name}") {
                             CategoryHeading(family, badges.size, open) {
-                                expanded = ArrayList(
+                                expanded =
                                     if (open) expanded - family.name else expanded + family.name
-                                )
                             }
                         }
                         if (open) {
@@ -117,14 +118,21 @@ internal fun AchievementCollectionScreen(
 
 private fun LazyListScope.earnedSection(
     earned: Map<AchievementBadge, List<AchievementRecord>>,
-    earnedRows: List<List<AchievementBadge>>,
     columns: Int,
-    medalSize: androidx.compose.ui.unit.Dp,
     onOpen: (AchievementBadge) -> Unit
 ) {
+    val earnedRows = earned.keys.sorted().chunked(columns)
     if (earnedRows.isNotEmpty()) {
         item("earned") { AchievementHeading(stringResource(R.string.achievement_earned)) }
         items(earnedRows, key = { "earned_${it.first().id}" }) { row ->
+            val compactWidth = with(LocalDensity.current) { 360.dp.roundToPx() }
+            val medalSize = if (LocalWindowInfo.current.containerSize.width <
+                compactWidth
+            ) {
+                88.dp
+            } else {
+                96.dp
+            }
             Row(
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -214,10 +222,20 @@ private fun DetailTitle(badge: AchievementBadge, subdued: Boolean) {
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Medal(badge, 96.dp, subdued = subdued)
-        AchievementHeading(stringResource(badge.label()))
+        Medal(
+            badge,
+            120.dp,
+            modifier = Modifier.testTag("achievement_detail_medal"),
+            subdued = subdued
+        )
+        Text(
+            stringResource(badge.label()),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center
+        )
         if (subdued) {
             AchievementStatus(
                 R.drawable.ic_progress_lock,

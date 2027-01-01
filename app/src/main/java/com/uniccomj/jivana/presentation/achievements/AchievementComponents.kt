@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -114,11 +115,16 @@ internal fun AchievementHeading(text: String) {
 }
 
 @Composable
-internal fun Medal(badge: AchievementBadge, size: Dp, subdued: Boolean = false) {
+internal fun Medal(
+    badge: AchievementBadge,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    subdued: Boolean = false
+) {
     Image(
         painterResource(badge.medal()),
         contentDescription = null,
-        modifier = Modifier.size(size),
+        modifier = modifier.size(size),
         alpha = if (subdued) 0.82f else 1f
     )
 }
@@ -142,7 +148,12 @@ internal fun AchievementProgressLine(progress: AchievementProgress) {
         Text(badge.progressLabel(progress.count), style = MaterialTheme.typography.labelMedium)
         LinearProgressIndicator(
             progress = { (progress.count.toFloat() / badge.threshold).coerceIn(0f, 1f) },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().testTag("achievement_progress_${badge.id}"),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.primaryContainer,
+            strokeCap = StrokeCap.Butt,
+            gapSize = 0.dp,
+            drawStopIndicator = {}
         )
     }
 }
@@ -170,7 +181,12 @@ internal fun BadgeCell(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Medal(badge, medalSize, subdued = earned.isEmpty())
+        Medal(
+            badge,
+            medalSize,
+            modifier = Modifier.testTag("achievement_medal_${badge.id}"),
+            subdued = earned.isEmpty()
+        )
         val name = stringResource(badge.label())
         Text(
             if (earned.size >
